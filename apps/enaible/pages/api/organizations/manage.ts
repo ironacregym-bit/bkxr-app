@@ -38,9 +38,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         throw new ApiError(403, "Organisation access is no longer available");
       }
       if (archive?.success) {
-        // Billing is not implemented; refuse archiving if subscription records exist.
         const subscriptions = await transaction.get(tenant.collection("subscriptions").limit(1));
         if (!subscriptions.empty) throw new ApiError(409, "Resolve all subscription records before archiving this organisation");
+        const agentSubscriptions = await transaction.get(tenant.collection("enaible_agent_subscriptions").limit(1));
+        if (!agentSubscriptions.empty) throw new ApiError(409, "Resolve all subscription records before archiving this organisation");
         transaction.update(tenant, { status: "archived", archivedAt: new Date().toISOString(), archivedBy: context.uid });
       } else if (rename?.success) {
         transaction.update(tenant, { name: rename.data.name, updatedAt: new Date().toISOString(), updatedBy: context.uid });

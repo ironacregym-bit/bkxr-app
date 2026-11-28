@@ -5,6 +5,7 @@ import { documentIdSchema } from "@/lib/agent-schemas";
 import { exerciseInputSchema } from "@/lib/workout-schemas";
 import { exercisesRef, listExercises } from "@/lib/workout-store";
 import { ENAIBLE_TENANTS_COLLECTION } from "@/lib/collections";
+import { requireAgentSubscription } from "@/lib/agent-subscription";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader("Cache-Control", "no-store");
@@ -19,6 +20,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!req.headers["content-type"]?.toLowerCase().startsWith("application/json")) {
       return res.status(415).json({ error: "Content-Type must be application/json" });
     }
+    await requireAgentSubscription(context.tenantId, "workout-builder");
     if (req.method === "DELETE") {
       const parsed = z.object({ id: documentIdSchema }).strict().safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: "Invalid exercise ID" });

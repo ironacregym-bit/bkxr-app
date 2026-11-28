@@ -3,7 +3,8 @@
 EnAIble is a separate Next.js application in this monorepo. Its foundation
 uses NextAuth Google OAuth, the shared GCP Firestore project, organisation
 membership and a tenant-scoped dashboard. It also hosts a tenant-scoped email
-API and MCP tool endpoint. It also includes a workout agent; a general-purpose
+API and MCP tool endpoint. It also includes a workout agent with an
+organisation-level subscription; a general-purpose
 agent platform and invoice processing are not yet implemented.
 
 ## Local development
@@ -42,8 +43,9 @@ The dashboard creates and selects organisations. **Organisation settings**
 renames the active organisation for owners and administrators, and lets an
 owner archive it. Archiving retains data, prevents normal tenant and email-key
 access, and removes it from the organisation list; restoration is not available
-in the app. Archiving is refused if any `subscriptions` record exists.
-Stripe billing and subscription cancellation are not yet implemented.
+in the app. Archiving is refused if any legacy `subscriptions` or
+`enaible_agent_subscriptions` record exists, even
+after cancellation; self-service subscription-record cleanup is not available.
 
 This version reads only `enaible_tenants`. It does not automatically move
 existing `tenants` data: sign-in profiles and account links stay in
@@ -151,7 +153,10 @@ or production abuse controls are implemented.
 
 ## Workout agent
 
-Select an organisation and open **Workout agent**. An owner or administrator
+Select an organisation and open **Workout agent**. An active subscription
+or the configured free test grant is required to make changes, approve a
+draft or generate workouts. Existing exercises, drafts and logs remain
+readable without one. An owner or administrator
 adds its exercise names and required equipment, then enters class details to
 generate a draft. Alternatively preview and confirm a JSON array of
 `{"name":"Squat","equipment":""}` objects or a CSV with `name,equipment`
@@ -179,6 +184,66 @@ prompts or model output. Reads require a current organisation membership and
 permitted role. Current list endpoints return at most 100 records without
 pagination; they do not guarantee the latest records.
 
+## Agent subscriptions and Stripe setup
+
+The implemented agent catalogue is server code (`lib/agent-catalogue.ts`),
+not user-editable Firestore data: currently only `workout-builder` exists.
+Each organisation has at most one checkout record per agent at
+`enaible_tenants/{tenantId}/enaible_agent_subscriptions/{agentId}`, with both IDs in the
+record. Logs and workout records also carry their agent ID. This is a
+document-reference model rather than a relational database: Firestore does not
+enforce foreign keys, so server validation checks every relationship.
+
+1. In Stripe **test mode**, create a product for the workout builder and an
+   active recurring price of **GBP £5.00 every month**. Copy its `price_...`
+   ID. The server checks its currency, amount and interval before Checkout.
+2. Obtain a test-mode Stripe secret key (`sk_test_...`) and keep it private.
+   In a local PowerShell session with Node and monorepo dependencies installed,
+   set `$env:ENAIBLE_STRIPE_SECRET_KEY = "<your test secret key>"`, then run
+   `node apps\enaible\scripts\create-billing-portal.cjs` from the repository
+   root. Copy the printed `bpc_...` configuration ID. The script creates a
+   new Stripe configuration each time, so run it once per environment. It
+   enables payment-method updates and cancellation at period end, and disables
+   plan and quantity changes. Never share the secret key in chat or commit it.
+3. Configure the EnAIble deployment's server environment:
+   `ENAIBLE_STRIPE_SECRET_KEY`, `ENAIBLE_WORKOUT_STRIPE_PRICE_ID`,
+   `ENAIBLE_STRIPE_PORTAL_CONFIGURATION_ID`, and `ENAIBLE_URL` (the public
+   HTTPS origin, without a path). These must all be from the same Stripe
+   account and mode. Local development may use `http://localhost:3003`.
+4. To grant Iron Acre Gym free testing access to all implemented agents, sign
+   in, select that exact organisation, and copy its **Organisation ID** from
+   Organisation settings. Set `ENAIBLE_FREE_TEST_TENANT_ID` to that exact ID
+   in EnAIble's server environment, then restart or redeploy. An organisation
+   name is not accepted. The grant is not enabled until this is configured.
+   It bypasses EnAIble payment checks but does **not** cancel an existing
+   Stripe subscription: cancel any such subscription separately to stop charges.
+5. In a different organisation, have its owner open **Workout agent**, choose
+   **Subscribe**, and complete Stripe test Checkout. Use a Stripe test card
+   such as `4242 4242 4242 4242`, a future expiry and any test CVC. Return to
+   the agent and confirm the status is active and generation is available.
+   Use **Manage billing** to update the card or cancel at period end. Check a
+   failed payment or completed cancellation leaves existing data readable but
+   blocks changes. Do not use real card details in test mode.
+6. Only after test-mode verification, create a separate live product, monthly
+   price and portal configuration. Repeat step 2 with a live key and append
+   `--live` to the script command. Configure the live values in the production
+   environment and verify a controlled real payment and cancellation.
+
+Only owners can open Checkout or the billing portal. Stripe is queried on
+every paid-agent write or run; active and trialing subscriptions are allowed,
+while past-due, unpaid, paused, cancelled and other states are read-only.
+Cancellation at period end remains active until Stripe ends it. No webhook is
+required for entitlement updates, but a Stripe outage blocks paid writes and
+runs until Stripe is reachable; existing read APIs remain available. A
+subscription change does not cancel a request already in flight.
+
+Checkout attempts are reserved transactionally and use a Stripe idempotency
+key. If a checkout could not be recorded and remains uncertain for 23 hours,
+the app stops retries to avoid duplicate charges. An operator must inspect
+Stripe and the tenant record before repair; do not delete the record blindly.
+Existing subscription records also prevent organisation archiving, even after
+cancellation; a safe administrative resolution flow is not implemented.
+
 ## Current limitations
 
 - Google OAuth sign-in is supported; email/password login, MFA, invitations
@@ -189,7 +254,7 @@ pagination; they do not guarantee the latest records.
 - The email API's daily cap is per key; broader rate limiting, abuse controls,
   retention policies and production deployment configuration remain
   outstanding.
-- The workout agent has no agent subscriptions, Stripe billing, configurable
+- The workout agent has no configurable
   model or agent builder, exercise editing, equipment inventory/quantity
   checks, workout editing, Iron Acre history import or automated safety assessment.
   Logs have no retention policy, token/cost tracking or timeout reconciliation.

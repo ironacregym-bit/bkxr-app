@@ -20,6 +20,9 @@
 - [x] Workout exercise JSON/CSV preview and atomic import, reviewed text/PDF
   knowledge ingestion, and separately keyed read-only MCP keyword retrieval
   used by the workout agent.
+- [x] Per-organisation workout-agent Stripe Checkout and billing portal,
+  live entitlement checks, read-only lapsed access, and an exact-ID free
+  testing grant, subject to Stripe configuration and end-to-end verification.
 - [x] Organisation rename and non-destructive archive settings. Tenant data
   uses `enaible_tenants`; a manual offline migration is provided but has not
   been run or verified against the live database.
@@ -59,7 +62,8 @@
   abstraction, workflow and JSON screen renderer).
 - [ ] Add broader model-output and retrieval evaluation and production MCP
   abuse controls.
-- [ ] Add Stripe agent subscriptions, a configurable agent builder, and any
+- [ ] Configure and verify test/live Stripe agent billing and Iron Acre's
+  free tenant grant. Add a configurable agent builder, and any
   explicit migration or integration with existing Iron Acre workout data.
 - [ ] Do not implement the invoice agent before authentication, tenancy,
   database and configuration foundations are complete.
@@ -87,8 +91,8 @@
 ## Architectural decisions
 
 - EnAIble is a distinct Next.js app and does not replace the gym app.
-- The initial EnAIble milestone is Phase 1 only; no agent or invoice workflow
-  is claimed complete.
+- EnAIble has a specific workout agent; a general-purpose agent platform and
+  invoice workflow remain incomplete.
 - GCP Firestore access is imported from `@pt/firebase/admin` so unrelated
   consumers of the shared client Firebase barrel do not initialize Admin.
 - EnAIble uses NextAuth with a custom Firestore adapter; user and provider
@@ -124,3 +128,7 @@
   Exercise-ID validation does not establish safety or equipment availability.
   PDF extraction and external knowledge MCP have not been verified against a
   deployed environment; keyword retrieval is not semantic search.
+- Stripe Checkout, portal configuration, payment lifecycle and the free test
+  grant have not been verified against a real Stripe account or live tenant.
+  Stripe outages block paid writes, and existing subscription records prevent
+  organisation archiving even after cancellation.

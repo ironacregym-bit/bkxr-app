@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   exercisesRef: vi.fn(),
   collection: vi.fn(),
   runTransaction: vi.fn(),
+  requireAgentSubscription: vi.fn(),
 }));
 vi.mock("@/lib/server-auth", () => ({
   adminDb: { collection: mocks.collection, runTransaction: mocks.runTransaction },
@@ -32,11 +33,13 @@ vi.mock("@/lib/agent-logging", () => ({
   logAgentEvent: vi.fn(),
   runtimeEventsRef: vi.fn(),
 }));
+vi.mock("@/lib/agent-subscription", () => ({ requireAgentSubscription: mocks.requireAgentSubscription }));
 
 import generateHandler from "../pages/api/workout/generate";
 import logsHandler from "../pages/api/agents/logs";
 import draftsHandler from "../pages/api/workout/drafts";
 import importHandler from "../pages/api/workout/import";
+import exercisesHandler from "../pages/api/workout/exercises";
 
 function response() {
   const res = {
@@ -54,6 +57,38 @@ beforeEach(() => {
 });
 
 describe("workout and agent log API boundaries", () => {
+  it("blocks generation when the organisation has no agent subscription", async () => {
+    mocks.requireAgentSubscription.mockRejectedValueOnce({ statusCode: 403, message: "Subscription required" });
+    const res = response();
+    await generateHandler({
+      method: "POST", headers: { "content-type": "application/json" },
+      body: { classType: "Strength", classSize: 10, duration: 30, format: "", focus: "", requirements: "" },
+    } as NextApiRequest, res);
+    expect(mocks.requireAgentSubscription).toHaveBeenCalledWith("tenant-a", "workout-builder");
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(mocks.listExercises).not.toHaveBeenCalled();
+  });
+  it("blocks catalogue and approval writes, while retaining catalogue reads", async () => {
+    const operations = [
+      [importHandler, { exercises: [{ name: "Squat", equipment: "" }] }, "POST"],
+      [exercisesHandler, { name: "Squat", equipment: "" }, "POST"],
+      [exercisesHandler, { id: "squat" }, "DELETE"],
+      [draftsHandler, { draftId: "draft1" }, "POST"],
+    ] as const;
+    for (const [handler, body, method] of operations) {
+      mocks.requireAgentSubscription.mockRejectedValueOnce({ statusCode: 403, message: "Subscription required" });
+      const res = response();
+      await handler({ method, headers: { "content-type": "application/json" }, body } as NextApiRequest, res);
+      expect(res.status).toHaveBeenCalledWith(403);
+    }
+    expect(mocks.runTransaction).not.toHaveBeenCalled();
+    mocks.requireAgentSubscription.mockClear();
+    mocks.listExercises.mockResolvedValue([]);
+    const read = response();
+    await exercisesHandler({ method: "GET", headers: {} } as NextApiRequest, read);
+    expect(read.status).toHaveBeenCalledWith(200);
+    expect(mocks.requireAgentSubscription).not.toHaveBeenCalled();
+  });
   it("imports a valid preview atomically into the authenticated tenant", async () => {
     const transaction = { get: vi.fn().mockResolvedValue({ exists: true, get: (field: string) => field === "tenantId" ? "tenant-a" : 98 }), set: vi.fn(), create: vi.fn() };
     mocks.runTransaction.mockImplementation(async (callback) => callback(transaction));

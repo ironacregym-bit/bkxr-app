@@ -114,6 +114,14 @@ setup.
   approve and publish drafts within EnAIble. The API rechecks exercise
   references in a transaction and rejects duplicate publication. This does
   not verify exercise safety or equipment availability.
+- **Agent subscriptions:** a code-owned catalogue identifies implemented
+  agents; per-tenant `enaible_agent_subscriptions/{agentId}` records connect checkout attempts
+  to the agent by ID. Stripe Checkout and its billing portal handle payment
+  and cancellation. The server verifies the checkout, tenant/agent metadata,
+  price and live Stripe subscription status on each paid write or run; no
+  webhook cache is used. Reads remain available after expiry, and owners alone
+  manage billing. A server-configured exact tenant ID grants free test access
+  to implemented agents. It does not cancel Stripe subscriptions.
 - **Agent logs:** execution records and runtime events live under the
   tenant in `enaible_agent_executions` and `enaible_agent_runtime_logs` and
   carry `tenantId`, `agentId` and `executionId`. Their logging helpers and
@@ -155,7 +163,7 @@ their tenant and include a matching `tenantId` field.
 Existing records under `tenants` require an explicit offline copy before this
 version is deployed; see `apps/enaible/README.md`. Owners can archive tenants
 without deleting data; active session and email API access checks reject them.
-Restoration and Stripe subscription lifecycle management are not implemented.
+Restoration and self-service cleanup of subscription records are not implemented.
 
 ## Email and MCP
 
@@ -187,4 +195,5 @@ service, evaluation framework, invitations, general rate limiting, retention
 controls, or production hosting configuration. These remain future milestones;
 the email MCP endpoint and email-template approval controls are implemented
 separately. The workout agent is a specific implementation, not a general
-agent builder; subscriptions and Stripe billing are not implemented.
+agent builder. Stripe-backed workout subscriptions require external setup and
+live verification; other agents are not implemented.

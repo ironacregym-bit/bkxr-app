@@ -7,6 +7,7 @@ import { workoutRequestSchema } from "@/lib/workout-schemas";
 import { generateWorkout } from "@/lib/workout-model";
 import { draftsRef, listExercises, listRecentWorkouts } from "@/lib/workout-store";
 import { ENAIBLE_TENANTS_COLLECTION } from "@/lib/collections";
+import { requireAgentSubscription } from "@/lib/agent-subscription";
 
 const AGENT_ID = "workout-builder";
 
@@ -29,6 +30,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!req.headers["content-type"]?.toLowerCase().startsWith("application/json")) return res.status(415).json({ error: "Content-Type must be application/json" });
     const parsed = workoutRequestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "Invalid workout request" });
+    await requireAgentSubscription(context.tenantId, AGENT_ID);
     if (!process.env.GEMINI_API_KEY) throw new ApiError(503, "Workout generation is not configured");
     tenantId = context.tenantId;
     const exercises = await listExercises(tenantId);

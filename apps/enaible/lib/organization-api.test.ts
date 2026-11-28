@@ -73,6 +73,18 @@ describe("organisation management", () => {
     expect(updates).not.toHaveBeenCalled();
   });
 
+  it("does not archive when an agent subscription record exists", async () => {
+    const updates = vi.fn();
+    const tenant = { collection: (name: string) => name === "members" ? { doc: () => ({}) } : { limit: () => ({}) } };
+    mocks.collection.mockReturnValue({ doc: () => tenant });
+    const transaction = { get: vi.fn().mockResolvedValueOnce({ exists: true, get: (name: string) => name === "tenantId" ? "a" : "active" }).mockResolvedValueOnce({ exists: true, data: () => ({ tenantId: "a", userId: "u", role: "owner" }) }).mockResolvedValueOnce({ empty: true }).mockResolvedValueOnce({ empty: false }), update: updates };
+    mocks.runTransaction.mockImplementation((fn) => fn(transaction));
+    const res = response();
+    await handler({ method: "DELETE", headers: { "content-type": "application/json" }, body: { confirm: "archive" } } as NextApiRequest, res);
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(updates).not.toHaveBeenCalled();
+  });
+
   it("refuses an archived tenant or revoked membership during the transaction", async () => {
     const updates = vi.fn();
     const tenant = { collection: () => ({ doc: () => ({}) }) };
@@ -89,7 +101,7 @@ describe("organisation management", () => {
     const updates = vi.fn();
     const tenant = { collection: (name: string) => name === "members" ? { doc: () => ({}) } : { limit: () => ({}) } };
     mocks.collection.mockReturnValue({ doc: () => tenant });
-    const transaction = { get: vi.fn().mockResolvedValueOnce({ exists: true, get: (name: string) => name === "tenantId" ? "a" : "active" }).mockResolvedValueOnce({ exists: true, data: () => ({ tenantId: "a", userId: "u", role: "owner" }) }).mockResolvedValueOnce({ empty: true }), update: updates };
+    const transaction = { get: vi.fn().mockResolvedValueOnce({ exists: true, get: (name: string) => name === "tenantId" ? "a" : "active" }).mockResolvedValueOnce({ exists: true, data: () => ({ tenantId: "a", userId: "u", role: "owner" }) }).mockResolvedValueOnce({ empty: true }).mockResolvedValueOnce({ empty: true }), update: updates };
     mocks.runTransaction.mockImplementation((fn) => fn(transaction));
     const res = response();
     await handler({ method: "DELETE", headers: { "content-type": "application/json" }, body: { confirm: "archive" } } as NextApiRequest, res);

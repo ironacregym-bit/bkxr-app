@@ -60,6 +60,7 @@ export default function OrganizationSettings() {
     {organization && <>
       <Card><CardHeader><CardTitle>Organisation details</CardTitle><CardDescription>Your role: {organization.role.replace("_", " ")}. Select another organisation on the dashboard to manage it.</CardDescription></CardHeader>
         <CardContent><form onSubmit={rename} className="space-y-3">
+          <p className="break-all text-sm">Organisation ID: <code>{organization.tenantId}</code></p>
           <label className="block text-sm" htmlFor="organization-name">Name</label>
           <Input id="organization-name" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={80} required disabled={!["owner", "administrator"].includes(organization.role)} />
           {["owner", "administrator"].includes(organization.role) && <Button disabled={busy} type="submit">Save changes</Button>}

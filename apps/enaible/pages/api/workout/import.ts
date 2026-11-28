@@ -3,6 +3,7 @@ import { adminDb, ApiError, requireRole, requireTenantContext, sendApiError } fr
 import { exerciseImportSchema } from "@/lib/workout-schemas";
 import { exercisesRef } from "@/lib/workout-store";
 import { ENAIBLE_TENANTS_COLLECTION } from "@/lib/collections";
+import { requireAgentSubscription } from "@/lib/agent-subscription";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader("Cache-Control", "no-store");
@@ -18,6 +19,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
     const parsed = exerciseImportSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "Invalid exercise import." });
+    await requireAgentSubscription(context.tenantId, "workout-builder");
     const counter = adminDb.collection(ENAIBLE_TENANTS_COLLECTION).doc(context.tenantId).collection("enaible_workout_settings").doc("catalogue");
     const refs = parsed.data.exercises.map(() => exercisesRef(context.tenantId).doc());
     const createdAt = new Date().toISOString();

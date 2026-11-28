@@ -5,6 +5,7 @@ import { documentIdSchema } from "@/lib/agent-schemas";
 import { unknownExerciseIds, workoutOutputSchema } from "@/lib/workout-schemas";
 import { draftsRef, exercisesRef, listExercises } from "@/lib/workout-store";
 import { ENAIBLE_TENANTS_COLLECTION } from "@/lib/collections";
+import { requireAgentSubscription } from "@/lib/agent-subscription";
 
 const approveSchema = z.object({ draftId: documentIdSchema }).strict();
 const AGENT_ID = "workout-builder";
@@ -36,6 +37,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!req.headers["content-type"]?.toLowerCase().startsWith("application/json")) return res.status(415).json({ error: "Content-Type must be application/json" });
     const parsed = approveSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "Invalid draft ID" });
+    await requireAgentSubscription(context.tenantId, AGENT_ID);
     const draft = draftsRef(context.tenantId).doc(parsed.data.draftId);
     const published = adminDb.collection(ENAIBLE_TENANTS_COLLECTION).doc(context.tenantId).collection("enaible_published_workouts").doc(parsed.data.draftId);
     await adminDb.runTransaction(async (transaction) => {
