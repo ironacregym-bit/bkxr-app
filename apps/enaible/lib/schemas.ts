@@ -17,7 +17,11 @@ export const organizationNameSchema = z
 
 export const createOrganizationSchema = z.object({
   name: organizationNameSchema,
-});
+}).strict();
+
+export const selectOrganizationSchema = z.object({
+  tenantId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
+}).strict();
 
 export type TenantRole = z.infer<typeof tenantRoleSchema>;
 

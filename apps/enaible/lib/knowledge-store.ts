@@ -1,4 +1,5 @@
 import { adminDb, ApiError } from "./server-auth";
+import { ENAIBLE_TENANTS_COLLECTION } from "./collections";
 import {
   knowledgeDocumentSchema,
   searchKnowledge,
@@ -6,7 +7,7 @@ import {
 } from "./knowledge-schemas";
 
 export async function listKnowledge(tenantId: string): Promise<KnowledgeDocument[]> {
-  const snapshot = await adminDb.collection("tenants").doc(tenantId)
+  const snapshot = await adminDb.collection(ENAIBLE_TENANTS_COLLECTION).doc(tenantId)
     .collection("knowledge").limit(101).get();
   if (snapshot.size > 100) {
     throw new ApiError(409, "Knowledge limit exceeded; remove documents before searching.");

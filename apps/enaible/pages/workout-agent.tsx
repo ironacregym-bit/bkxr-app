@@ -1,0 +1,118 @@
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import type { Exercise, Workout } from "@/lib/workout-schemas";
+
+type Draft = { id: string; status: "draft" | "published"; workout: Workout; createdAt: string };
+type Execution = { executionId: string; status: string; startedAt: string };
+const sections = ["warmup", "strength", "conditioning", "core", "cooldown"] as const;
+
+async function api(url: string, method = "GET", body?: unknown) {
+  const response = await fetch(url, {
+    method,
+    ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Request failed");
+  return result;
+}
+
+export default function WorkoutAgentPage() {
+  const router = useRouter();
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [executions, setExecutions] = useState<Execution[]>([]);
+  const [name, setName] = useState("");
+  const [equipment, setEquipment] = useState("");
+  const [classType, setClassType] = useState("Farm Strong");
+  const [classSize, setClassSize] = useState(12);
+  const [duration, setDuration] = useState(20);
+  const [format, setFormat] = useState("");
+  const [focus, setFocus] = useState("");
+  const [requirements, setRequirements] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const activeResponse = await fetch("/api/organizations/active");
+    if (activeResponse.status === 401) { await router.replace("/login"); return; }
+    const active = await activeResponse.json();
+    if (!activeResponse.ok) throw new Error(active.error || "Select an organisation on the dashboard");
+    const [data, logs] = await Promise.all([api("/api/workout/drafts"), api("/api/agents/logs?agentId=workout-builder")]);
+    setExercises(data.exercises);
+    setDrafts(data.drafts);
+    setExecutions(logs.executions);
+  }, [router]);
+
+  useEffect(() => {
+    void load().catch((e) => setError(e instanceof Error ? e.message : "Could not load agent"));
+  }, [load]);
+
+  async function perform(action: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    try { await action(); await load(); }
+    catch (e) { setError(e instanceof Error ? e.message : "Request failed"); }
+    finally { setBusy(false); }
+  }
+
+  function addExercise(event: FormEvent) {
+    event.preventDefault();
+    void perform(async () => { await api("/api/workout/exercises", "POST", { name, equipment }); setName(""); setEquipment(""); });
+  }
+
+  function generate(event: FormEvent) {
+    event.preventDefault();
+    void perform(async () => { await api("/api/workout/generate", "POST", { classType, classSize, duration, format, focus, requirements }); });
+  }
+
+  const label = (id: string) => exercises.find((exercise) => exercise.id === id)?.name || `Unavailable exercise (${id})`;
+
+  return (
+    <main className="mx-auto max-w-5xl space-y-6 p-6">
+      <Link href="/" className="text-sm text-primary">Back to dashboard</Link>
+      <h1 className="text-3xl font-semibold">Workout agent</h1>
+      <p className="text-sm text-muted-foreground">Add your organisation’s exercises, generate a draft and review it before publishing. AI output may be unsafe or incorrect.</p>
+      {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+      <Card><CardHeader><CardTitle>Exercise catalogue</CardTitle><CardDescription>Add up to 100 exercises available to this organisation.</CardDescription></CardHeader>
+        <CardContent className="space-y-4">
+          <form onSubmit={addExercise} className="grid gap-3 sm:grid-cols-3">
+            <Input aria-label="Exercise name" placeholder="Exercise name" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} required />
+            <Input aria-label="Equipment" placeholder="Equipment, if needed" maxLength={120} value={equipment} onChange={(e) => setEquipment(e.target.value)} />
+            <Button disabled={busy} type="submit">Add exercise</Button>
+          </form>
+          <ul className="space-y-2 text-sm">{exercises.map((exercise) => <li key={exercise.id} className="flex items-center justify-between gap-3"><span>{exercise.name}{exercise.equipment ? ` — ${exercise.equipment}` : ""}</span><Button variant="outline" type="button" disabled={busy} onClick={() => { if (window.confirm("Remove this exercise? Drafts using it cannot be approved.")) void perform(async () => { await api("/api/workout/exercises", "DELETE", { id: exercise.id }); }); }}>Remove</Button></li>)}</ul>
+        </CardContent>
+      </Card>
+      <Card><CardHeader><CardTitle>Generate a workout</CardTitle><CardDescription>Up to 20 generation attempts per organisation per UTC day. Relevant document excerpts may be sent to Gemini.</CardDescription></CardHeader>
+        <CardContent>
+          <form onSubmit={generate} className="grid gap-3 sm:grid-cols-2">
+            <label className="text-sm">Class type<Input value={classType} maxLength={80} onChange={(e) => setClassType(e.target.value)} required /></label>
+            <label className="text-sm">Class size<Input type="number" min={1} max={100} value={classSize} onChange={(e) => setClassSize(Number(e.target.value))} required /></label>
+            <label className="text-sm">Duration in minutes<Input type="number" min={5} max={180} value={duration} onChange={(e) => setDuration(Number(e.target.value))} required /></label>
+            <label className="text-sm">Format<Input value={format} maxLength={80} onChange={(e) => setFormat(e.target.value)} /></label>
+            <label className="text-sm">Focus<Input value={focus} maxLength={120} onChange={(e) => setFocus(e.target.value)} /></label>
+            <label className="text-sm sm:col-span-2">Requirements<textarea className="mt-1 min-h-24 w-full rounded-md border border-input bg-background p-3" maxLength={2000} value={requirements} onChange={(e) => setRequirements(e.target.value)} /></label>
+            <Button type="submit" disabled={busy || exercises.length === 0}>{busy ? "Working..." : "Generate draft"}</Button>
+          </form>
+        </CardContent>
+      </Card>
+      <Card><CardHeader><CardTitle>Workout drafts</CardTitle><CardDescription>Review exercise selection, equipment, instructions and safety before approving.</CardDescription></CardHeader>
+        <CardContent className="space-y-6">
+          {drafts.length === 0 && <p className="text-sm text-muted-foreground">No drafts yet.</p>}
+          {drafts.map((draft) => <article key={draft.id} className="space-y-3 rounded-md border border-border p-4">
+            <h2 className="font-semibold">{draft.workout.title} <span className="text-xs text-muted-foreground">({draft.status})</span></h2>
+            <p className="text-sm">{draft.workout.overview}</p>
+            {sections.map((section) => draft.workout[section].length > 0 && <div key={section}><h3 className="text-sm font-semibold capitalize">{section}</h3><ul className="space-y-1 text-sm">{draft.workout[section].map((item, index) => <li key={`${item.exerciseId}-${index}`}><strong>{label(item.exerciseId)}:</strong> {item.instructions}</li>)}</ul></div>)}
+            {draft.workout.coachNotes.length > 0 && <p className="text-sm">Coach notes: {draft.workout.coachNotes.join(" · ")}</p>}
+            {draft.status === "draft" && <Button disabled={busy} onClick={() => void perform(async () => { await api("/api/workout/drafts", "POST", { draftId: draft.id }); })}>Approve and publish</Button>}
+          </article>)}
+        </CardContent>
+      </Card>
+      <Card><CardHeader><CardTitle>Executions</CardTitle><CardDescription>Up to 100 runs; newest runs may not appear in this initial view.</CardDescription></CardHeader><CardContent className="space-y-2 text-sm">{executions.length === 0 ? "No executions yet." : executions.map((entry) => <p key={entry.executionId}>{entry.startedAt} — {entry.status} — {entry.executionId}</p>)}</CardContent></Card>
+    </main>
+  );
+}

@@ -10,11 +10,13 @@ import {
   tenantRoleSchema,
 } from "@/lib/schemas";
 import { ENAIBLE_USERS_COLLECTION } from "@/lib/auth-collections";
+import { ENAIBLE_TENANTS_COLLECTION, isActiveTenant } from "@/lib/collections";
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method === "GET") {
     try {
       const user = await requireUser(req, res);
@@ -24,14 +26,16 @@ export default async function handler(
         .get();
 
       const organizations = await Promise.all(
-        memberships.docs.map(async (membershipSnapshot) => {
+        memberships.docs.filter((snapshot) =>
+          snapshot.ref.parent.parent?.parent.id === ENAIBLE_TENANTS_COLLECTION
+        ).map(async (membershipSnapshot) => {
           const membership = membershipSnapshot.data();
           const role = tenantRoleSchema.safeParse(membership.role);
           if (
             membership.userId !== user.uid ||
             typeof membership.tenantId !== "string" ||
             membershipSnapshot.ref.path !==
-              `tenants/${membership.tenantId}/members/${user.uid}` ||
+              `${ENAIBLE_TENANTS_COLLECTION}/${membership.tenantId}/members/${user.uid}` ||
             !role.success
           ) {
             throw new Error(
@@ -40,7 +44,7 @@ export default async function handler(
           }
 
           const tenantSnapshot = await adminDb
-            .collection("tenants")
+            .collection(ENAIBLE_TENANTS_COLLECTION)
             .doc(membership.tenantId)
             .get();
           if (!tenantSnapshot.exists) {
@@ -60,6 +64,7 @@ export default async function handler(
             );
           }
 
+          if (!isActiveTenant(tenant.status)) return null;
           return {
             tenantId: membership.tenantId,
             name: tenant.name,
@@ -68,7 +73,7 @@ export default async function handler(
         })
       );
 
-      return res.status(200).json({ organizations });
+      return res.status(200).json({ organizations: organizations.filter((organization) => organization !== null) });
     } catch (error) {
       return sendApiError(res, error, "Could not load organisations");
     }
@@ -93,7 +98,7 @@ export default async function handler(
 
     try {
       const user = await requireUser(req, res);
-      const tenantRef = adminDb.collection("tenants").doc();
+      const tenantRef = adminDb.collection(ENAIBLE_TENANTS_COLLECTION).doc();
       const memberRef = tenantRef.collection("members").doc(user.uid);
       const now = new Date().toISOString();
 
@@ -101,6 +106,7 @@ export default async function handler(
         transaction.set(tenantRef, {
           tenantId: tenantRef.id,
           name: parsed.data.name,
+          status: "active",
           createdBy: user.uid,
           createdAt: now,
           updatedAt: now,

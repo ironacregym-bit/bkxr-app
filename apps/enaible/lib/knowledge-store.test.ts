@@ -32,7 +32,7 @@ describe("tenant knowledge store", () => {
       docs: [{ id: "doc1", data: () => ({ tenantId: "tenant-a", title: "Exercises", text: "Goblet squats" }) }],
     });
     expect(await findKnowledge("tenant-a", "goblet")).toHaveLength(1);
-    expect(mocks.collection).toHaveBeenCalledWith("tenants");
+    expect(mocks.collection).toHaveBeenCalledWith("enaible_tenants");
     expect(mocks.doc).toHaveBeenCalledWith("tenant-a");
     expect(mocks.subcollection).toHaveBeenCalledWith("knowledge");
   });
@@ -40,7 +40,7 @@ describe("tenant knowledge store", () => {
   it("fails closed on a document with another tenant ID", async () => {
     mocks.get.mockResolvedValue({
       size: 1,
-      docs: [{ id: "doc1", ref: { path: "tenants/tenant-a/knowledge/doc1" }, data: () => ({ tenantId: "tenant-b", title: "Private", text: "Secret" }) }],
+      docs: [{ id: "doc1", ref: { path: "enaible_tenants/tenant-a/knowledge/doc1" }, data: () => ({ tenantId: "tenant-b", title: "Private", text: "Secret" }) }],
     });
     await expect(listKnowledge("tenant-a")).rejects.toThrow("Invalid knowledge record");
   });

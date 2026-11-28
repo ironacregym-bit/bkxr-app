@@ -49,10 +49,9 @@ setup.
   limited to authenticated users who are persisted site owners or editors.
   Site creation and dashboard access remain restricted to persisted
   SiteBuilder/admin permissions; arbitrary sign-ups are not enabled.
-- The gym app's AI workout builder is tied to a Gemini-specific model
-  selection path and existing global draft/execution collections. It is not
-  tenant-safe as-is, so it remains in the gym app until its APIs and persisted
-  data are redesigned for EnAIble's tenant boundaries.
+- The gym app's original workout builder remains in place. EnAIble provides a
+  separate workout-agent implementation using tenant-scoped catalogues,
+  drafts and logs; it does not automatically import or publish gym data.
 - The shared Firebase package exposes Firestore client functionality through
   its main barrel. EnAIble imports the server-only Admin SDK through a
   separate alias to access GCP Firestore; this does not enable Firebase
@@ -72,7 +71,7 @@ setup.
   `enaible_accounts`. OAuth access and refresh tokens are not persisted.
   Server APIs resolve the NextAuth session before reading user or tenant data.
 - **Tenant context:** memberships are stored at
-  `tenants/{tenantId}/members/{userId}`. An active organisation cookie is
+  `enaible_tenants/{tenantId}/members/{userId}`. An active organisation cookie is
   signed server-side and is accepted only when the authenticated user still
   has a valid membership record for that tenant.
 - **Authorisation:** each tenant-scoped request resolves role from Firestore
@@ -98,11 +97,24 @@ setup.
   records beneath the tenant with `tenantId`. SMTP credentials and `EMAIL_FROM`
   remain server-only and shared globally by the EnAible service.
 - **Knowledge foundation:** owners and administrators can add, delete and
-  search bounded plain-text records beneath `tenants/{tenantId}/knowledge`.
+  search bounded plain-text records beneath `enaible_tenants/{tenantId}/knowledge`.
   The server resolves tenant membership before accessing records and verifies
   each record's tenant metadata. Search is a bounded keyword match, not vector
-  search, and is not yet connected to an agent or MCP tool. Email API keys
+  search; the workout agent can include matching excerpts in its prompt. It
+  is not exposed as an MCP tool. Email API keys
   remain send-only and do not authorize knowledge access.
+- **Workout agent:** owners and administrators manage tenant exercise
+  catalogues and run Gemini with tenant knowledge and recent published workout
+  summaries; outputs are Zod-validated and exercise IDs
+  checked against the catalogue before a draft is saved. Authorised people
+  approve and publish drafts within EnAIble. The API rechecks exercise
+  references in a transaction and rejects duplicate publication. This does
+  not verify exercise safety or equipment availability.
+- **Agent logs:** execution records and runtime events live under the
+  tenant in `enaible_agent_executions` and `enaible_agent_runtime_logs` and
+  carry `tenantId`, `agentId` and `executionId`. Their logging helpers and
+  read endpoint are not tied to the workout agent. They do not contain
+  prompt text or output, and do not yet have retention or cost tracking.
 
 ## SiteBuilder payments
 
@@ -130,17 +142,22 @@ setup.
 
 ## Tenant data
 
-The current foundation creates `tenants/{tenantId}` and its `members` subcollection.
-The global `users/{userId}` profile is identity data, not tenant-owned data.
+The current foundation creates `enaible_tenants/{tenantId}` and its `members` subcollection.
+The global `enaible_users/{userId}` profile is identity data, not tenant-owned data.
 Future tenant-owned agents, workflows, screens, executions, approvals,
 documents, integrations, evaluation runs and audit records must live beneath
 their tenant and include a matching `tenantId` field.
 
+Existing records under `tenants` require an explicit offline copy before this
+version is deployed; see `apps/enaible/README.md`. Owners can archive tenants
+without deleting data; active session and email API access checks reject them.
+Restoration and Stripe subscription lifecycle management are not implemented.
+
 ## Email and MCP
 
 - Each organisation manages API keys and approved templates beneath
-  `tenants/{tenantId}/emailApiKeys` and
-  `tenants/{tenantId}/emailTemplates`. Key-management APIs require a current
+  `enaible_tenants/{tenantId}/emailApiKeys` and
+  `enaible_tenants/{tenantId}/emailTemplates`. Key-management APIs require a current
   authenticated owner/administrator membership. External requests authenticate
   with a high-entropy Bearer key whose stored hash is verified in constant
   time; the key's encoded tenant ID is only a lookup hint and must match the
@@ -160,11 +177,10 @@ their tenant and include a matching `tenantId` field.
 
 ## Known gaps
 
-The EnAIble app currently has no agent registry/runtime, workflow engine,
-document ingestion, general-purpose provider abstraction, workflow approval
+The EnAIble app currently has no configurable agent registry, workflow engine,
+general-purpose provider abstraction, workflow approval
 service, evaluation framework, invitations, general rate limiting, retention
 controls, or production hosting configuration. These remain future milestones;
 the email MCP endpoint and email-template approval controls are implemented
-separately. The existing workout builder has not been moved into EnAIble; it
-must be assessed for tenant-safe APIs and configurations after the platform
-foundation is established.
+separately. The workout agent is a specific implementation, not a general
+agent builder; subscriptions and Stripe billing are not implemented.

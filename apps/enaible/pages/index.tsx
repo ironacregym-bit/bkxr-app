@@ -201,6 +201,22 @@ export default function DashboardPage() {
             const Icon = item.icon;
             const className =
               "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+            if (item.label === "Organisation settings") {
+              return (
+                <Link className={className} href="/organization-settings" key={item.label}>
+                  <Icon className="h-4 w-4" />
+                  {item.label}
+                </Link>
+              );
+            }
+            if (item.label === "Agents") {
+              return (
+                <Link className={className} href="/workout-agent" key={item.label}>
+                  <Icon className="h-4 w-4" />
+                  Workout agent
+                </Link>
+              );
+            }
             if (item.label === "Documents") {
               return (
                 <Link className={className} href="/knowledge" key={item.label}>
@@ -417,20 +433,20 @@ export default function DashboardPage() {
                 {[
                   {
                     label: "Active agents",
-                    value: "0",
-                    note: "No agents deployed",
+                    value: "—",
+                    note: "Usage metrics not yet available",
                     icon: Bot,
                   },
                   {
                     label: "Executions",
-                    value: "0",
-                    note: "Ready when you are",
+                    value: "—",
+                    note: "See workout agent for runs",
                     icon: Activity,
                   },
                   {
                     label: "Pending approvals",
-                    value: "0",
-                    note: "Nothing needs review",
+                    value: "—",
+                    note: "See workout drafts for review",
                     icon: CheckCircle2,
                   },
                   {
@@ -477,10 +493,9 @@ export default function DashboardPage() {
                       <span className="mb-3 rounded-full bg-muted p-3 text-muted-foreground">
                         <Activity className="h-5 w-5" />
                       </span>
-                      <p className="text-sm font-medium">No activity yet</p>
+                      <p className="text-sm font-medium">Activity summary not yet available</p>
                       <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                        Activity will appear here as your organisation starts
-                        running configured workflows.
+                        Individual workout runs are available in the workout agent.
                       </p>
                     </div>
                   </CardContent>
@@ -508,6 +523,12 @@ export default function DashboardPage() {
                       <Link href="/knowledge" className="inline-block text-sm text-primary">
                         Manage organisation knowledge
                       </Link>
+                      <Link href="/workout-agent" className="block text-sm text-primary">
+                        Open workout agent
+                      </Link>
+                      <Link href="/organization-settings" className="block text-sm text-primary">
+                        Organisation settings
+                      </Link>
                       <form className="space-y-2 border-t border-border pt-4" onSubmit={createOrganization}>
                         <label className="block text-sm" htmlFor="new-organisation">
                           Create another organisation
@@ -533,8 +554,7 @@ export default function DashboardPage() {
                           Configure your first agent
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          Agent configuration and workflow runtime are planned
-                          for the next platform milestone.
+                          Try the workout agent with your own exercise catalogue.
                         </p>
                       </div>
                     </div>

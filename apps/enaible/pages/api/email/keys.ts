@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { ENAIBLE_TENANTS_COLLECTION } from "@/lib/collections";
 import {
   adminDb,
   ApiError,
@@ -31,7 +32,7 @@ export default async function handler(
   try {
     const context = await requireTenantContext(req, res);
     requireRole(context, ["platform_admin", "owner", "administrator"]);
-    const tenantRef = adminDb.collection("tenants").doc(context.tenantId);
+    const tenantRef = adminDb.collection(ENAIBLE_TENANTS_COLLECTION).doc(context.tenantId);
     const keysRef = tenantRef.collection("emailApiKeys");
 
     if (req.method === "GET") {

@@ -8,6 +8,7 @@ import { authOptions } from "./auth";
 import type { TenantRole } from "./schemas";
 import { tenantRoleSchema } from "./schemas";
 import { signTenantCookie, verifyTenantCookie } from "./tenant-cookie";
+import { ENAIBLE_TENANTS_COLLECTION, isActiveTenant } from "./collections";
 
 const TENANT_COOKIE = "enaible_active_tenant";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 5;
@@ -123,13 +124,16 @@ export async function requireTenantContext(
     throw new ApiError(403, "Organisation session is invalid");
   }
 
-  const tenantRef = adminDb.collection("tenants").doc(tenantId);
+  const tenantRef = adminDb.collection(ENAIBLE_TENANTS_COLLECTION).doc(tenantId);
   const [tenantSnapshot, memberSnapshot] = await Promise.all([
     tenantRef.get(),
     tenantRef.collection("members").doc(user.uid).get(),
   ]);
   if (!tenantSnapshot.exists || !memberSnapshot.exists) {
     throw new ApiError(403, "You are not a member of this organisation");
+  }
+  if (tenantSnapshot.get("tenantId") !== tenantId || !isActiveTenant(tenantSnapshot.get("status"))) {
+    throw new ApiError(403, "Organisation is unavailable");
   }
 
   const member = memberSnapshot.data();

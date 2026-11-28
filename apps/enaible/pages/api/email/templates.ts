@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
 import type { NextApiRequest, NextApiResponse } from "next";
+import { ENAIBLE_TENANTS_COLLECTION } from "@/lib/collections";
 import {
   adminDb,
   ApiError,
@@ -35,7 +36,7 @@ export default async function handler(
     const context = await requireTenantContext(req, res);
     requireRole(context, ["platform_admin", "owner", "administrator"]);
     const templatesRef = adminDb
-      .collection("tenants")
+      .collection(ENAIBLE_TENANTS_COLLECTION)
       .doc(context.tenantId)
       .collection("emailTemplates");
 

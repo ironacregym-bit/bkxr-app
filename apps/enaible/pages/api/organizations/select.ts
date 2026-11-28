@@ -1,5 +1,4 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { z } from "zod";
 import {
   activeTenantCookieHeader,
   adminDb,
@@ -7,11 +6,8 @@ import {
   requireUser,
   sendApiError,
 } from "@/lib/server-auth";
-import { tenantRoleSchema } from "@/lib/schemas";
-
-const requestSchema = z.object({
-  tenantId: z.string().min(1),
-});
+import { selectOrganizationSchema, tenantRoleSchema } from "@/lib/schemas";
+import { ENAIBLE_TENANTS_COLLECTION, isActiveTenant } from "@/lib/collections";
 
 export default async function handler(
   req: NextApiRequest,
@@ -22,24 +18,29 @@ export default async function handler(
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const parsed = requestSchema.safeParse(req.body);
+  if (!req.headers["content-type"]?.toLowerCase().startsWith("application/json")) {
+    return res.status(415).json({ error: "Content-Type must be application/json" });
+  }
+  const parsed = selectOrganizationSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "A valid organisation is required" });
   }
 
   try {
     const user = await requireUser(req, res);
-    const memberRef = adminDb
-      .collection("tenants")
-      .doc(parsed.data.tenantId)
-      .collection("members")
-      .doc(user.uid);
-    const memberSnapshot = await memberRef.get();
+    const tenantRef = adminDb.collection(ENAIBLE_TENANTS_COLLECTION).doc(parsed.data.tenantId);
+    const [tenantSnapshot, memberSnapshot] = await Promise.all([
+      tenantRef.get(),
+      tenantRef.collection("members").doc(user.uid).get(),
+    ]);
     const membership = memberSnapshot.data();
     const role = tenantRoleSchema.safeParse(membership?.role);
 
     if (
       !memberSnapshot.exists ||
+      !tenantSnapshot.exists ||
+      tenantSnapshot.get("tenantId") !== parsed.data.tenantId ||
+      !isActiveTenant(tenantSnapshot.get("status")) ||
       membership?.userId !== user.uid ||
       membership?.tenantId !== parsed.data.tenantId ||
       !role.success

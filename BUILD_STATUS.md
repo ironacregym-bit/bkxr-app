@@ -14,6 +14,12 @@
 - [x] EnAIble setup notes and architecture/convention documentation added.
 - [x] Organisation-scoped plain-text knowledge records and keyword search,
   limited to owners and administrators, with schema and retrieval tests.
+- [x] EnAIble workout agent with tenant exercise catalogue, Gemini generation,
+  structured output and exercise-ID checks, draft approval, and prefixed
+  tenant-scoped agent execution/runtime logs keyed by agent ID.
+- [x] Organisation rename and non-destructive archive settings. Tenant data
+  uses `enaible_tenants`; a manual offline migration is provided but has not
+  been run or verified against the live database.
 - [x] SiteBuilder has separate editor views, collapsible admin panels, and
   Stripe Connect onboarding with configurable one-time products and secure
   hosted checkout.
@@ -48,10 +54,10 @@
   production deployment configuration.
 - [ ] Implement the configurable agent foundation (schemas, registry, provider
   abstraction, workflow and JSON screen renderer).
-- [ ] Connect the knowledge foundation to agent execution and a separately
-  scoped MCP retrieval tool; implement output validation and evaluation.
-- [ ] Decide and migrate the existing workout builder only after tenant-safe
-  platform foundations are available.
+- [ ] Add a separately scoped MCP knowledge retrieval tool and broader
+  model-output and retrieval evaluation.
+- [ ] Add Stripe agent subscriptions, a configurable agent builder, and any
+  explicit migration or integration with existing Iron Acre workout data.
 - [ ] Do not implement the invoice agent before authentication, tenancy,
   database and configuration foundations are complete.
 - [ ] Continue the separate gym Tailwind/shadcn migration; do not remove legacy
@@ -96,7 +102,7 @@
 ## Known limitations and validation
 
 - `npm ci` and the selected CI checks passed locally with Node.js 22 and npm
-  10.8.2. EnAIble's 19 tests, type-check and production build pass; SiteBuilder's
+  10.8.2. EnAIble's 44 tests, type-check and production build pass; SiteBuilder's
   18 tests, type-check and selected app builds also passed.
 - EnAIble is not in the initial deployment CI scope.
 - EnAIble OAuth credentials, GCP Firestore permissions, authorized callback
@@ -110,3 +116,6 @@
   recurring billing, refunds and fulfillment are not implemented.
 - Existing website SMTP configuration and the incomplete gym styling
   migration are outside this EnAIble foundation milestone.
+- EnAIble workout generation requires `GEMINI_API_KEY` and has not been
+  verified against a live Gemini provider or a deployed Firestore database.
+  Exercise-ID validation does not establish safety or equipment availability.

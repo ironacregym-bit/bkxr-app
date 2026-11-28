@@ -13,6 +13,7 @@ import {
 } from "./email-api-key";
 import { isAllowedRecipientDomain } from "./email-policy";
 import { createEmailApiKeySchema } from "./email-schemas";
+import { ENAIBLE_TENANTS_COLLECTION, isActiveTenant } from "./collections";
 import {
   getEmailTemplateVariables,
   renderEmailTemplate,
@@ -71,11 +72,11 @@ export async function requireEmailApiCredential(req: NextApiRequest) {
   }
 
   const keyRef = adminDb
-    .collection("tenants")
+    .collection(ENAIBLE_TENANTS_COLLECTION)
     .doc(parsed.tenantId)
     .collection("emailApiKeys")
     .doc(parsed.keyId);
-  const tenantRef = adminDb.collection("tenants").doc(parsed.tenantId);
+  const tenantRef = adminDb.collection(ENAIBLE_TENANTS_COLLECTION).doc(parsed.tenantId);
   const [keySnapshot, tenantSnapshot] = await Promise.all([
     keyRef.get(),
     tenantRef.get(),
@@ -108,7 +109,7 @@ export async function requireEmailApiCredential(req: NextApiRequest) {
     throw new ApiError(401, "A valid email API key is required");
   }
 
-  if (tenantSnapshot.get("tenantId") !== parsed.tenantId) {
+  if (tenantSnapshot.get("tenantId") !== parsed.tenantId || !isActiveTenant(tenantSnapshot.get("status"))) {
     throw new ApiError(401, "A valid email API key is required");
   }
 
@@ -149,7 +150,7 @@ export async function sendApprovedTemplateEmail(
   const requestId = createHash("sha256")
     .update(`${credential.keyId}:${parsed.data.idempotencyKey}`)
     .digest("hex");
-  const tenantRef = adminDb.collection("tenants").doc(credential.tenantId);
+  const tenantRef = adminDb.collection(ENAIBLE_TENANTS_COLLECTION).doc(credential.tenantId);
   const requestRef = tenantRef.collection("emailRequests").doc(requestId);
   const templateRef = tenantRef
     .collection("emailTemplates")
@@ -172,8 +173,12 @@ export async function sendApprovedTemplateEmail(
 
   const reservation = await adminDb.runTransaction<EmailReservation>(
     async (transaction) => {
+      const tenantSnapshot = await transaction.get(tenantRef);
       const keySnapshot = await transaction.get(credential.keyRef);
       const requestSnapshot = await transaction.get(requestRef);
+      if (!tenantSnapshot.exists || tenantSnapshot.get("tenantId") !== credential.tenantId || !isActiveTenant(tenantSnapshot.get("status"))) {
+        throw new ApiError(403, "Organisation is unavailable");
+      }
       if (!keySnapshot.exists) {
         throw new ApiError(401, "Email API key is no longer active");
       }
@@ -302,7 +307,7 @@ export async function sendApprovedTemplateEmail(
 
 export async function listApprovedEmailTemplates(tenantId: string) {
   const snapshot = await adminDb
-    .collection("tenants")
+    .collection(ENAIBLE_TENANTS_COLLECTION)
     .doc(tenantId)
     .collection("emailTemplates")
     .where("status", "==", "approved")

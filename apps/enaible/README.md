@@ -3,8 +3,8 @@
 EnAIble is a separate Next.js application in this monorepo. Its foundation
 uses NextAuth Google OAuth, the shared GCP Firestore project, organisation
 membership and a tenant-scoped dashboard. It also hosts a tenant-scoped email
-API and MCP tool endpoint. General agent execution and invoice processing are
-not yet implemented.
+API and MCP tool endpoint. It also includes a workout agent; a general-purpose
+agent platform and invoice processing are not yet implemented.
 
 ## Local development
 
@@ -18,7 +18,7 @@ not yet implemented.
    SiteBuilder, and separate random secrets of at least 32 characters for
    `ENAIBLE_NEXTAUTH_SECRET` and `ENAIBLE_SESSION_SECRET`. To enable email
    delivery, also configure the SMTP values and a verified `EMAIL_FROM`
-   address.
+   address. Set the server-only `GEMINI_API_KEY` to enable workout generation.
 3. From the repository root, install the monorepo dependencies and run
    `npm run enaible:dev`.
 4. Open `http://localhost:3003`.
@@ -34,7 +34,40 @@ Google account link is stored in `enaible_accounts`; OAuth access and refresh
 tokens are not persisted. Existing profile documents in the legacy `users`
 collection are copied to `enaible_users` on first Google sign-in where needed
 to preserve the existing user ID and tenant memberships. Organisation
-memberships remain under `tenants/{tenantId}/members/{uid}`.
+memberships are stored under `enaible_tenants/{tenantId}/members/{uid}`.
+
+## Organisations and cutover
+
+The dashboard creates and selects organisations. **Organisation settings**
+renames the active organisation for owners and administrators, and lets an
+owner archive it. Archiving retains data, prevents normal tenant and email-key
+access, and removes it from the organisation list; restoration is not available
+in the app. Archiving is refused if any `subscriptions` record exists.
+Stripe billing and subscription cancellation are not yet implemented.
+
+This version reads only `enaible_tenants`. It does not automatically move
+existing `tenants` data: sign-in profiles and account links stay in
+`enaible_users` and `enaible_accounts`. Existing organisations will not be
+visible until copied. Before deploying this change, take a Firestore backup,
+stop all old and new EnAIble writers (including API/MCP clients), and identify
+the exact EnAIble tenant IDs in the old collection. From the repository root,
+with server credentials configured and the correct project selected, run:
+
+```powershell
+node apps\enaible\scripts\migrate-tenant.cjs YOUR_GCP_PROJECT_ID YOUR_TENANT_ID --check
+node apps\enaible\scripts\migrate-tenant.cjs YOUR_GCP_PROJECT_ID YOUR_TENANT_ID --copy
+```
+
+The script validates the root and owner membership, copies nested records
+without deleting the source, refuses conflicts or document references, and
+verifies copied document contents. Run once per confirmed EnAIble tenant;
+do not copy unrelated applications' tenants. It can resume an interrupted copy
+when destination records match. Keep writers stopped until the copy is verified
+and the new version is deployed; test membership, knowledge and email access
+before restoring traffic. Replace both placeholders with the actual project and
+tenant IDs. The old data remains untouched. This migration has
+not been run against the live database. For other record types or a conflict,
+stop and review rather than overriding data.
 
 ## Email API and MCP
 
@@ -92,16 +125,41 @@ service-account keys or MCP bearer keys into source code.
 Select an organisation on the dashboard and open **Documents** to paste text
 or upload a `.txt` file. Owners and administrators can add, search and delete
 up to 100 documents per organisation, each limited to 20,000 characters.
-Documents are stored under `tenants/{tenantId}/knowledge` with tenant metadata.
+Documents are stored under `enaible_tenants/{tenantId}/knowledge` with tenant metadata.
 The API derives tenant and role from the authenticated session and membership,
 not the request body. Search is a basic keyword match over this bounded set;
 it is not semantic or vector search. Documents are untrusted content: do not
 upload credentials or sensitive personal data.
 
-This is a storage and retrieval foundation only. It is not yet connected to an
-agent, workout generator, or MCP knowledge tool, and it does not test model
-output for hallucinations. The existing email-only MCP key does not grant
-access to knowledge.
+The workout agent retrieves keyword-matched excerpts from this collection for
+its prompt. There is no MCP knowledge tool. The existing email-only MCP key
+does not grant access to knowledge.
+
+## Workout agent
+
+Select an organisation and open **Workout agent**. An owner or administrator
+adds its exercise names and required equipment, then enters class details to
+generate a draft. The server sends these details, the catalogue, summaries of
+up to 10 recently published EnAIble workouts, and matching knowledge excerpts
+to Gemini 2.5 Flash. Only include information appropriate
+to send to Google. Each organisation has a limit of 20 generation attempts per
+UTC day, including failures.
+
+Inputs and generated output use Zod schemas. The server rejects exercise IDs
+outside the organisation's catalogue; this is a limited grounding check, not
+proof that instructions, equipment availability, duration or safety are
+correct. A coach must review each draft. An owner, administrator or approver
+can publish it to EnAIble; publishing does not send it to the Iron Acre app.
+Removing an exercise prevents approval of drafts that reference it. No existing
+Iron Acre catalogue or history is copied automatically.
+
+Each run writes tenant-scoped `enaible_agent_executions` records and
+`enaible_agent_runtime_logs` events with `agentId` and `executionId`. The
+agent-agnostic read API is `GET /api/agents/logs?agentId=workout-builder`;
+include `executionId` to read its events. Logs contain status and stages, not
+prompts or model output. Reads require a current organisation membership and
+permitted role. Current list endpoints return at most 100 records without
+pagination; they do not guarantee the latest records.
 
 ## Current limitations
 
@@ -113,5 +171,11 @@ access to knowledge.
 - The email API's daily cap is per key; broader rate limiting, abuse controls,
   retention policies and production deployment configuration remain
   outstanding.
-- Dashboard activity and usage cards are empty-state scaffolding; no agent or
-  workflow execution is implemented yet.
+- The workout agent has no agent subscriptions, Stripe billing, configurable
+  model or agent builder, exercise editing, equipment inventory/quantity
+  checks, workout editing, Iron Acre history import or automated safety assessment.
+  Logs have no retention policy, token/cost tracking or timeout reconciliation.
+  Dashboard summary cards are placeholders. Other workflows remain unimplemented.
+- Archiving prevents subsequent access but does not cancel an email or model
+  request already in flight; stop clients and let requests finish first if
+  immediate cessation is required.
