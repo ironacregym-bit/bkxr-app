@@ -36,6 +36,7 @@ vi.mock("@/lib/agent-logging", () => ({
 import generateHandler from "../pages/api/workout/generate";
 import logsHandler from "../pages/api/agents/logs";
 import draftsHandler from "../pages/api/workout/drafts";
+import importHandler from "../pages/api/workout/import";
 
 function response() {
   const res = {
@@ -53,6 +54,35 @@ beforeEach(() => {
 });
 
 describe("workout and agent log API boundaries", () => {
+  it("imports a valid preview atomically into the authenticated tenant", async () => {
+    const transaction = { get: vi.fn().mockResolvedValue({ exists: true, get: (field: string) => field === "tenantId" ? "tenant-a" : 98 }), set: vi.fn(), create: vi.fn() };
+    mocks.runTransaction.mockImplementation(async (callback) => callback(transaction));
+    mocks.collection.mockReturnValue({ doc: () => ({ collection: () => ({ doc: () => ({ id: "counter" }) }) }) });
+    mocks.exercisesRef.mockReturnValue({ doc: () => ({ id: "exercise" }) });
+    const res = response();
+    await importHandler({ method: "POST", headers: { "content-type": "application/json" }, body: { exercises: [{ name: "Squat", equipment: "" }, { name: "Row", equipment: "Cable" }] } } as NextApiRequest, res);
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(mocks.exercisesRef).toHaveBeenCalledWith("tenant-a");
+    expect(transaction.set).toHaveBeenCalledWith(expect.anything(), { tenantId: "tenant-a", count: 100 });
+    expect(transaction.create).toHaveBeenCalledTimes(2);
+    expect(transaction.create).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ tenantId: "tenant-a", createdBy: "user-a" }));
+  });
+
+  it("rejects foreign tenant fields and catalogue overflow without writes", async () => {
+    const transaction = { get: vi.fn().mockResolvedValue({ exists: true, get: (field: string) => field === "tenantId" ? "tenant-a" : 100 }), set: vi.fn(), create: vi.fn() };
+    mocks.runTransaction.mockImplementation(async (callback) => callback(transaction));
+    mocks.collection.mockReturnValue({ doc: () => ({ collection: () => ({ doc: () => ({}) }) }) });
+    mocks.exercisesRef.mockReturnValue({ doc: () => ({}) });
+    const invalid = response();
+    await importHandler({ method: "POST", headers: { "content-type": "application/json" }, body: { tenantId: "tenant-b", exercises: [{ name: "Squat", equipment: "" }] } } as NextApiRequest, invalid);
+    expect(invalid.status).toHaveBeenCalledWith(400);
+    expect(mocks.runTransaction).not.toHaveBeenCalled();
+    const full = response();
+    await importHandler({ method: "POST", headers: { "content-type": "application/json" }, body: { exercises: [{ name: "Squat", equipment: "" }] } } as NextApiRequest, full);
+    expect(full.status).toHaveBeenCalledWith(409);
+    expect(transaction.set).not.toHaveBeenCalled();
+    expect(transaction.create).not.toHaveBeenCalled();
+  });
   it("does not access exercise data when unauthenticated", async () => {
     mocks.requireTenantContext.mockRejectedValue({ statusCode: 401, message: "Authentication required" });
     const res = response();

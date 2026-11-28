@@ -5,6 +5,9 @@ export const exerciseInputSchema = z.object({
   name: z.string().trim().min(1).max(100),
   equipment: z.string().trim().max(120),
 }).strict();
+export const exerciseImportSchema = z.object({
+  exercises: z.array(exerciseInputSchema).min(1).max(100),
+}).strict();
 export const workoutRequestSchema = z.object({
   classType: z.string().trim().min(1).max(80),
   classSize: z.number().int().min(1).max(100),

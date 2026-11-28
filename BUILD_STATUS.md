@@ -17,6 +17,9 @@
 - [x] EnAIble workout agent with tenant exercise catalogue, Gemini generation,
   structured output and exercise-ID checks, draft approval, and prefixed
   tenant-scoped agent execution/runtime logs keyed by agent ID.
+- [x] Workout exercise JSON/CSV preview and atomic import, reviewed text/PDF
+  knowledge ingestion, and separately keyed read-only MCP keyword retrieval
+  used by the workout agent.
 - [x] Organisation rename and non-destructive archive settings. Tenant data
   uses `enaible_tenants`; a manual offline migration is provided but has not
   been run or verified against the live database.
@@ -54,8 +57,8 @@
   production deployment configuration.
 - [ ] Implement the configurable agent foundation (schemas, registry, provider
   abstraction, workflow and JSON screen renderer).
-- [ ] Add a separately scoped MCP knowledge retrieval tool and broader
-  model-output and retrieval evaluation.
+- [ ] Add broader model-output and retrieval evaluation and production MCP
+  abuse controls.
 - [ ] Add Stripe agent subscriptions, a configurable agent builder, and any
   explicit migration or integration with existing Iron Acre workout data.
 - [ ] Do not implement the invoice agent before authentication, tenancy,
@@ -101,8 +104,8 @@
 
 ## Known limitations and validation
 
-- `npm ci` and the selected CI checks passed locally with Node.js 22 and npm
-  10.8.2. EnAIble's 44 tests, type-check and production build pass; SiteBuilder's
+- Selected CI checks passed locally with Node.js 22 and npm
+  10.8.2. EnAIble tests, type-check and production build pass; SiteBuilder's
   18 tests, type-check and selected app builds also passed.
 - EnAIble is not in the initial deployment CI scope.
 - EnAIble OAuth credentials, GCP Firestore permissions, authorized callback
@@ -119,3 +122,5 @@
 - EnAIble workout generation requires `GEMINI_API_KEY` and has not been
   verified against a live Gemini provider or a deployed Firestore database.
   Exercise-ID validation does not establish safety or equipment availability.
+  PDF extraction and external knowledge MCP have not been verified against a
+  deployed environment; keyword retrieval is not semantic search.

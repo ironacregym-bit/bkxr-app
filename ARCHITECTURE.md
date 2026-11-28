@@ -98,11 +98,15 @@ setup.
   remain server-only and shared globally by the EnAible service.
 - **Knowledge foundation:** owners and administrators can add, delete and
   search bounded plain-text records beneath `enaible_tenants/{tenantId}/knowledge`.
+  Text-based PDF extraction happens in a browser worker; only reviewed text
+  is stored. Exercise JSON/CSV imports are previewed and atomically validated
+  against the tenant catalogue cap.
   The server resolves tenant membership before accessing records and verifies
   each record's tenant metadata. Search is a bounded keyword match, not vector
-  search; the workout agent can include matching excerpts in its prompt. It
-  is not exposed as an MCP tool. Email API keys
-  remain send-only and do not authorize knowledge access.
+  search; the workout agent retrieves excerpts through an in-process MCP
+  client and server. A separate stateless MCP endpoint exposes only search,
+  authenticated by revocable tenant-scoped read keys. Email API keys remain
+  send-only and do not authorize knowledge access.
 - **Workout agent:** owners and administrators manage tenant exercise
   catalogues and run Gemini with tenant knowledge and recent published workout
   summaries; outputs are Zod-validated and exercise IDs

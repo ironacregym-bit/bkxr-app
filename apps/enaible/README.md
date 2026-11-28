@@ -123,7 +123,12 @@ service-account keys or MCP bearer keys into source code.
 ## Organisation knowledge
 
 Select an organisation on the dashboard and open **Documents** to paste text
-or upload a `.txt` file. Owners and administrators can add, search and delete
+or import a `.txt` or text-based `.pdf` programme. PDFs are extracted in the
+browser using a locally served PDF.js worker; the original file is not stored.
+PDFs are limited to 5 MB, 30 pages, 20,000 extracted characters and a 30-second
+extraction timeout. Password-protected, invalid and image-only PDFs are not
+supported; there is no OCR. Review and edit the extracted text before saving.
+Text files are limited to 80 KB. Owners and administrators can add, search and delete
 up to 100 documents per organisation, each limited to 20,000 characters.
 Documents are stored under `enaible_tenants/{tenantId}/knowledge` with tenant metadata.
 The API derives tenant and role from the authenticated session and membership,
@@ -131,15 +136,28 @@ not the request body. Search is a basic keyword match over this bounded set;
 it is not semantic or vector search. Documents are untrusted content: do not
 upload credentials or sensitive personal data.
 
-The workout agent retrieves keyword-matched excerpts from this collection for
-its prompt. There is no MCP knowledge tool. The existing email-only MCP key
-does not grant access to knowledge.
+The workout agent uses an in-process MCP client and the `search_knowledge`
+tool to retrieve keyword-matched excerpts. Owners and administrators can
+create and revoke separate read-only keys under **Documents**. External
+Streamable HTTP MCP clients that support custom headers can connect to
+`https://<enaible-host>/api/mcp-knowledge` with
+`Authorization: Bearer <knowledge-key>`. The key is shown once and only its
+hash is stored. Its holder can search all organisation knowledge, so treat it
+as a secret; do not put it in browser code or source control. The email-only
+MCP key does not grant knowledge access, and the knowledge key cannot send
+email or approve workouts. Revocation and archived organisations are checked
+on each request; in-flight requests are not cancelled. No general rate limiting
+or production abuse controls are implemented.
 
 ## Workout agent
 
 Select an organisation and open **Workout agent**. An owner or administrator
 adds its exercise names and required equipment, then enters class details to
-generate a draft. The server sends these details, the catalogue, summaries of
+generate a draft. Alternatively preview and confirm a JSON array of
+`{"name":"Squat","equipment":""}` objects or a CSV with `name,equipment`
+headers (quoted CSV fields are supported). Each file must be at most 80 KB
+and contain 1–100 exercises; imports are all-or-nothing and the combined
+catalogue limit is 100. The server sends these details, the catalogue, summaries of
 up to 10 recently published EnAIble workouts, and matching knowledge excerpts
 to Gemini 2.5 Flash. Only include information appropriate
 to send to Google. Each organisation has a limit of 20 generation attempts per
@@ -177,5 +195,5 @@ pagination; they do not guarantee the latest records.
   Logs have no retention policy, token/cost tracking or timeout reconciliation.
   Dashboard summary cards are placeholders. Other workflows remain unimplemented.
 - Archiving prevents subsequent access but does not cancel an email or model
-  request already in flight; stop clients and let requests finish first if
+  or knowledge retrieval request already in flight; stop clients and let requests finish first if
   immediate cessation is required.

@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { adminDb, ApiError, requireRole, requireTenantContext, sendApiError } from "@/lib/server-auth";
 import { executionRef, logAgentEvent, runtimeEventsRef } from "@/lib/agent-logging";
-import { findKnowledge } from "@/lib/knowledge-store";
+import { searchKnowledgeViaMcp } from "@/lib/knowledge-mcp";
 import { workoutRequestSchema } from "@/lib/workout-schemas";
 import { generateWorkout } from "@/lib/workout-model";
 import { draftsRef, listExercises, listRecentWorkouts } from "@/lib/workout-store";
@@ -49,7 +49,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     started = true;
     await logAgentEvent({ tenantId, agentId: AGENT_ID, executionId, level: "info", step: "started" });
     const [knowledge, recentWorkouts] = await Promise.all([
-      findKnowledge(tenantId, `${parsed.data.classType} ${parsed.data.focus} ${parsed.data.requirements}`),
+      searchKnowledgeViaMcp(tenantId, `${parsed.data.classType} ${parsed.data.focus} ${parsed.data.requirements}`.slice(0, 500)),
       listRecentWorkouts(tenantId),
     ]);
     await logAgentEvent({ tenantId, agentId: AGENT_ID, executionId, level: "info", step: "context_loaded" });

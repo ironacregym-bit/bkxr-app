@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { Exercise, Workout } from "@/lib/workout-schemas";
+import { parseExerciseImport } from "@/lib/exercise-import";
 
 type Draft = { id: string; status: "draft" | "published"; workout: Workout; createdAt: string };
 type Execution = { executionId: string; status: string; startedAt: string };
@@ -27,6 +28,8 @@ export default function WorkoutAgentPage() {
   const [executions, setExecutions] = useState<Execution[]>([]);
   const [name, setName] = useState("");
   const [equipment, setEquipment] = useState("");
+  const [importPreview, setImportPreview] = useState<{ name: string; equipment: string }[] | null>(null);
+  const importVersion = useRef(0);
   const [classType, setClassType] = useState("Farm Strong");
   const [classSize, setClassSize] = useState(12);
   const [duration, setDuration] = useState(20);
@@ -69,6 +72,20 @@ export default function WorkoutAgentPage() {
     void perform(async () => { await api("/api/workout/generate", "POST", { classType, classSize, duration, format, focus, requirements }); });
   }
 
+  async function previewImport(file: File | undefined) {
+    const version = ++importVersion.current;
+    setImportPreview(null);
+    setError("");
+    if (!file) return;
+    try {
+      if (file.size > 80000) throw new Error("Choose an exercise file no larger than 80 KB.");
+      const exercises = parseExerciseImport(file.name, await file.text());
+      if (version === importVersion.current) setImportPreview(exercises);
+    } catch (e) {
+      if (version === importVersion.current) setError(e instanceof Error ? e.message : "Could not read exercise file");
+    }
+  }
+
   const label = (id: string) => exercises.find((exercise) => exercise.id === id)?.name || `Unavailable exercise (${id})`;
 
   return (
@@ -84,10 +101,21 @@ export default function WorkoutAgentPage() {
             <Input aria-label="Equipment" placeholder="Equipment, if needed" maxLength={120} value={equipment} onChange={(e) => setEquipment(e.target.value)} />
             <Button disabled={busy} type="submit">Add exercise</Button>
           </form>
+          <div className="space-y-3">
+            <label className="block text-sm">Import exercises (JSON or CSV)
+              <input type="file" accept=".json,.csv,application/json,text/csv" className="mt-2 block w-full" disabled={busy} onChange={(e) => void previewImport(e.target.files?.[0])} />
+            </label>
+            <p className="text-sm text-muted-foreground">JSON: an array of objects with name and equipment strings. CSV: name,equipment headers. Use an empty equipment string when none is required.</p>
+            {importPreview && <div className="space-y-2 rounded-md border p-3">
+              <p className="text-sm font-medium">Review {importPreview.length} exercises before importing</p>
+              <ul className="max-h-48 overflow-auto text-sm">{importPreview.map((exercise, index) => <li key={index}>{exercise.name}{exercise.equipment ? ` — ${exercise.equipment}` : ""}</li>)}</ul>
+              <Button type="button" disabled={busy} onClick={() => void perform(async () => { await api("/api/workout/import", "POST", { exercises: importPreview }); setImportPreview(null); })}>Confirm import</Button>
+            </div>}
+          </div>
           <ul className="space-y-2 text-sm">{exercises.map((exercise) => <li key={exercise.id} className="flex items-center justify-between gap-3"><span>{exercise.name}{exercise.equipment ? ` — ${exercise.equipment}` : ""}</span><Button variant="outline" type="button" disabled={busy} onClick={() => { if (window.confirm("Remove this exercise? Drafts using it cannot be approved.")) void perform(async () => { await api("/api/workout/exercises", "DELETE", { id: exercise.id }); }); }}>Remove</Button></li>)}</ul>
         </CardContent>
       </Card>
-      <Card><CardHeader><CardTitle>Generate a workout</CardTitle><CardDescription>Up to 20 generation attempts per organisation per UTC day. Relevant document excerpts may be sent to Gemini.</CardDescription></CardHeader>
+      <Card><CardHeader><CardTitle>Generate a workout</CardTitle><CardDescription>Up to 20 generation attempts per organisation per UTC day. Class details, exercise catalogue and relevant document excerpts are sent to Gemini. <Link href="/knowledge" className="text-primary underline">Manage workout programme documents</Link>.</CardDescription></CardHeader>
         <CardContent>
           <form onSubmit={generate} className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm">Class type<Input value={classType} maxLength={80} onChange={(e) => setClassType(e.target.value)} required /></label>
