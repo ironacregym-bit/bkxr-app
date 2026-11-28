@@ -23,6 +23,10 @@
 - [x] Per-organisation workout-agent Stripe Checkout and billing portal,
   live entitlement checks, read-only lapsed access, and an exact-ID free
   testing grant, subject to Stripe configuration and end-to-end verification.
+- [x] Owner/admin invoice pilot with local CSV/XLSX/PDF parsing, explicit
+  mapping and approval, tenant-scoped draft storage, metadata audit, dashboard
+  counts and approved CSV export. Optional Gemini Developer API suggestions
+  require explicit disclosure, evidence review and manual approval.
 - [x] Organisation rename and non-destructive archive settings. Tenant data
   uses `enaible_tenants`; a manual offline migration is provided but has not
   been run or verified against the live database.
@@ -65,8 +69,10 @@
 - [ ] Configure and verify test/live Stripe agent billing and Iron Acre's
   free tenant grant. Add a configurable agent builder, and any
   explicit migration or integration with existing Iron Acre workout data.
-- [ ] Do not implement the invoice agent before authentication, tenancy,
-  database and configuration foundations are complete.
+- [ ] Before production use of invoice data, verify isolation against a real
+  Firestore deployment and complete privacy, retention, role, MFA, backup and
+  data-protection reviews; validate Google terms and deployed Gemini behavior.
+  Driver access, paid tiers and MCP mailbox monitoring remain unimplemented.
 - [ ] Continue the separate gym Tailwind/shadcn migration; do not remove legacy
   CSS until all consumers have been migrated and verified.
 - [ ] Configure and verify `STRIPE_SECRET_KEY` on the SiteBuilder Vercel
@@ -132,3 +138,9 @@
   grant have not been verified against a real Stripe account or live tenant.
   Stripe outages block paid writes, and existing subscription records prevent
   organisation archiving even after cancellation.
+- Invoice processing is a pilot, not a production-ready accounting app. Optional
+  extraction sends explicitly confirmed text to the Gemini Developer API, not
+  private Vertex AI; source matching cannot prove correctness. No external
+  submission is performed. Live Gemini and Firestore paths remain unverified.
+- `npm audit` reports a moderate `uuid` advisory through ExcelJS (and existing
+  Firebase dependencies); review and remediate dependencies before production.

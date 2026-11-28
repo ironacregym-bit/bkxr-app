@@ -4,8 +4,8 @@ EnAIble is a separate Next.js application in this monorepo. Its foundation
 uses NextAuth Google OAuth, the shared GCP Firestore project, organisation
 membership and a tenant-scoped dashboard. It also hosts a tenant-scoped email
 API and MCP tool endpoint. It also includes a workout agent with an
-organisation-level subscription; a general-purpose
-agent platform and invoice processing are not yet implemented.
+organisation-level subscription and a limited invoice-processing pilot;
+a general-purpose agent platform is not yet implemented.
 
 ## Local development
 
@@ -243,6 +243,88 @@ the app stops retries to avoid duplicate charges. An operator must inspect
 Stripe and the tenant record before repair; do not delete the record blindly.
 Existing subscription records also prevent organisation archiving, even after
 cancellation; a safe administrative resolution flow is not implemented.
+
+## Invoice processing pilot
+
+The invoice pilot is for owner/administrator use only; there are no driver
+accounts or invitations. It is not a full production invoice or accounting
+system. To enable pilot writes for the exact Iron Acre test organisation, set
+`ENAIBLE_FREE_TEST_TENANT_ID` as described above; paid invoice plans and
+pricing are not implemented. Other organisations can read and delete their
+existing records, but cannot create, edit or approve them. Users must select
+their organisation and have a currently persisted owner or administrator
+membership; no client-supplied tenant ID is accepted.
+
+1. Select the organisation and open **Invoice processing pilot**. Select a
+   CSV, single-sheet XLSX or text-based PDF. Files are read in the browser,
+   not uploaded or saved. CSV/XLSX is limited to 2 MB, a header, 250 rows and
+   40 columns; XLSX compressed and expanded entries are bounded. Formulas
+   and complex cell types are rejected, not executed. PDFs use the bounded
+   text extraction described above; scanned PDFs and OCR are unsupported.
+2. For a spreadsheet, choose a row and map its columns to the review form.
+   Repeat one row at a time; each row is treated as one invoice, not a line
+   item. For a PDF, copy values from the extracted text. Enter or correct
+   the driver, reference, date, currency, total and optional details. Dates
+   must be `YYYY-MM-DD`; amounts must use a decimal point and no symbols or
+   thousands separators. Only GBP, EUR and USD are supported.
+   Optionally, when AI is enabled, review and edit the displayed text to
+   remove unnecessary personal data, then explicitly confirm sending it to
+   Google Gemini. For spreadsheets it starts with the selected row and headers;
+   for PDFs it starts with all extracted text. Input is limited to 20,000
+   characters. Review the suggestions and their quoted evidence, then choose
+   whether to copy them into a new review. This does not save or approve them.
+   Unsupported suggestions are omitted. An exact source match cannot establish
+   that a value is the right invoice field or that it is accurate.
+3. Save a draft, check it against the original and approve it explicitly.
+   Drafts are editable; approved records are immutable. Duplicate driver
+   and invoice-reference pairs are rejected per organisation. Deleting a
+   record is available even when pilot writes are disabled, but cannot recall
+   copies already exported.
+4. The dashboard counts submissions by record creation time in UTC, including
+   drafts, and totals approved invoices submitted in the current month by
+   currency. It does not show real driver submission activity: a manager
+   enters the driver name. Download the approved CSV and send it manually;
+   no data is sent to DHL or another recipient by the application.
+
+`enaible_tenants/{tenantId}/enaible_invoice_agent_invoices` stores the reviewed
+fields, submitter ID and approval metadata. A tenant-scoped reference index,
+counter and audit events record metadata without invoice content. Audit events
+do not include CSV downloads. User-entered details and invoice records may
+contain personal data; Firestore uses the configured GCP project and its
+access controls and encryption at rest. Downloaded files are outside EnAIble's
+control. Do not enter bank details or secrets into the free-text field.
+
+AI extraction is disabled by default. To enable it for the configured pilot
+organisation, obtain a Gemini Developer API key from Google AI Studio, set
+server-only `GEMINI_API_KEY` and `ENAIBLE_INVOICE_GEMINI_ENABLED=true` in the
+EnAIble deployment's environment settings, and redeploy. Never use a
+`NEXT_PUBLIC_` prefix for the key.
+This uses the **Gemini Developer API**, not a private Vertex AI deployment.
+The selected text and generated response are processed by Google. Review
+applicable Google terms, retention, location, access and data-protection
+obligations and obtain necessary organisational approval before enabling it.
+Do not assume zero retention or any specific training or residency policy.
+The server validates input and model output with Zod, requires literal source
+evidence for suggestions, limits each pilot tenant to 20 attempts per UTC day
+(including failures), and records metadata-only agent execution/runtime logs.
+The attempt limit is not a provider spending cap; review provider quotas and
+billing separately.
+Source text, prompts and model responses are not deliberately stored in
+Firestore or application logs, but review hosting and provider logging and
+retention independently. Provider failures or malformed output do not save
+an invoice; always check every suggestion against the original.
+
+There is no OCR, mailbox monitoring, automatic email, external
+spreadsheet sync, driver portal, VAT reconciliation, line-item accounting,
+retention automation, MFA or data export/deletion workflow for whole accounts.
+Future mailbox monitoring is intended to use MCP and is not implemented.
+Approved invoice deletion removes the live Firestore record and reference
+index, not backups, previously downloaded CSVs or metadata-only audit events.
+The installed ExcelJS dependency has a moderate transitive `uuid` advisory
+reported by npm audit; dependency review and remediation remain outstanding.
+Review appropriate access, retention, backups and data-protection obligations
+before real personal data is used. Stripe billing, Firestore isolation and the
+invoice pilot have not been verified against production systems.
 
 ## Current limitations
 

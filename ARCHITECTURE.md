@@ -127,6 +127,19 @@ setup.
   carry `tenantId`, `agentId` and `executionId`. Their logging helpers and
   read endpoint are not tied to the workout agent. They do not contain
   prompt text or output, and do not yet have retention or cost tracking.
+- **Invoice pilot:** owner/admin membership gates tenant-scoped invoice
+  records, reference indexes, counters and metadata-only audit records under
+  `enaible_invoice_agent_*` subcollections. Files are parsed in the browser;
+  mapped values are validated server-side and require manual approval before
+  inclusion in an export. Pilot writes use the exact free-test tenant ID.
+  Optional, disabled-by-default Gemini Developer API extraction sends explicitly
+  confirmed source text to Google, checks the output schema and literal
+  evidence, and requires separate manual application, draft saving and approval.
+  A transactional per-tenant daily attempt limit and metadata-only
+  agent-agnostic execution logs apply. Evidence matching does not establish
+  semantic correctness. Paid invoice subscriptions and mailbox processing
+  are not implemented; future mailbox access is intended to use MCP.
+  Only authorised owners/admins may read or delete records.
 
 ## SiteBuilder payments
 

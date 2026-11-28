@@ -526,6 +526,9 @@ export default function DashboardPage() {
                       <Link href="/workout-agent" className="block text-sm text-primary">
                         Open workout agent
                       </Link>
+                      <Link href="/invoice-agent" className="block text-sm text-primary">
+                        Open invoice processing pilot
+                      </Link>
                       <Link href="/organization-settings" className="block text-sm text-primary">
                         Organisation settings
                       </Link>
