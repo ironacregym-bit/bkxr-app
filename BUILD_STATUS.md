@@ -28,7 +28,8 @@
   counts and approved CSV export. Optional Gemini Developer API suggestions
   require explicit disclosure, evidence review and manual approval.
 - [x] EnAIble upgraded to Next.js 16 and React 19, with an experimental Eve
-  foundation. Eve is disabled by default, denies HTTP sessions and is not
+  foundation. It can run with an explicit loopback-only development opt-in
+  and a synthetic example tool; production sessions are denied and it is not
   connected to customer data or product workflows.
 - [x] Organisation rename and non-destructive archive settings. Tenant data
   uses `enaible_tenants`; a manual offline migration is provided but has not

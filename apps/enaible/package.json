@@ -12,6 +12,7 @@
     "start": "next start -p 3003",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "eve:dev": "eve dev --host 127.0.0.1 --no-default-extensions",
     "eve:info": "eve info",
     "eve:build": "eve build"
   },

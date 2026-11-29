@@ -9,6 +9,9 @@ const config = {
 
 module.exports = async (phase, context) => {
   if (process.env.ENAIBLE_EVE_ENABLED !== "true") return config;
+  if (process.env.ENAIBLE_EVE_LOCAL_DEV === "true") {
+    throw new Error("Local Eve development cannot be combined with the Next.js Eve integration.");
+  }
   const { withEve } = await import("eve/next");
   return withEve(config)(phase, context);
 };

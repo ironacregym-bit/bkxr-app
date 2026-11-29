@@ -332,35 +332,49 @@ invoice pilot have not been verified against production systems.
 ## Eve integration: experimental foundation
 
 The pinned Eve agent is a **synthetic-data-only foundation**, not an integration
-with the invoice or workout agents. Its default tools are disabled and its HTTP
-channel denies every authenticated and unauthenticated session request. The
-Next.js integration is disabled by default. Do not use it for customer data,
-deploy it as an accessible agent, or treat its channel policy as customer
-authentication. Eve may persist conversation/workflow state and emit traces;
-review its configured storage, telemetry, retention and model-provider terms.
-The existing invoice and workout flows still use their current Gemini calls.
+with the invoice or workout agents. It has one example tool, `sum_amounts`, and
+no default shell, filesystem or web tools. The Next.js integration is disabled
+by default. Eve may persist conversation/workflow state and emit traces; review
+its configured storage, telemetry, retention and model-provider terms. The
+existing invoice and workout flows still use their current Gemini calls.
 
-To inspect the foundation locally:
+To run a local agent in PowerShell:
 
-1. Install Node.js 24 or newer, run `npm install` from the repository root,
-   and retain the existing Google OAuth and Firestore configuration above.
-2. From the repository root, run `npm run eve:info --workspace @pt/enaible`
-   to inspect the agent and `npm run eve:build --workspace @pt/enaible` to
-   build it. The model is configured as `google/gemini-2.5-flash` through
-   Vercel AI Gateway, not the existing `GEMINI_API_KEY` integration.
-3. Optional local wiring check: set `ENAIBLE_EVE_ENABLED=true` **only in your
-   local environment**, then run `npm run enaible:build`. This composes Eve
-   with Next.js, but does not enable customer access. A separately built Eve
-   process can be started from `apps\enaible` with
-   `npx eve start --host 127.0.0.1 --port 42190 --no-schedules`.
-   `http://127.0.0.1:42190/eve/v1/health` should respond, while session
-   requests return 401. Stop the process after the check.
-4. To run real agent turns later, configure AI Gateway credentials and verify
-   its availability and applicable data terms. The current deny-all channel
-   deliberately prevents turns; a key alone will not make it customer-ready.
-   The build may need access to the AI Gateway model catalog. If a corporate
-   proxy blocks it, use an approved network or trust configuration; do not
-   disable TLS verification.
+1. Install Node.js 24 or newer. From the repository root run `npm install`.
+2. Obtain access to Vercel AI Gateway and choose a model whose data terms and
+   costs are suitable. The scaffold uses `google/gemini-2.5-flash` through AI
+   Gateway, not the existing Gemini Developer API key.
+3. In a private local terminal, from the repository root, run:
+
+   ```powershell
+   $env:ENAIBLE_EVE_LOCAL_DEV = "true"
+   npm run eve:dev --workspace @pt/enaible
+   ```
+
+4. In Eve's terminal UI, use `/login` and select a Vercel account or AI Gateway
+   API key. Follow the prompts without placing credentials in source files.
+   Ask: `Add 1250 and 340 pence using the example tool.` The expected result
+   is 1590 pence. Only use invented data.
+5. Edit `agent\instructions.md` for the agent's purpose, `agent\agent.ts` for
+   model settings, and `agent\tools\sum_amounts.ts` as a typed-tool example.
+   Eve reloads changes during development. Review and test each tool; tools run
+   with server privileges and must not trust a model-supplied tenant ID.
+
+`eve:dev` binds to loopback and disables Eve's default development extensions,
+including self-modification. The opt-in `localDev()` authenticator is for a
+single trusted developer only: other local processes can reach it. Never use it
+on a shared development server or expose it through a tunnel or proxy. The
+opt-in does not grant production access; the production channel rejects all
+sessions. Do not use real customer data, deploy this as an accessible agent, or
+treat local access as customer authentication. The Next.js Eve integration
+cannot be enabled at the same time as the local-development opt-in.
+
+To inspect or build the agent, run `npm run eve:info --workspace @pt/enaible`
+or `npm run eve:build --workspace @pt/enaible`. If a corporate proxy blocks
+model access or the AI Gateway catalog, use an approved network or trust
+configuration; do not disable TLS verification. Model calls require working
+provider credentials and network access. The scaffold has not been validated
+against a live model.
 
 Before customer integration, implement and test NextAuth-based route
 authentication, Firestore-backed session ownership and current membership

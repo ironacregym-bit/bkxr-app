@@ -142,7 +142,9 @@ setup.
   Only authorised owners/admins may read or delete records.
 - **Eve foundation:** EnAIble pins Eve 1.6.0 and requires Node 24 or newer.
   An optional Next.js integration is off by default. The synthetic-only agent
-  has no default tools and its HTTP channel denies all sessions. There is no
+  has one synthetic demonstration tool, no default tools, and denies all
+  sessions except explicitly enabled loopback development via Eve's localDev
+  authenticator. The development command disables default extensions. There is no
   tenant/session ownership integration, customer-facing Eve execution, or
   migration of existing agents yet. Eve retains workflow/session state and may
   emit traces; privacy, storage and retention must be assessed before use.
