@@ -66,6 +66,10 @@ export default function OrganizationSettings() {
           {["owner", "administrator"].includes(organization.role) && <Button disabled={busy} type="submit">Save changes</Button>}
         </form></CardContent>
       </Card>
+      {["owner", "administrator"].includes(organization.role) && <Card>
+        <CardHeader><CardTitle>Members and access</CardTitle><CardDescription>Invite people and manage non-owner roles.</CardDescription></CardHeader>
+        <CardContent><Link href="/organization-members" className="text-sm font-medium text-primary">Manage members</Link></CardContent>
+      </Card>}
       {organization.role === "owner" && <Card><CardHeader><CardTitle>Archive organisation</CardTitle><CardDescription>Blocks organisation access and email API keys; data is retained. Recovery is not yet available in the app. Subscription records must be resolved first.</CardDescription></CardHeader>
         <CardContent><form onSubmit={archive} className="space-y-3">
           <label className="block text-sm" htmlFor="archive-confirm">Type {organization.name} to confirm</label>

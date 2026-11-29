@@ -1,6 +1,12 @@
 import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import { createEnaibleAuthAdapter } from "./enaible-auth-adapter";
+import { z } from "zod";
+
+export function verifiedGoogleEmail(profile: unknown): string | null {
+  const parsed = z.object({ email: z.string().email().max(254), email_verified: z.literal(true) }).passthrough().safeParse(profile);
+  return parsed.success ? parsed.data.email.trim().toLowerCase() : null;
+}
 
 const enaibleOrigin =
   process.env.ENAIBLE_URL ||
@@ -85,12 +91,29 @@ export const authOptions: NextAuthOptions = {
   },
   cookies: enaibleCookies,
   callbacks: {
-    async jwt({ token, user }) {
+    async signIn({ account, profile }) {
+      return account?.provider === "google" && verifiedGoogleEmail(profile) !== null;
+    },
+    async jwt({ token, user, account, profile }) {
       if (user?.id) token.sub = user.id;
+      if (account) {
+        const email = account.provider === "google" ? verifiedGoogleEmail(profile) : null;
+        if (email) {
+          token.verifiedGoogleEmail = email;
+          token.verifiedGoogleAt = Date.now();
+        } else {
+          delete token.verifiedGoogleEmail;
+          delete token.verifiedGoogleAt;
+        }
+      }
       return token;
     },
     async session({ session, token }) {
-      if (session.user && token.sub) session.user.id = token.sub;
+      if (session.user && token.sub) {
+        session.user.id = token.sub;
+        session.user.verifiedGoogleEmail = typeof token.verifiedGoogleEmail === "string" ? token.verifiedGoogleEmail : null;
+        session.user.verifiedGoogleAt = typeof token.verifiedGoogleAt === "number" ? token.verifiedGoogleAt : null;
+      }
       return session;
     },
   },

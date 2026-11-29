@@ -8,6 +8,7 @@ import { invoiceCsv } from "@/lib/invoice-export";
 import { formatAmount, parseAmount, type Invoice } from "@/lib/invoice-schemas";
 import type { InvoiceFile } from "@/lib/invoice-file";
 import type { InvoiceSuggestionField, InvoiceSuggestions } from "@/lib/invoice-extraction-schemas";
+import type { InvoiceSetup } from "@/lib/invoice-setup";
 
 type Form = { driver: string; reference: string; date: string; currency: "" | "GBP" | "EUR" | "USD"; amount: string; details: string };
 const emptyForm = (): Form => ({ driver: "", reference: "", date: "", currency: "", amount: "", details: "" });
@@ -34,6 +35,7 @@ export default function InvoiceAgentPage() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [canWrite, setCanWrite] = useState(false);
   const [aiAvailable, setAiAvailable] = useState(false);
+  const [setup, setSetup] = useState<InvoiceSetup | null>(null);
   const [aiResult, setAiResult] = useState<{ suggestions: InvoiceSuggestions; omitted: InvoiceSuggestionField[] } | null>(null);
   const [form, setForm] = useState<Form>(emptyForm);
   const [editing, setEditing] = useState<string | null>(null);
@@ -46,12 +48,21 @@ export default function InvoiceAgentPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const fileVersion = useRef(0);
+  const setupInitialized = useRef(false);
 
   const load = useCallback(async () => {
     const active = await fetch("/api/organizations/active");
     if (active.status === 401) { await router.replace("/login"); return; }
     if (!active.ok) { const result = await active.json(); throw new Error(result.error || "Select an organisation."); }
     const data = await request();
+    const setupResponse = await fetch("/api/invoice-agent/setup");
+    const setupResult = await setupResponse.json();
+    if (!setupResponse.ok) throw new Error(setupResult.error || "Could not load invoice setup.");
+    setSetup(setupResult.setup);
+    if (!setupInitialized.current) {
+      setupInitialized.current = true;
+      if (setupResult.setup) setForm((current) => ({ ...current, currency: current.currency || setupResult.setup.defaultCurrency }));
+    }
     setInvoices(data.invoices);
     setCanWrite(data.canWrite);
     setAiAvailable(data.aiAvailable);
@@ -86,7 +97,7 @@ export default function InvoiceAgentPage() {
     const value = (field: Field) => mapping[field] === undefined ? "" : selected[mapping[field]!] || "";
     const currency = value("currency").toUpperCase();
     if (currency && !["GBP", "EUR", "USD"].includes(currency)) { setError("Mapped currency must be GBP, EUR or USD."); return; }
-    setForm({ driver: value("driver"), reference: value("reference"), date: value("date"), amount: value("amount"), currency: currency as Form["currency"], details: value("details") });
+    setForm({ driver: value("driver"), reference: value("reference"), date: value("date"), amount: value("amount"), currency: (currency || setup?.defaultCurrency || "") as Form["currency"], details: value("details") });
     setEditing(null); setEditingRevision(null); setError("");
     setNotice("Row copied into the review form. Check and correct every field before saving.");
   }
@@ -120,7 +131,7 @@ export default function InvoiceAgentPage() {
       driver: suggestions.driver?.value || "",
       reference: suggestions.reference?.value || "",
       date: suggestions.date?.value || "",
-      currency: currency as Form["currency"],
+      currency: (currency || setup?.defaultCurrency || "") as Form["currency"],
       amount: suggestions.amount?.value || "",
       details: suggestions.details?.value || "",
     });
@@ -133,7 +144,7 @@ export default function InvoiceAgentPage() {
     void perform(async () => {
       const invoice = { driver: form.driver, reference: form.reference, date: form.date, currency: form.currency, amountMinor: parseAmount(form.amount), details: form.details };
       await request(editing ? "PATCH" : "POST", editing ? { id: editing, revision: editingRevision, invoice } : { invoice });
-      setForm(emptyForm()); setEditing(null); setEditingRevision(null);
+      setForm({ ...emptyForm(), currency: setup?.defaultCurrency || "" }); setEditing(null); setEditingRevision(null);
     }, "Draft saved. Review it before approval.");
   }
 
@@ -168,7 +179,9 @@ export default function InvoiceAgentPage() {
 
   return <main className="mx-auto max-w-5xl space-y-6 p-6">
     <Link href="/" className="text-sm text-primary">Back to dashboard</Link>
+    <Link href="/invoice-setup" className="block text-sm text-primary">Subscription and agent setup</Link>
     <h1 className="text-3xl font-semibold">Invoice processing agent</h1>
+    {setup && <p className="text-sm text-muted-foreground">Configured for {setup.companyName}</p>}
     <p className="text-sm text-muted-foreground">Owner/admin pilot. Files are read in your browser; only the details you save go to your organisation’s database. Optional AI extraction sends selected text to Google Gemini only after confirmation. Review every field; nothing is sent to a company automatically.</p>
     {!canWrite && <p className="text-sm">Read-only: writing is available only to the configured pilot organisation. You may still delete records.</p>}
     {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
@@ -212,12 +225,12 @@ export default function InvoiceAgentPage() {
     <Card><CardHeader><CardTitle>{editing ? "Edit draft" : "Review invoice"}</CardTitle><CardDescription>Enter the invoice total, not a payment instruction. Dates must be YYYY-MM-DD. Check the source before saving.</CardDescription></CardHeader>
       <CardContent><form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">Driver name<Input value={form.driver} maxLength={120} required onChange={(e) => setForm({ ...form, driver: e.target.value })} /></label>
-        <label className="text-sm">Invoice reference<Input value={form.reference} maxLength={100} required onChange={(e) => setForm({ ...form, reference: e.target.value })} /></label>
+        <label className="text-sm">{setup?.referenceLabel || "Invoice reference"}<Input value={form.reference} maxLength={100} required onChange={(e) => setForm({ ...form, reference: e.target.value })} /></label>
         <label className="text-sm">Invoice date<Input type="date" value={form.date} required onChange={(e) => setForm({ ...form, date: e.target.value })} /></label>
         <label className="text-sm">Currency<select className="mt-1 block w-full rounded-md border p-2" value={form.currency} required onChange={(e) => setForm({ ...form, currency: e.target.value as Form["currency"] })}><option value="">Select currency</option><option>GBP</option><option>EUR</option><option>USD</option></select></label>
         <label className="text-sm">Total amount<Input value={form.amount} inputMode="decimal" placeholder="0.00" required onChange={(e) => setForm({ ...form, amount: e.target.value })} /></label>
         <label className="text-sm sm:col-span-2">Details<textarea className="mt-1 min-h-24 w-full rounded-md border p-3" value={form.details} maxLength={4000} onChange={(e) => setForm({ ...form, details: e.target.value })} /></label>
-        <div className="flex gap-2"><Button type="submit" disabled={busy || !canWrite}>Save draft</Button>{editing && <Button type="button" variant="outline" onClick={() => { setEditing(null); setForm(emptyForm()); }}>Cancel edit</Button>}</div>
+        <div className="flex gap-2"><Button type="submit" disabled={busy || !canWrite}>Save draft</Button>{editing && <Button type="button" variant="outline" onClick={() => { setEditing(null); setForm({ ...emptyForm(), currency: setup?.defaultCurrency || "" }); }}>Cancel edit</Button>}</div>
       </form></CardContent>
     </Card>
     <Card><CardHeader><CardTitle>Invoices</CardTitle><CardDescription>Only approved invoices are included in the CSV. Download and send it manually; exports already downloaded cannot be recalled.</CardDescription></CardHeader>

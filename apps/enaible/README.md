@@ -247,7 +247,35 @@ Stripe and the tenant record before repair; do not delete the record blindly.
 Existing subscription records also prevent organisation archiving, even after
 cancellation; a safe administrative resolution flow is not implemented.
 
+## Organisation members
+
+The organisation creator is its owner. Owners and administrators can create
+one-time invitation links and manage other non-owner members from organisation
+settings. Share links privately; they expire after seven days. Acceptance
+requires a fresh Google sign-in with the exact invited, Google-verified email.
+The link contains a secret, is shown only once and can be revoked. Opening it
+in the same browser tab keeps it in session storage during Google sign-in.
+Expired links remain visible until revoked. Invites issued by someone who is
+no longer an owner or administrator cannot be accepted.
+
+Administrators can grant administrator, operator, approver or read-only roles;
+they cannot create another owner or change their own membership. Read-only
+currently has no invoice or workout data access. Operators can read workout
+drafts; approvers can also publish them. Invoice access is limited to owners
+and administrators. Ownership transfer, MFA enforcement and account recovery
+are not implemented. The current limit is 100 members, 100 pending invitations
+and 50 invitation creations per tenant per UTC day. Ensure `ENAIBLE_URL` is
+the exact browser origin, without a trailing slash. This flow has not been
+verified against deployed Google OAuth and Firestore.
+
 ## Invoice processing pilot
+
+Owners can activate a free invoice-agent subscription from the dashboard.
+Owners and administrators can configure the company name, default currency and
+invoice reference label. These preferences affect the review screen only;
+the reference label does not change validation or exported column names.
+There is no subscription cancellation UI yet. Subscription and setup do not
+grant access to pilot writes or customer Eve sessions.
 
 The invoice pilot is for owner/administrator use only; there are no driver
 accounts or invitations. It is not a full production invoice or accounting
@@ -364,7 +392,7 @@ To run a local agent in PowerShell:
 including self-modification. The opt-in `localDev()` authenticator is for a
 single trusted developer only: other local processes can reach it. Never use it
 on a shared development server or expose it through a tunnel or proxy. The
-opt-in does not grant production access; the production channel rejects all
+opt-in does not grant production access; the default production channel rejects
 sessions. Do not use real customer data, deploy this as an accessible agent, or
 treat local access as customer authentication. The Next.js Eve integration
 cannot be enabled at the same time as the local-development opt-in.
@@ -377,17 +405,37 @@ provider credentials and network access. The scaffold has not been validated
 against a live model.
 
 Before customer integration, implement and test NextAuth-based route
-authentication, Firestore-backed session ownership and current membership
-checks for every operation, trusted tenant context and per-agent tool
-allowlists. Add approval, quota, audit and data-retention controls, then
-connect the invoice workflow through trusted services. Route authentication
+and session ownership against the deployed environment. A separate experimental
+`/eve/v1/enaible/` channel can be enabled with `ENAIBLE_EVE_TENANT_DEMO=true`;
+it only accepts structured synthetic amounts. It validates the EnAIble NextAuth
+cookie, signed active-tenant cookie and persisted owner/admin membership on each
+request, checks tenant/user ownership, and caps each tenant at 20 session
+creations and 20 turn attempts per UTC day. POST requests require `Origin` to
+match `ENAIBLE_URL` exactly. It is off by default and has no customer UI;
+the default Eve session routes remain closed in production. It is not approved
+for invoice data or for public production use. Deployed identity, Firestore,
+AI Gateway, session revocation, retention and telemetry still need verification.
+There is no automated cleanup of demo session or quota records.
+
+To implement a new Eve agent, define its model and disable unneeded default
+tools in `agent/agent.ts`, specify its limited purpose in
+`agent/instructions.md`, and add Zod-validated tools under `agent/tools/`.
+Tools execute on the server: derive the tenant from verified session context,
+recheck current membership and permissions inside each product tool, and never
+accept a model-supplied tenant ID. Use allowlisted MCP connections and
+tenant-scoped retrieval only where needed; untrusted retrieved content must not
+grant permissions or bypass human approval. Test each tool and its denial
+cases with synthetic data before connecting a customer workflow.
+
+Add authorised product tools, approvals, audit and data-retention controls,
+then connect the invoice workflow through trusted services. Route authentication
 alone does not authorise access to an Eve session. Private uploads, background
 jobs, invoice batches and reports, and the marketing agent are not implemented.
 
 ## Current limitations
 
-- Google OAuth sign-in is supported; email/password login, MFA, invitations
-  and organisation member management are not implemented.
+- Google OAuth sign-in and organisation membership invitations are supported;
+  email/password login, MFA enforcement and ownership transfer are not.
 - Email currently supports tenant-authored plain-text templates only. It has
   no attachments, HTML templates, unsubscribe workflow, per-recipient consent
   tracking, send-history UI or provider webhook handling.

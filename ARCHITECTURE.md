@@ -84,6 +84,16 @@ setup.
 - **Firestore rules:** client SDK access is denied globally. Server APIs use
   server credentials, which bypass those rules; tenant checks therefore
   remain mandatory in every server operation.
+- **Organisation members:** owners and administrators can invite, revoke and
+  manage non-owner members. Invitations use a random single-use token; only a
+  hash is stored. A lookup index containing `tenantId` resolves the token
+  before membership exists, then a transaction rechecks the tenant, invitation,
+  inviter, current membership and a freshly verified Google email before
+  creating a tenant-owned membership. Managers cannot assign owner or platform
+  administrator roles, or change the owner's or their own membership. Links
+  expire after seven days. The creator remains the sole owner for organisations
+  created through this app; ownership transfer is not implemented. Existing
+  inconsistent data requires separate audit or migration.
 - **Email:** `packages/email-engine` is the reusable SMTP sender and
   server-to-server client. EnAible hosts a tenant-scoped email API and
   stateless Streamable HTTP MCP endpoint. Apps and agents use per-tenant API
@@ -140,14 +150,25 @@ setup.
   semantic correctness. Paid invoice subscriptions and mailbox processing
   are not implemented; future mailbox access is intended to use MCP.
   Only authorised owners/admins may read or delete records.
+  Organisations can activate a free invoice subscription and configure a
+  company name, default currency and reference-field label in a tenant-owned
+  settings record. This does not grant pilot processing access or replace the
+  manual approval requirement. Owners activate subscriptions; owners and
+  administrators can edit setup, with membership rechecked on writes.
 - **Eve foundation:** EnAIble pins Eve 1.6.0 and requires Node 24 or newer.
   An optional Next.js integration is off by default. The synthetic-only agent
   has one synthetic demonstration tool, no default tools, and denies all
   sessions except explicitly enabled loopback development via Eve's localDev
-  authenticator. The development command disables default extensions. There is no
-  tenant/session ownership integration, customer-facing Eve execution, or
-  migration of existing agents yet. Eve retains workflow/session state and may
-  emit traces; privacy, storage and retention must be assessed before use.
+  authenticator. The development command disables default extensions. A
+  separate, disabled-by-default synthetic amounts channel checks the NextAuth
+  cookie and current tenant membership, binds each session to its creator and
+  tenant in Firestore, and applies per-tenant daily session and turn caps.
+  The built-in channel remains closed for production sessions. The synthetic
+  channel accepts only structured numbers, not free text or files. It has not
+  been verified against a deployed identity provider, Firestore or live
+  model. There is no customer-facing Eve execution or migration of existing
+  agents yet. Eve retains workflow/session state and may emit traces; privacy,
+  storage and retention must be assessed before customer data is used.
 
 ## SiteBuilder payments
 
@@ -212,7 +233,7 @@ Restoration and self-service cleanup of subscription records are not implemented
 
 The EnAIble app currently has no configurable agent registry, workflow engine,
 general-purpose provider abstraction, workflow approval
-service, evaluation framework, invitations, general rate limiting, retention
+service, evaluation framework, general rate limiting, retention
 controls, or production hosting configuration. These remain future milestones;
 the email MCP endpoint and email-template approval controls are implemented
 separately. The workout agent is a specific implementation, not a general

@@ -103,6 +103,16 @@ export async function requireUser(
   };
 }
 
+export async function requireVerifiedGoogleUser(req: NextApiRequest, res: NextApiResponse) {
+  const session = await getServerSession(req, res, authOptions);
+  if (!session?.user?.id) throw new ApiError(401, "Authentication required");
+  if (!session.user.verifiedGoogleEmail || !session.user.verifiedGoogleAt ||
+      session.user.verifiedGoogleAt > Date.now() || Date.now() - session.user.verifiedGoogleAt > 10 * 60 * 1000) {
+    throw new ApiError(403, "Sign out and sign in again with your verified Google account before accepting the invitation.");
+  }
+  return { uid: session.user.id, email: session.user.verifiedGoogleEmail };
+}
+
 export async function requireTenantContext(
   req: NextApiRequest,
   res: NextApiResponse

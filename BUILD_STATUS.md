@@ -27,13 +27,25 @@
   mapping and approval, tenant-scoped draft storage, metadata audit, dashboard
   counts and approved CSV export. Optional Gemini Developer API suggestions
   require explicit disclosure, evidence review and manual approval.
+- [x] Free invoice-agent subscription and tenant-specific display/setup
+  preferences. These do not yet enable invoice processing beyond the
+  configured pilot organisation or connect invoice processing to Eve.
 - [x] EnAIble upgraded to Next.js 16 and React 19, with an experimental Eve
   foundation. It can run with an explicit loopback-only development opt-in
-  and a synthetic example tool; production sessions are denied and it is not
-  connected to customer data or product workflows.
+  and a synthetic example tool; the default production session channel is
+  denied and Eve is not connected to customer data or product workflows.
+- [x] Disabled-by-default synthetic Eve channel with NextAuth cookie checks,
+  current organisation membership, tenant/user session ownership and daily
+  per-tenant limits; not yet verified against deployed services or a live model.
+- [x] Organisation creation now leads to an agent-choice onboarding screen;
+  owners/admins see actual invoice subscription and pilot invoice counts on
+  the dashboard.
 - [x] Organisation rename and non-destructive archive settings. Tenant data
   uses `enaible_tenants`; a manual offline migration is provided but has not
   been run or verified against the live database.
+- [x] Owner/admin-managed organisation membership and one-time,
+  email-bound Google invitations. Membership controls have focused tests
+  but have not been verified against deployed Google OAuth or Firestore.
 - [x] SiteBuilder has separate editor views, collapsible admin panels, and
   Stripe Connect onboarding with configurable one-time products and secure
   hosted checkout.
@@ -63,7 +75,8 @@
   builds for the selected apps.
 - [ ] Configure EnAIble's Google OAuth client, GCP Firestore service account,
   authorized callback URL and production secrets.
-- [ ] Add organisation invitations, member administration and MFA.
+- [ ] Verify organisation invitations and member administration in a deployed
+  environment; add ownership transfer, MFA and recovery processes.
 - [ ] Add general rate limiting, abuse protection, retention controls and
   production deployment configuration.
 - [ ] Implement the configurable agent foundation (schemas, registry, provider
@@ -77,11 +90,15 @@
   Firestore deployment and complete privacy, retention, role, MFA, backup and
   data-protection reviews; validate Google terms and deployed Gemini behavior.
   Driver access, paid tiers and MCP mailbox monitoring remain unimplemented.
-- [ ] Implement and test Eve authentication and per-session ownership against
-  current NextAuth sessions and persisted tenant membership; add authorised
-  product tools, approvals, quotas and retention controls before allowing
-  customer data. Integrate invoice workflows and add private storage, jobs,
-  batches and reports. The marketing agent is not implemented.
+- [ ] Verify Eve authentication and ownership against deployed NextAuth,
+  Firestore and Vercel; implement authorised product tools, approvals and
+  retention controls before allowing customer data. Integrate invoice
+  workflows and add private storage, jobs, batches and reports. The marketing
+  agent is not implemented.
+- [ ] Define and implement one-year default (and customer-specific) data
+  retention, deletion and UK data residency for invoice use. Vercel Workflow
+  payload retention varies by plan and is shorter than one year; an
+  independently verified storage and lifecycle design is required.
 - [ ] Continue the separate gym Tailwind/shadcn migration; do not remove legacy
   CSS until all consumers have been migrated and verified.
 - [ ] Configure and verify `STRIPE_SECRET_KEY` on the SiteBuilder Vercel
@@ -129,8 +146,9 @@
 - EnAIble is not in the initial deployment CI scope.
 - EnAIble OAuth credentials, GCP Firestore permissions, authorized callback
   URLs and deployment have not been configured or verified.
-- Authentication supports Google sign-in only. Rate limiting, MFA,
-  organisation invitations and member administration are not implemented.
+- Authentication supports Google sign-in only. MFA, ownership transfer and
+  general-purpose rate limiting are not implemented; invitation limits are
+  enforced separately.
 - Email has no unsubscribe or recipient-consent workflow, HTML or attachment
   support, email activity screen, or per-tenant sender identities.
 - SiteBuilder payments currently cover one-time Stripe Checkout only. Payment

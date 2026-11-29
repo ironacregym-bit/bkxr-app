@@ -11,7 +11,6 @@ import {
   Bot,
   CheckCircle2,
   ChevronDown,
-  CircleHelp,
   FileText,
   LayoutDashboard,
   LogOut,
@@ -38,6 +37,13 @@ type User = {
   email: string | null;
   name: string | null;
 };
+type InvoiceSummary = {
+  subscribed: boolean;
+  setupComplete: boolean;
+  drafts: number;
+  approved: number;
+  recent: Array<{ id: string; reference: string; status: string; createdAt: string }>;
+};
 
 const navigation = [
   { label: "Dashboard", icon: LayoutDashboard, active: true },
@@ -62,6 +68,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [invoiceSummary, setInvoiceSummary] = useState<InvoiceSummary | null>(null);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -92,8 +99,25 @@ export default function DashboardPage() {
       if (activeResponse.ok) {
         const activeResult = await activeResponse.json();
         setActiveOrganization(activeResult.organization);
+        setInvoiceSummary(null);
+        if (["owner", "administrator"].includes(activeResult.organization.role)) {
+          const [setupResponse, invoicesResponse] = await Promise.all([
+            fetch("/api/invoice-agent/setup"),
+            fetch("/api/invoice-agent/invoices"),
+          ]);
+          const [setup, invoiceData] = await Promise.all([setupResponse.json(), invoicesResponse.json()]);
+          if (!setupResponse.ok || !invoicesResponse.ok) throw new Error(setup.error || invoiceData.error || "Could not load invoice summary.");
+          setInvoiceSummary({
+            subscribed: setup.subscribed,
+            setupComplete: Boolean(setup.setup),
+            drafts: invoiceData.invoices.filter((invoice: { status: string }) => invoice.status === "draft").length,
+            approved: invoiceData.invoices.filter((invoice: { status: string }) => invoice.status === "approved").length,
+            recent: invoiceData.invoices.slice(0, 5),
+          });
+        }
       } else if (activeResponse.status === 403) {
         setActiveOrganization(null);
+        setInvoiceSummary(null);
       } else if (activeResponse.status === 401) {
         await router.replace("/login");
         return;
@@ -133,12 +157,14 @@ export default function DashboardPage() {
         throw new Error(result.error || "Could not select organisation");
       }
       await loadWorkspace();
+      return true;
     } catch (selectError) {
       setError(
         selectError instanceof Error
           ? selectError.message
           : "Could not select organisation"
       );
+      return false;
     } finally {
       setSaving(false);
     }
@@ -159,7 +185,7 @@ export default function DashboardPage() {
         throw new Error(result.error || "Could not create organisation");
       }
       setOrganizationName("");
-      await selectOrganization(result.organization.tenantId);
+      if (await selectOrganization(result.organization.tenantId)) await router.push("/welcome");
     } catch (createError) {
       setError(
         createError instanceof Error
@@ -363,8 +389,8 @@ export default function DashboardPage() {
                 <CardHeader>
                   <CardTitle>Create an organisation</CardTitle>
                   <CardDescription>
-                    You will become its owner and can invite teammates in a
-                    later milestone.
+                    You will become its owner and can invite teammates after
+                    creation.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -429,30 +455,39 @@ export default function DashboardPage() {
             </div>
           ) : (
             <>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {(activeOrganization.role === "owner" || activeOrganization.role === "administrator") && (
+                <Card className="mb-6">
+                  <CardHeader>
+                    <CardTitle>Invoice processing agent</CardTitle>
+                    <CardDescription>
+                      Activate a free subscription and configure your invoice review preferences.
+                      Processing remains limited to the configured pilot organisation.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex flex-wrap gap-3">
+                    <Link href="/invoice-setup" className="inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:brightness-110">Set up invoice agent</Link>
+                    <Link href="/invoice-agent" className="inline-flex h-10 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-muted">Open invoice pilot</Link>
+                  </CardContent>
+                </Card>
+              )}
+              {invoiceSummary && <div className="grid gap-4 sm:grid-cols-3">
                 {[
                   {
-                    label: "Active agents",
-                    value: "—",
-                    note: "Usage metrics not yet available",
+                    label: "Invoice subscription",
+                    value: invoiceSummary.subscribed ? "Active" : "Not active",
+                    note: invoiceSummary.setupComplete ? "Setup complete" : "Setup not completed",
                     icon: Bot,
                   },
                   {
-                    label: "Executions",
-                    value: "—",
-                    note: "See workout agent for runs",
-                    icon: Activity,
-                  },
-                  {
-                    label: "Pending approvals",
-                    value: "—",
-                    note: "See workout drafts for review",
+                    label: "Invoice drafts",
+                    value: invoiceSummary.drafts,
+                    note: "Awaiting review and approval",
                     icon: CheckCircle2,
                   },
                   {
-                    label: "Documents processed",
-                    value: "—",
-                    note: "Usage metrics not yet available",
+                    label: "Approved invoices",
+                    value: invoiceSummary.approved,
+                    note: "Available for CSV export",
                     icon: FileText,
                   },
                 ].map((metric) => {
@@ -478,89 +513,39 @@ export default function DashboardPage() {
                     </Card>
                   );
                 })}
-              </div>
+              </div>}
 
               <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Recent activity</CardTitle>
+                    <CardTitle>Recent invoices</CardTitle>
                     <CardDescription>
-                      Events from your organisation&apos;s agents and workflows.
+                      The five most recently created invoices in this organisation.
                     </CardDescription>
                   </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-col items-center py-10 text-center">
-                      <span className="mb-3 rounded-full bg-muted p-3 text-muted-foreground">
-                        <Activity className="h-5 w-5" />
-                      </span>
-                      <p className="text-sm font-medium">Activity summary not yet available</p>
-                      <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                        Individual workout runs are available in the workout agent.
-                      </p>
-                    </div>
+                  <CardContent className="space-y-3">
+                    {!invoiceSummary ? <p className="text-sm text-muted-foreground">Invoice details are available to organisation owners and administrators.</p>
+                      : invoiceSummary.recent.length === 0 ? <p className="text-sm text-muted-foreground">No invoices yet.</p>
+                      : invoiceSummary.recent.map((invoice) => <div key={invoice.id} className="flex items-center justify-between gap-4 rounded-md border border-border p-3 text-sm">
+                        <span className="min-w-0 truncate">{invoice.reference}</span>
+                        <span className="shrink-0 capitalize text-muted-foreground">{invoice.status} · {invoice.createdAt.slice(0, 10)}</span>
+                      </div>)}
                   </CardContent>
                 </Card>
                 <Card>
                   <CardHeader>
                     <CardTitle>Next steps</CardTitle>
-                    <CardDescription>
-                      The platform foundation is in place.
-                    </CardDescription>
+                    <CardDescription>Manage your workspace and available agents.</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div className="flex gap-3">
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                        <CheckCircle2 className="h-4 w-4" />
-                      </span>
-                      <div>
-                        <p className="text-sm font-medium">
-                          Organisation workspace created
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Tenant-scoped membership and owner role are active.
-                        </p>
-                      </div>
-                      <Link href="/knowledge" className="inline-block text-sm text-primary">
-                        Manage organisation knowledge
-                      </Link>
-                      <Link href="/workout-agent" className="block text-sm text-primary">
-                        Open workout agent
-                      </Link>
-                      <Link href="/invoice-agent" className="block text-sm text-primary">
-                        Open invoice processing pilot
-                      </Link>
-                      <Link href="/organization-settings" className="block text-sm text-primary">
-                        Organisation settings
-                      </Link>
-                      <form className="space-y-2 border-t border-border pt-4" onSubmit={createOrganization}>
-                        <label className="block text-sm" htmlFor="new-organisation">
-                          Create another organisation
-                        </label>
-                        <Input
-                          id="new-organisation"
-                          maxLength={80}
-                          minLength={2}
-                          onChange={(event) => setOrganizationName(event.target.value)}
-                          placeholder="Organisation name"
-                          required
-                          value={organizationName}
-                        />
-                        <Button disabled={saving} type="submit" variant="outline">Create organisation</Button>
-                      </form>
-                    </div>
-                    <div className="flex gap-3">
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                        <CircleHelp className="h-4 w-4" />
-                      </span>
-                      <div>
-                        <p className="text-sm font-medium">
-                          Configure your first agent
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Try the workout agent with your own exercise catalogue.
-                        </p>
-                      </div>
-                    </div>
+                    <Link href="/knowledge" className="block text-sm text-primary">Manage organisation knowledge</Link>
+                    <Link href="/workout-agent" className="block text-sm text-primary">Open workout agent</Link>
+                    <Link href="/organization-settings" className="block text-sm text-primary">Organisation settings</Link>
+                    <form className="space-y-2 border-t border-border pt-4" onSubmit={createOrganization}>
+                      <label className="block text-sm" htmlFor="new-organisation">Create another organisation</label>
+                      <Input id="new-organisation" maxLength={80} minLength={2} onChange={(event) => setOrganizationName(event.target.value)} placeholder="Organisation name" required value={organizationName} />
+                      <Button disabled={saving} type="submit" variant="outline">Create organisation</Button>
+                    </form>
                   </CardContent>
                 </Card>
               </div>
