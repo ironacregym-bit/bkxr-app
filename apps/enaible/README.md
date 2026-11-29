@@ -24,6 +24,9 @@ a general-purpose agent platform is not yet implemented.
    `npm run enaible:dev`.
 4. Open `http://localhost:3003`.
 
+EnAIble now requires Node.js 24 or newer because of its Eve dependency; select a
+supported Node version for local development and in the EnAIble Vercel project.
+
 Keep the GCP service-account private key and OAuth client secret server-side.
 Do not commit `.env.local` or credential files. No Firebase client
 configuration or Firebase Authentication is used. Browser Firestore access is
@@ -325,6 +328,47 @@ reported by npm audit; dependency review and remediation remain outstanding.
 Review appropriate access, retention, backups and data-protection obligations
 before real personal data is used. Stripe billing, Firestore isolation and the
 invoice pilot have not been verified against production systems.
+
+## Eve integration: experimental foundation
+
+The pinned Eve agent is a **synthetic-data-only foundation**, not an integration
+with the invoice or workout agents. Its default tools are disabled and its HTTP
+channel denies every authenticated and unauthenticated session request. The
+Next.js integration is disabled by default. Do not use it for customer data,
+deploy it as an accessible agent, or treat its channel policy as customer
+authentication. Eve may persist conversation/workflow state and emit traces;
+review its configured storage, telemetry, retention and model-provider terms.
+The existing invoice and workout flows still use their current Gemini calls.
+
+To inspect the foundation locally:
+
+1. Install Node.js 24 or newer, run `npm install` from the repository root,
+   and retain the existing Google OAuth and Firestore configuration above.
+2. From the repository root, run `npm run eve:info --workspace @pt/enaible`
+   to inspect the agent and `npm run eve:build --workspace @pt/enaible` to
+   build it. The model is configured as `google/gemini-2.5-flash` through
+   Vercel AI Gateway, not the existing `GEMINI_API_KEY` integration.
+3. Optional local wiring check: set `ENAIBLE_EVE_ENABLED=true` **only in your
+   local environment**, then run `npm run enaible:build`. This composes Eve
+   with Next.js, but does not enable customer access. A separately built Eve
+   process can be started from `apps\enaible` with
+   `npx eve start --host 127.0.0.1 --port 42190 --no-schedules`.
+   `http://127.0.0.1:42190/eve/v1/health` should respond, while session
+   requests return 401. Stop the process after the check.
+4. To run real agent turns later, configure AI Gateway credentials and verify
+   its availability and applicable data terms. The current deny-all channel
+   deliberately prevents turns; a key alone will not make it customer-ready.
+   The build may need access to the AI Gateway model catalog. If a corporate
+   proxy blocks it, use an approved network or trust configuration; do not
+   disable TLS verification.
+
+Before customer integration, implement and test NextAuth-based route
+authentication, Firestore-backed session ownership and current membership
+checks for every operation, trusted tenant context and per-agent tool
+allowlists. Add approval, quota, audit and data-retention controls, then
+connect the invoice workflow through trusted services. Route authentication
+alone does not authorise access to an Eve session. Private uploads, background
+jobs, invoice batches and reports, and the marketing agent are not implemented.
 
 ## Current limitations
 

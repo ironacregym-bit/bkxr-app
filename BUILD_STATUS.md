@@ -27,6 +27,9 @@
   mapping and approval, tenant-scoped draft storage, metadata audit, dashboard
   counts and approved CSV export. Optional Gemini Developer API suggestions
   require explicit disclosure, evidence review and manual approval.
+- [x] EnAIble upgraded to Next.js 16 and React 19, with an experimental Eve
+  foundation. Eve is disabled by default, denies HTTP sessions and is not
+  connected to customer data or product workflows.
 - [x] Organisation rename and non-destructive archive settings. Tenant data
   uses `enaible_tenants`; a manual offline migration is provided but has not
   been run or verified against the live database.
@@ -73,6 +76,11 @@
   Firestore deployment and complete privacy, retention, role, MFA, backup and
   data-protection reviews; validate Google terms and deployed Gemini behavior.
   Driver access, paid tiers and MCP mailbox monitoring remain unimplemented.
+- [ ] Implement and test Eve authentication and per-session ownership against
+  current NextAuth sessions and persisted tenant membership; add authorised
+  product tools, approvals, quotas and retention controls before allowing
+  customer data. Integrate invoice workflows and add private storage, jobs,
+  batches and reports. The marketing agent is not implemented.
 - [ ] Continue the separate gym Tailwind/shadcn migration; do not remove legacy
   CSS until all consumers have been migrated and verified.
 - [ ] Configure and verify `STRIPE_SECRET_KEY` on the SiteBuilder Vercel
@@ -144,3 +152,7 @@
   submission is performed. Live Gemini and Firestore paths remain unverified.
 - `npm audit` reports a moderate `uuid` advisory through ExcelJS (and existing
   Firebase dependencies); review and remediate dependencies before production.
+- The EnAIble production dependency audit also reports high and critical
+  advisories in the wider dependency tree. Investigate applicability and
+  remediation before production. Live NextAuth, Eve model calls and deployed
+  Vercel integration have not been verified following the framework upgrade.

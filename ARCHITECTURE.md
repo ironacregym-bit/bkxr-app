@@ -13,7 +13,7 @@ applications:
 - `apps/site-builder`: the SiteBuilder application.
 - `apps/enaible`: the new, separate EnAIble platform application.
 
-The existing stack is Next.js 14, React 18, TypeScript 5, GCP Firestore,
+The existing stack includes Next.js, React, TypeScript 5, GCP Firestore,
 and shared packages under `packages/`. Existing reusable infrastructure
 includes the Firebase package and the email engine; the app styling work uses
 Tailwind and existing shadcn-style primitives. EnAIble uses the same framework
@@ -62,7 +62,7 @@ setup.
 
 ## EnAIble foundation (Phase 1)
 
-- **Frontend:** Next.js 14 Pages Router, React, TypeScript, Tailwind CSS and
+- **Frontend:** Next.js 16 Pages Router, React 19, TypeScript, Tailwind CSS and
   local shadcn-style UI primitives in `apps/enaible`.
 - **Authentication:** Google OAuth through NextAuth with JWT-backed,
   HttpOnly sessions. No Firebase Authentication or app-managed passwords are
@@ -140,6 +140,12 @@ setup.
   semantic correctness. Paid invoice subscriptions and mailbox processing
   are not implemented; future mailbox access is intended to use MCP.
   Only authorised owners/admins may read or delete records.
+- **Eve foundation:** EnAIble pins Eve 1.6.0 and requires Node 24 or newer.
+  An optional Next.js integration is off by default. The synthetic-only agent
+  has no default tools and its HTTP channel denies all sessions. There is no
+  tenant/session ownership integration, customer-facing Eve execution, or
+  migration of existing agents yet. Eve retains workflow/session state and may
+  emit traces; privacy, storage and retention must be assessed before use.
 
 ## SiteBuilder payments
 

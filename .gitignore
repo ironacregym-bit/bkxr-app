@@ -6,6 +6,8 @@ node_modules/
 **/.turbo/
 .vercel/
 **/.vercel/
+apps/enaible/.eve/
+apps/enaible/.output/
 coverage/
 **/coverage/
 *.tsbuildinfo
