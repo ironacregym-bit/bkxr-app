@@ -24,8 +24,8 @@ a general-purpose agent platform is not yet implemented.
    `npm run enaible:dev`.
 4. Open `http://localhost:3003`.
 
-EnAIble now requires Node.js 24 or newer because of its Eve dependency; select a
-supported Node version for local development and in the EnAIble Vercel project.
+The monorepo requires Node.js 26.x; use it for local development and select a
+compatible version for the EnAIble Vercel project.
 
 Keep the GCP service-account private key and OAuth client secret server-side.
 Do not commit `.env.local` or credential files. No Firebase client
@@ -340,7 +340,7 @@ existing invoice and workout flows still use their current Gemini calls.
 
 To run a local agent in PowerShell:
 
-1. Install Node.js 24 or newer. From the repository root run `npm install`.
+1. Install Node.js 26.x. From the repository root run `npm install`.
 2. Obtain access to Vercel AI Gateway and choose a model whose data terms and
    costs are suitable. The scaffold uses `google/gemini-2.5-flash` through AI
    Gateway, not the existing Gemini Developer API key.
