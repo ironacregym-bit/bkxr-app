@@ -46,6 +46,9 @@
 - [x] Owner/admin-managed organisation membership and one-time,
   email-bound Google invitations. Membership controls have focused tests
   but have not been verified against deployed Google OAuth or Firestore.
+- [x] Agent builder draft UI and tenant-scoped create, edit and delete APIs.
+  Drafts cannot run in Eve, and configurable tools, knowledge, model selection
+  and publishing remain unimplemented.
 - [x] SiteBuilder has separate editor views, collapsible admin panels, and
   Stripe Connect onboarding with configurable one-time products and secure
   hosted checkout.
@@ -84,7 +87,7 @@
 - [ ] Add broader model-output and retrieval evaluation and production MCP
   abuse controls.
 - [ ] Configure and verify test/live Stripe agent billing and Iron Acre's
-  free tenant grant. Add a configurable agent builder, and any
+  free tenant grant. Add an executable agent builder, and any
   explicit migration or integration with existing Iron Acre workout data.
 - [ ] Before production use of invoice data, verify isolation against a real
   Firestore deployment and complete privacy, retention, role, MFA, backup and

@@ -94,6 +94,15 @@ setup.
   expire after seven days. The creator remains the sole owner for organisations
   created through this app; ownership transfer is not implemented. Existing
   inconsistent data requires separate audit or migration.
+- **Agent builder drafts:** owners and administrators can create, edit and
+  delete up to 50 draft definitions under
+  `enaible_tenants/{tenantId}/agent_drafts`. API calls derive the tenant from
+  the session and membership, recheck access in write transactions, and use
+  revision checks to avoid overwriting concurrent changes. A client-supplied
+  expected-organisation value is only a mismatch guard, never a tenant selector.
+  Draft audit records contain metadata, not instructions. Drafts are not
+  registered with or executed by Eve; model selection, tools, workflows,
+  publishing and customer-data processing are not implemented.
 - **Email:** `packages/email-engine` is the reusable SMTP sender and
   server-to-server client. EnAible hosts a tenant-scoped email API and
   stateless Streamable HTTP MCP endpoint. Apps and agents use per-tenant API
@@ -231,11 +240,11 @@ Restoration and self-service cleanup of subscription records are not implemented
 
 ## Known gaps
 
-The EnAIble app currently has no configurable agent registry, workflow engine,
+The EnAIble app currently has no executable configurable agent registry, workflow engine,
 general-purpose provider abstraction, workflow approval
 service, evaluation framework, general rate limiting, retention
 controls, or production hosting configuration. These remain future milestones;
 the email MCP endpoint and email-template approval controls are implemented
-separately. The workout agent is a specific implementation, not a general
-agent builder. Stripe-backed workout subscriptions require external setup and
+separately. The workout agent is a specific implementation, not an agent
+configured by the draft builder. Stripe-backed workout subscriptions require external setup and
 live verification; other agents are not implemented.

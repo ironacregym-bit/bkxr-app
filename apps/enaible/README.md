@@ -247,6 +247,20 @@ Stripe and the tenant record before repair; do not delete the record blindly.
 Existing subscription records also prevent organisation archiving, even after
 cancellation; a safe administrative resolution flow is not implemented.
 
+## Agent builder drafts
+
+Owners and administrators can open **Agent builder** from the dashboard to
+create, edit and delete up to 50 organisation-scoped drafts. Names,
+descriptions and instructions are stored in Firestore; changes are guarded
+against stale revisions and recorded in a metadata-only audit. The active
+organisation is resolved server-side, and changing organisation in another
+tab requires reloading the builder.
+
+Drafts are not runnable Eve agents. Tools, knowledge, model selection,
+workflows, publishing and customer-data processing are not connected. Do not
+put secrets or customer data in draft fields. This feature has not been
+verified against a deployed Firestore database.
+
 ## Organisation members
 
 The organisation creator is its owner. Owners and administrators can create

@@ -237,9 +237,9 @@ export default function DashboardPage() {
             }
             if (item.label === "Agents") {
               return (
-                <Link className={className} href="/workout-agent" key={item.label}>
+                <Link className={className} href="/agent-builder" key={item.label}>
                   <Icon className="h-4 w-4" />
-                  Workout agent
+                  Agent builder
                 </Link>
               );
             }
@@ -539,6 +539,7 @@ export default function DashboardPage() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <Link href="/knowledge" className="block text-sm text-primary">Manage organisation knowledge</Link>
+                    <Link href="/agent-builder" className="block text-sm text-primary">Open agent builder</Link>
                     <Link href="/workout-agent" className="block text-sm text-primary">Open workout agent</Link>
                     <Link href="/organization-settings" className="block text-sm text-primary">Organisation settings</Link>
                     <form className="space-y-2 border-t border-border pt-4" onSubmit={createOrganization}>
