@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { Bot, Plus, Save, Trash2 } from "lucide-react";
+import { Bot, Code2, Copy, Plus, Save, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import type { AgentDraft, AgentDraftAction, AgentDraftInput } from "@/lib/agent-drafts-schema";
+import { agentDraftInputSchema, type AgentDraft, type AgentDraftAction, type AgentDraftInput } from "@/lib/agent-drafts-schema";
+import { generateAgentTemplate } from "@/lib/agent-template";
 
 const emptyDraft: AgentDraftInput = { name: "", description: "", instructions: "" };
 
@@ -19,8 +20,13 @@ export default function AgentBuilder() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [selectedFile, setSelectedFile] = useState(0);
   const original = selected || emptyDraft;
   const dirty = form.name !== original.name || form.description !== original.description || form.instructions !== original.instructions;
+  const files = useMemo(() => {
+    const parsed = agentDraftInputSchema.safeParse(form);
+    return parsed.success ? generateAgentTemplate(parsed.data) : [];
+  }, [form]);
 
   const load = useCallback(async (expectedTenant?: string) => {
     const response = await fetch("/api/agent-drafts");
@@ -70,18 +76,28 @@ export default function AgentBuilder() {
       : { action: "create", draft: form });
   }
 
+  async function copyFile() {
+    try {
+      if (!files[selectedFile] || !navigator.clipboard) throw new Error("Clipboard unavailable.");
+      await navigator.clipboard.writeText(files[selectedFile].content);
+      setError(""); setNotice(`Copied ${files[selectedFile].path}.`);
+    } catch {
+      setError("Could not copy the file. Select and copy the preview manually.");
+    }
+  }
+
   return <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
     <Link href="/" className="text-sm text-primary">Back to dashboard</Link>
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
         <p className="text-sm font-medium text-primary">ENAIBLE / AGENT BUILDER</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">Agent builder</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Create and manage agent drafts for your organisation.</p>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Configure your agent, review its Eve files and manage organisation drafts in one workspace.</p>
       </div>
       <Button variant="outline" type="button" disabled={busy || loading || !tenantId} onClick={() => choose(null)}><Plus className="mr-2 h-4 w-4" />New draft</Button>
     </div>
     <div className="rounded-lg border border-border bg-muted/40 p-4 text-sm">
-      <strong>Drafts only.</strong> These definitions do not run in Eve yet. Tools, knowledge, workflows, publishing and customer-data processing are not connected. Do not enter secrets or customer data.
+      <strong>Review-only workspace.</strong> Templates are generated locally and never run or deploy automatically. Tools, knowledge, workflows and customer-data processing are not connected. Do not enter secrets or customer data.
     </div>
     {error && <p role="alert" className="rounded-md border border-border p-3 text-sm text-red-500">{error}</p>}
     {notice && <p role="status" className="text-sm text-primary">{notice}</p>}
@@ -101,10 +117,11 @@ export default function AgentBuilder() {
               </button>)}
         </CardContent>
       </Card>
+      <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>{selected ? "Edit agent draft" : "Create agent draft"}</CardTitle>
-          <CardDescription>Define the agent&apos;s purpose and instructions. Only owners and administrators can manage drafts.</CardDescription>
+          <CardTitle>{selected ? "Agent overview" : "Create an agent"}</CardTitle>
+          <CardDescription>1. Define the purpose and instructions. Only owners and administrators can manage drafts.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={save} className="space-y-5">
@@ -129,6 +146,31 @@ export default function AgentBuilder() {
           </form>
         </CardContent>
       </Card>
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1.5">
+              <CardTitle className="flex items-center gap-2"><Code2 className="h-5 w-5" />Eve code preview</CardTitle>
+              <CardDescription>2. Review and copy the generated files. The preview reflects the current form, including unsaved edits.</CardDescription>
+            </div>
+            <Button type="button" variant="outline" size="sm" disabled={files.length === 0} onClick={() => void copyFile()}><Copy className="h-4 w-4" />Copy file</Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-start gap-2 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>Generated code has no default tools and denies session requests; Eve&apos;s health endpoint may remain public. Authentication, permissions and deployment require separate review. Instructions cannot grant access.</p>
+          </div>
+          {files.length === 0 ? <p className="rounded-md border border-dashed border-border p-6 text-sm text-muted-foreground">Enter a valid name and instructions to generate the preview.</p> : <>
+            <div className="flex flex-wrap gap-2" aria-label="Generated files">
+              {files.map((file, index) => <Button key={file.path} type="button" size="sm" variant={selectedFile === index ? "secondary" : "ghost"} aria-pressed={selectedFile === index} onClick={() => setSelectedFile(index)}>{file.path}</Button>)}
+            </div>
+            <pre aria-label={`Preview of ${files[selectedFile].path}`} className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-muted/40 p-4 text-xs leading-relaxed"><code>{files[selectedFile].content}</code></pre>
+            <p className="text-xs text-muted-foreground">Model: google/gemini-2.5-flash. No runtime, tools, customer data or AI model are invoked to generate these files.</p>
+          </>}
+        </CardContent>
+      </Card>
+      </div>
     </div>
   </main>;
 }

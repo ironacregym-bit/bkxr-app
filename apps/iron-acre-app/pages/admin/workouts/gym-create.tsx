@@ -15,7 +15,11 @@ import type {
 
 type ExerciseRow = { id: string; exercise_name: string; type?: string };
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = async (url: string) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Unable to load workout data");
+  return response.json();
+};
 
 function normaliseEditId(raw: unknown): string {
   if (typeof raw !== "string") return "";
@@ -61,13 +65,13 @@ export default function GymCreateWorkoutPage() {
   const editId = normaliseEditId(editIdRaw);
   const isEdit = Boolean(editId);
 
-  const { data: exData, mutate: mutateExercises } = useSWR("/api/exercises?limit=1000", fetcher, {
+  const { data: exData, error: exercisesError, mutate: mutateExercises } = useSWR("/api/exercises?limit=1000", fetcher, {
     revalidateOnFocus: false,
   });
 
   const exercises: ExerciseRow[] = useMemo(() => normaliseExercisesPayload(exData), [exData]);
 
-  const { data: strengthList } = useSWR<StrengthExercisesResp>("/api/strength/exercises/list", fetcher, {
+  const { data: strengthList, error: strengthError, mutate: mutateStrength } = useSWR<StrengthExercisesResp>("/api/strength/exercises/list", fetcher, {
     revalidateOnFocus: false,
     dedupingInterval: 60_000,
   });
@@ -135,19 +139,30 @@ export default function GymCreateWorkoutPage() {
         <title>{isEdit ? "Edit Gym Workout • Admin" : "Create Gym Workout • Admin"}</title>
       </Head>
 
-      <main className="container py-3 text-white" style={{ paddingBottom: 90 }}>
-        <div className="mb-3">
-          <Link href="/admin" className="ia-btn ia-btn-outline">
-            ← Back to admin
-          </Link>
-        </div>
+      <main className="mx-auto max-w-4xl !px-4 pb-8 !pt-5 text-white sm:!px-6">
+        <Link href="/admin" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#ffb47c] hover:underline">← Back to admin</Link>
+        <header className="mb-6">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#ffb47c]">Coaching / Workout builder</p>
+          <h1 className="mb-0 text-3xl font-bold tracking-tight">{isEdit ? "Edit gym workout" : "Create gym workout"}</h1>
+          <p className="mb-0 mt-2 text-sm text-[#b5c0b1]">
+            {isEdit ? "Update the session and its schedule." : "Start with a name, then add exercises and supersets."}
+          </p>
+        </header>
 
-        <div className="ia-page-title">{isEdit ? "Edit gym workout" : "Create gym workout"}</div>
-        <div className="ia-page-subtitle">
-          {isEdit ? "Update the workout and assignments." : "Build a workout and optionally set recurrence."}
-        </div>
-
-        <div className="mt-3 ia-tile ia-tile-pad">
+        {(exercisesError || strengthError) && (
+          <div role="status" className="mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 !p-4 text-sm text-amber-100">
+            {exercisesError ? "The exercise library couldn’t be loaded. " : ""}
+            {strengthError ? "Tracked strength exercises couldn’t be loaded. " : ""}
+            <button type="button" className="underline" onClick={() => { void mutateExercises(); void mutateStrength(); }}>Try again</button>
+          </div>
+        )}
+        {isEdit && !initialWorkout ? (
+          <section className="rounded-3xl border border-white/10 bg-[#1b231c] !p-5">
+            {initialWorkoutError ? (
+              <p role="alert" className="mb-0 text-sm text-amber-200">Couldn&apos;t load this workout. Return to the workout list and try again.</p>
+            ) : <p className="mb-0 text-sm text-[#b5c0b1]">Loading workout…</p>}
+          </section>
+        ) : (
           <GymCreateWorkout
             isEdit={isEdit}
             editId={editId}
@@ -159,7 +174,7 @@ export default function GymCreateWorkoutPage() {
             onExercisesCreated={() => mutateExercises()}
             onDone={(workoutId) => router.push(`/admin/workouts/${workoutId}`)}
           />
-        </div>
+        )}
       </main>
 
       <BottomNav />

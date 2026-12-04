@@ -1,6 +1,7 @@
 // File: pages/api/foods/search.ts
 import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
+import { foodNumber, openFoodNutrients } from "../../../lib/food-catalog";
 
 type Food = {
   id: string;
@@ -26,13 +27,9 @@ type SearchResp = {
     ukUpstreamCount?: number;
     globalUpstreamCount?: number;
     usedUKFilter?: boolean;
+    warning?: string;
   };
 };
-
-function toNum(n: any): number {
-  const v = Number(n);
-  return Number.isFinite(v) ? v : 0;
-}
 
 function pickName(p: any, fallback: string) {
   return (
@@ -64,7 +61,8 @@ function mapProductsWithRaw(products: any[], fallbackQuery: string): Array<{ raw
     if (!code) continue;
 
     const nutr = p?.nutriments || {};
-    const calories = toNum(nutr?.["energy-kcal_100g"] ?? nutr?.["energy_100g"]);
+    const nutrients = openFoodNutrients(nutr);
+    if (!nutrients) continue;
 
     const food: Food = {
       id: code,
@@ -72,10 +70,7 @@ function mapProductsWithRaw(products: any[], fallbackQuery: string): Array<{ raw
       name: pickName(p, fallbackQuery),
       brand: String(p?.brands || "Unknown"),
       image: p?.image_front_small_url || p?.image_front_url || null,
-      calories,
-      protein: toNum(nutr?.proteins_100g),
-      carbs: toNum(nutr?.carbohydrates_100g),
-      fat: toNum(nutr?.fat_100g),
+      ...nutrients,
       servingSize: p?.serving_size || null,
     };
 
@@ -254,25 +249,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
       }
 
       const p = data.product;
-      const nutr = p?.nutriments || {};
-      const calories = toNum(nutr?.["energy-kcal_100g"] ?? nutr?.["energy_100g"]);
-
-      const food: Food = {
-        id: String(p.code || barcode),
-        code: String(p.code || barcode),
-        name: pickName(p, "Unknown"),
-        brand: String(p.brands || "Unknown"),
-        image: p.image_front_small_url || p.image_front_url || null,
-        calories,
-        protein: toNum(nutr?.proteins_100g),
-        carbs: toNum(nutr?.carbohydrates_100g),
-        fat: toNum(nutr?.fat_100g),
-        servingSize: p?.serving_size || null,
-      };
+      const food = mapProductsWithRaw([{ ...p, code: p.code || barcode }], "Unknown")[0]?.food;
 
       const payload: SearchResp = {
-        foods: food.code ? [food] : [],
-        meta: { q: barcode, source: "live", timedOut, tookMs: Date.now() - started, count: food.code ? 1 : 0 },
+        foods: food ? [food] : [],
+        meta: { q: barcode, source: "live", timedOut, tookMs: Date.now() - started, count: food ? 1 : 0 },
       };
       cacheSet(cacheKey, payload, 60 * 60_000);
       return res.status(200).json(payload);
@@ -283,7 +264,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
       return res.status(200).json({ foods: [], meta: { q, source: "live", tookMs: Date.now() - started, count: 0 } });
     }
 
+    const cacheKey = `q:${q}`;
+    const cached = cacheGet(cacheKey);
+    if (cached) {
+      return res.status(200).json({
+        ...cached,
+        meta: { ...(cached.meta || {}), source: "cache", tookMs: Date.now() - started, count: cached.foods.length },
+      });
+    }
+
     let localFoods: Food[] = [];
+    let localFailed = false;
     
     try {
       const searchToken = q.split(" ")[0];
@@ -294,48 +285,34 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
         .limit(15)
         .get();
     
-      localFoods = localSnap.docs.map((doc) => {
+      localFoods = localSnap.docs.flatMap((doc) => {
         const d = doc.data();
-    
-        return {
+        const calories = foodNumber(d.calories);
+        const protein = foodNumber(d.protein);
+        const carbs = foodNumber(d.carbs);
+        const fat = foodNumber(d.fat);
+        if (calories === null || protein === null || carbs === null || fat === null) return [];
+        const name = String(d.name || "");
+        const brand = String(d.brand || "");
+        if (!q.split(" ").every((token) => `${name} ${brand}`.toLowerCase().includes(token))) return [];
+        return [{
           id: String(d.code || doc.id),
           code: String(d.code || doc.id),
-          name: String(d.name || ""),
-          brand: String(d.brand || ""),
+          name,
+          brand,
           image: d.image || null,
-          calories: Number(d.calories || 0),
-          protein: Number(d.protein || 0),
-          carbs: Number(d.carbs || 0),
-          fat: Number(d.fat || 0),
+          calories,
+          protein,
+          carbs,
+          fat,
           servingSize: d.servingSize || null,
-        };
+        }];
       });
-    
-      // only use cache if we have a decent result set
-      if (localFoods.length >= 10) {
-        return res.status(200).json({
-          foods: localFoods,
-          meta: {
-            q,
-            source: "cache",
-            tookMs: Date.now() - started,
-            count: localFoods.length,
-          },
-        });
-      }
     } catch (err) {
       console.error("[foods/local-search]", err);
+      localFailed = true;
     }
     
-    const cacheKey = `q:${q}`;
-    const cached = cacheGet(cacheKey);
-    if (cached) {
-      return res.status(200).json({
-        ...cached,
-        meta: { ...(cached.meta || {}), source: "cache", tookMs: Date.now() - started, count: cached.foods.length },
-      });
-    }
-
     const pageSize = clampPageSize(
       Number(req.query.page_size || 15)
     );
@@ -357,37 +334,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
     const merged = Array.from(mergedMap.values());
     merged.sort((A, B) => scoreProduct(B.raw, B.food, tokens) - scoreProduct(A.raw, A.food, tokens));
 
-    const foods = merged.map((x) => x.food);
-
-    try {
-      const batch = firestore.batch();
-    
-      foods.slice(0, 25).forEach((food) => {
-        const ref = firestore.collection("foods").doc(food.code);
-    
-        batch.set(
-          ref,
-          {
-            ...food,
-            search_terms: [
-              ...String(food.name || "")
-                .toLowerCase()
-                .split(/\s+/),
-              ...String(food.brand || "")
-                .toLowerCase()
-                .split(/\s+/),
-            ].filter(Boolean),
-            source: "openfoodfacts",
-            updated_at: new Date().toISOString(),
-          },
-          { merge: true }
-        );
+    if (!ukRes.data && !localFoods.length) {
+      return res.status(ukRes.timedOut ? 504 : 502).json({
+        foods: [], meta: { q, source: "live", timedOut: ukRes.timedOut, tookMs: Date.now() - started, count: 0 },
       });
-    
-      await batch.commit();
-    } catch (err) {
-      console.error("[foods/cache]", err);
     }
+    const foodsByCode = new Map<string, Food>();
+    for (const food of [...localFoods, ...merged.map((x) => x.food)]) {
+      if (!foodsByCode.has(food.code)) foodsByCode.set(food.code, food);
+    }
+    const foods = Array.from(foodsByCode.values());
     
     const timedOut = Boolean(ukRes.timedOut || globalTimedOut);
 
@@ -402,13 +358,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
         ukUpstreamCount: productsUK.length,
         globalUpstreamCount: productsGlobalCount,
         usedUKFilter: true,
+        ...(localFailed || !ukRes.data ? {
+          warning: localFailed ? "Local food search is unavailable; showing online results." : "Online food search is unavailable; showing local results.",
+        } : {}),
       },
     };
 
     const ttl = q.length <= 4
       ? 30 * 60_000
       : 60 * 60_000;
-    cacheSet(cacheKey, payload, ttl);
+    if (ukRes.data && !localFailed) cacheSet(cacheKey, payload, ttl);
 
     return res.status(200).json(payload);
   } catch (err) {

@@ -95,3 +95,22 @@ export async function requireEveSession(caller: EveCaller, id: string) {
   if (!snapshot.exists || snapshot.get("tenantId") !== caller.tenantId || snapshot.get("ownerId") !== caller.uid ||
       snapshot.get("purpose") !== "synthetic-demo") throw new ApiError(404, "Session not found.");
 }
+
+export async function reserveEveCodeExecution(caller: EveCaller) {
+  const tenant = adminDb.collection(ENAIBLE_TENANTS_COLLECTION).doc(caller.tenantId);
+  const day = new Date().toISOString().slice(0, 10);
+  const quota = tenant.collection("enaible_eve_settings").doc(`code-demo-quota-${day}`);
+  await adminDb.runTransaction(async (tx) => {
+    const [organization, member, usage] = await Promise.all([
+      tx.get(tenant), tx.get(tenant.collection("members").doc(caller.uid)), tx.get(quota),
+    ]);
+    if (!organization.exists || organization.get("tenantId") !== caller.tenantId || !isActiveTenant(organization.get("status")) ||
+        !member.exists || member.get("tenantId") !== caller.tenantId || member.get("userId") !== caller.uid ||
+        !["owner", "administrator"].includes(member.get("role"))) throw new ApiError(403, "Organisation access is no longer available.");
+    const count = usage.exists ? usage.get("count") : 0;
+    if ((usage.exists && (usage.get("tenantId") !== caller.tenantId || usage.get("purpose") !== "synthetic-code")) ||
+        !Number.isInteger(count) || count < 0) throw new Error("Invalid Code Mode quota record.");
+    if (count >= 10) throw new ApiError(429, "Daily synthetic Code Mode limit reached.");
+    tx.set(quota, { tenantId: caller.tenantId, purpose: "synthetic-code", count: count + 1 });
+  });
+}

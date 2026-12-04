@@ -32,7 +32,7 @@
   --ia-inner-stroke: inset 0 0 0 1px #2e3a2f;
   --ia-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
 
-  --ia-r-lg: 16px;
+  --ia-r-lg: 24px;
   --ia-r-md: 14px;
   --ia-r-pill: 999px;
 
@@ -43,13 +43,13 @@
   --ia-btn-bg-hover: rgba(204, 85, 0, 0.12);
   --ia-btn-text: #fff;
 
-  --ia-btn-outline-border: rgba(204, 85, 0, 0.36);
-  --ia-btn-outline-text: var(--ia-neon);
-  --ia-btn-outline-bg: rgba(204, 85, 0, 0.10);
+  --ia-btn-outline-border: rgba(255, 255, 255, 0.15);
+  --ia-btn-outline-text: #e8eae2;
+  --ia-btn-outline-bg: transparent;
 
-  --ia-btn-primary-bg: linear-gradient(90deg, var(--ia-neon), var(--ia-neon2));
-  --ia-btn-primary-text: #ffffff;
-  --ia-btn-primary-shadow: 0 8px 18px rgba(204, 85, 0, 0.22);
+  --ia-btn-primary-bg: #f17829;
+  --ia-btn-primary-text: #1b120c;
+  --ia-btn-primary-shadow: none;
 
   --ia-focus: 0 0 0 3px rgba(204, 85, 0, 0.2);
 
@@ -120,7 +120,7 @@ a {
 }
 
 .ia-kicker {
-  color: var(--ia-neon);
+  color: #ffb47c;
   font-size: var(--ia-kicker-size);
   font-weight: var(--ia-kicker-fw);
   letter-spacing: var(--ia-kicker-letter);
@@ -131,7 +131,7 @@ a {
 }
 
 .ia-kicker i {
-  color: var(--ia-neon);
+  color: #ffb47c;
 }
 
 .ia-tile-title {
@@ -155,13 +155,13 @@ a {
 ───────────────────────── */
 .ia-tile {
   border-radius: var(--ia-r-lg);
-  background: linear-gradient(180deg, rgba(14, 19, 27, 0.96) 0%, rgba(10, 14, 20, 0.96) 100%);
-  box-shadow: var(--ia-shadow);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--ia-surface);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .ia-tile-pad {
-  padding: 12px;
+  padding: 16px;
 }
 
 .ia-tile-flat {
@@ -233,9 +233,9 @@ a {
 }
 
 .ia-btn-primary {
-  border-radius: 10px !important;
-  padding: 0 12px !important;
-  min-height: 32px;
+  border-radius: var(--ia-r-pill) !important;
+  padding: 0 16px !important;
+  min-height: 40px;
   border: none !important;
   background: var(--ia-btn-primary-bg) !important;
   color: var(--ia-btn-primary-text) !important;
@@ -247,6 +247,7 @@ a {
 
 .ia-btn-primary:hover,
 .ia-btn-primary:focus {
+  background: var(--ia-btn-primary-bg) !important;
   filter: brightness(1.03);
 }
 
@@ -397,12 +398,10 @@ a {
   gap: 10px;
   min-width: 0;
   padding: 9px 10px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  background: linear-gradient(180deg, rgba(18, 24, 33, 0.92) 0%, rgba(12, 17, 24, 0.92) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.03),
-    0 10px 24px rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.16);
+  box-shadow: none;
 }
 
 .ia-task-card + .ia-task-card {
@@ -496,11 +495,11 @@ a {
 }
 
 .iron-acre-home .ia-tile {
-  border-radius: 16px;
+  border-radius: 24px;
 }
 
 .iron-acre-home .ia-tile-pad {
-  padding: 10px 12px;
+  padding: 16px;
 }
 
 .iron-acre-home .mb-3 {
@@ -859,16 +858,69 @@ a {
 /* Generic BXKR button hover corrected to green scheme */
 .btn-bxkr-outline:hover,
 .btn-bxkr-outline:focus {
-  background: rgba(22, 219, 170, 0.10) !important;
-  border-color: rgba(22, 219, 170, 0.30) !important;
-  color: #d9fff5 !important;
-  box-shadow: 0 0 14px rgba(22, 219, 170, 0.12) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  transform: none;
 }
 
 .nav-icon:hover {
   background: rgba(22, 219, 170, 0.12) !important;
   box-shadow: 0 0 15px rgba(22, 219, 170, 0.20) !important;
   transform: scale(1.05);
+}
+
+.futuristic-card {
+  background: #1b231c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+  backdrop-filter: none;
+}
+
+.futuristic-card:hover {
+  transform: none;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+}
+
+.futuristic-card .text-muted {
+  color: #b5c0b1 !important;
+}
+
+.bxkr-btn,
+.btn-bxkr {
+  background: #f17829;
+  color: #1b120c;
+  box-shadow: none;
+}
+
+.bxkr-btn:hover,
+.btn-bxkr:hover,
+.btn-bxkr:focus {
+  color: #1b120c;
+  background: #f17829;
+  box-shadow: none;
+  transform: none;
+  filter: brightness(1.05);
+}
+
+.btn-bxkr-outline {
+  color: #e8eae2;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-bxkr-outline[aria-pressed="true"] {
+  background: #f17829;
+  color: #1b120c;
+  border-color: #f17829;
+}
+
+.btn-bxkr-outline[aria-pressed="true"]:hover,
+.btn-bxkr-outline[aria-pressed="true"]:focus {
+  background: #f17829 !important;
+  color: #1b120c !important;
+  border-color: #f17829 !important;
 }
 
 .inline-spinner {
@@ -894,7 +946,7 @@ a {
   }
 
   .iron-acre-home .ia-tile-pad {
-    padding: 12px 14px;
+    padding: 20px;
   }
 
   .iron-acre-home .ia-page-title {

@@ -6,9 +6,12 @@ import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import { useSession } from "next-auth/react";
 import BottomNav from "../../../components/BottomNav";
+import PageIntro, { introActionClass } from "../../../components/iron-acre/PageIntro";
 
-const ACCENT = "#FF8A2A";
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 
 function useMounted() {
   const [m, setM] = useState(false);
@@ -36,10 +39,11 @@ export default function AdminMembersIndex() {
   const isAllowed = !!session && (role === "admin" || role === "gym");
 
   const [cursor, setCursor] = useState<string | null>(null);
+  const [previousCursors, setPreviousCursors] = useState<Array<string | null>>([]);
   const [query, setQuery] = useState("");
 
   const swrKey = mounted && isAllowed ? `/api/admin/members/list?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}` : null;
-  const { data, error, isValidating } = useSWR<ListResp>(swrKey, fetcher, {
+  const { data, error, isValidating, mutate } = useSWR<ListResp>(swrKey, fetcher, {
     revalidateOnFocus: false,
     dedupingInterval: 30_000,
   });
@@ -61,11 +65,8 @@ export default function AdminMembersIndex() {
       </Head>
 
       <main className="container py-3" style={{ color: "#fff", paddingBottom: 90 }}>
-        <div className="d-flex align-items-center justify-content-between mb-3">
-          <Link href="/admin" className="btn btn-outline-secondary">← Back</Link>
-          <h2 className="mb-0">Members</h2>
-          <div style={{ width: 80 }} />
-        </div>
+        <PageIntro eyebrow="Gym management" title="Members" description="Find a member and manage their details."
+          actions={<Link href="/admin" className={introActionClass}>Admin home</Link>} />
 
         {!mounted || status === "loading" ? (
           <div className="container py-4">Checking access…</div>
@@ -77,8 +78,10 @@ export default function AdminMembersIndex() {
         ) : (
           <>
             {/* Search */}
-            <div className="mb-3">
+            <div className="futuristic-card p-3 mb-3">
+              <label htmlFor="member-search" className="form-label">Search this page</label>
               <input
+                id="member-search"
                 type="text"
                 className="form-control"
                 placeholder="Search by name, email, or status"
@@ -86,33 +89,29 @@ export default function AdminMembersIndex() {
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label="Search members"
               />
+              <p className="text-dim small mt-2 mb-0">Search filters the members on the current page.</p>
             </div>
 
             {/* List */}
             <div className="d-grid gap-2">
-              {filtered.map((m) => {
+              {error && <div className="futuristic-card p-3" role="alert">Unable to load members. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void mutate()}>Try again</button></div>}
+              {!data && !error && <div className="futuristic-card p-3" role="status">Loading members…</div>}
+              {!error && filtered.map((m) => {
                 const href = `/admin/members/${encodeURIComponent(m.email)}`;
                 return (
                   <Link key={m.email} href={href} className="text-decoration-none">
-                    <div
-                      className="p-3"
-                      style={{
-                        background: "rgba(255,255,255,0.06)",
-                        borderRadius: 16,
-                        border: "1px solid rgba(255,255,255,0.08)",
-                      }}
-                    >
+                    <div className="futuristic-card p-3">
                       <div className="d-flex align-items-center justify-content-between">
                         <div>
                           <div className="fw-semibold" style={{ color: "#fff" }}>
                             {m.name || m.email}
                           </div>
-                          <div className="small text-muted">
+                          <div className="small text-dim">
                             {m.email}
                           </div>
-                          <div className="small text-muted mt-1">
-                            Membership: <span style={{ color: ACCENT }}>{m.membership_status || "—"}</span> · Sub:{" "}
-                            <span style={{ color: ACCENT }}>{m.subscription_status || "—"}</span>
+                          <div className="small text-dim mt-1">
+                            Membership: <span className="text-white">{m.membership_status || "—"}</span> · Sub:{" "}
+                            <span className="text-white">{m.subscription_status || "—"}</span>
                           </div>
                         </div>
                         <div className="text-end small text-muted">
@@ -124,27 +123,32 @@ export default function AdminMembersIndex() {
                 );
               })}
 
-              {filtered.length === 0 && (
-                <div className="text-center text-muted py-4">No members found.</div>
+              {data && !error && filtered.length === 0 && (
+                <div className="futuristic-card p-3 text-dim">No members found on this page.</div>
               )}
             </div>
 
             {/* Pagination */}
-            <div className="d-grid mt-3">
-              {data?.nextCursor ? (
+            {data && !error && <div className="d-flex flex-wrap gap-2 mt-3">
+              {previousCursors.length > 0 && (
+                <button type="button" className="ia-btn ia-btn-muted" disabled={isValidating} onClick={() => {
+                  setCursor(previousCursors[previousCursors.length - 1]);
+                  setPreviousCursors((previous) => previous.slice(0, -1));
+                }}>Previous page</button>
+              )}
+              {data.nextCursor ? (
                 <button
-                  className="bxkr-btn"
-                  onClick={() => setCursor(data.nextCursor || null)}
+                  type="button"
+                  className="ia-btn ia-btn-primary"
+                  onClick={() => { setPreviousCursors((previous) => [...previous, cursor]); setCursor(data.nextCursor || null); }}
                   disabled={isValidating}
                 >
-                  {isValidating ? "Loading…" : "Load more"}
+                  {isValidating ? "Loading…" : "Next page"}
                 </button>
               ) : (
-                <button className="btn btn-outline-secondary" disabled>
-                  End of list
-                </button>
+                <span className="text-dim align-self-center">End of list</span>
               )}
-            </div>
+            </div>}
           </>
         )}
       </main>

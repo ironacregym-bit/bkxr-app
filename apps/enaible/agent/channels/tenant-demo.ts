@@ -59,6 +59,22 @@ export default defineChannel({
         return Response.json({ accepted: true }, { status: 202, headers: { "Cache-Control": "no-store" } });
       } catch (error) { return failure(error); }
     }),
+    POST("/eve/v1/enaible/sessions/:id/code-amounts", async (request, { from, params }) => {
+      try {
+        const caller = await requireEveCaller(request);
+        if (process.env.ENAIBLE_EVE_CODE_MODE_DEMO !== "true") throw new ApiError(503, "Synthetic Code Mode is disabled.");
+        checkQuery(request);
+        await requireEveSession(caller, params.id);
+        const parsed = sumAmountsInput.safeParse(await jsonBody(request));
+        if (!parsed.success) throw new ApiError(400, "Invalid synthetic amounts.");
+        await reserveEveTurn(caller, params.id);
+        await from(params.id).send(`Use synthetic_code_mode with the synthetic amounts ${parsed.data.amountsPence.join(", ")}. Write an async function that calls tools.readAmounts() and tools.sumPence(values), and returns { totalPence }.`, {
+          auth: { authenticator: "enaible", principalType: "user", principalId: caller.uid, attributes: { tenantId: caller.tenantId } },
+          turnPolicy: "queue",
+        });
+        return Response.json({ accepted: true }, { status: 202, headers: { "Cache-Control": "no-store" } });
+      } catch (error) { return failure(error); }
+    }),
     GET("/eve/v1/enaible/sessions/:id/events", async (request, { resolveSession, params }) => {
       try {
         const caller = await requireEveCaller(request);

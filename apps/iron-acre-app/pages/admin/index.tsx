@@ -5,7 +5,9 @@ import Head from "next/head";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import BottomNav from "../../components/BottomNav";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
+import { ArrowRight, Search } from "lucide-react";
+import { Input } from "../../components/ui/input";
 
 type AdminTile = {
   title: string;
@@ -20,6 +22,7 @@ export default function AdminDashboard() {
   const role = (session?.user as any)?.role || "user";
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
   const handleReenableNotifications = useCallback(async () => {
     setBusy(true);
@@ -94,62 +97,6 @@ export default function AdminDashboard() {
       setBusy(false);
     }
   }, []);
-
-  const toneStyles: Record<
-    AdminTile["tone"],
-    {
-      border: string;
-      iconBg: string;
-      iconColor: string;
-      glow: string;
-      badgeBg: string;
-      badgeColor: string;
-    }
-  > = useMemo(
-    () => ({
-      green: {
-        border: "rgba(204, 85, 0, 0.18)",
-        iconBg: "rgba(204, 85, 0, 0.12)",
-        iconColor: "#cc5500",
-        glow: "0 0 16px rgba(204,85,0,0.16)",
-        badgeBg: "rgba(204,85,0,0.10)",
-        badgeColor: "#cc5500",
-      },
-      blue: {
-        border: "rgba(89, 184, 255, 0.18)",
-        iconBg: "rgba(89, 184, 255, 0.12)",
-        iconColor: "#59b8ff",
-        glow: "0 0 16px rgba(89,184,255,0.16)",
-        badgeBg: "rgba(89,184,255,0.10)",
-        badgeColor: "#9bd5ff",
-      },
-      red: {
-        border: "rgba(255, 95, 115, 0.18)",
-        iconBg: "rgba(255, 95, 115, 0.12)",
-        iconColor: "#ff8fa0",
-        glow: "0 0 16px rgba(255,95,115,0.16)",
-        badgeBg: "rgba(255,95,115,0.10)",
-        badgeColor: "#ffb7c1",
-      },
-      amber: {
-        border: "rgba(255, 184, 77, 0.18)",
-        iconBg: "rgba(255, 184, 77, 0.12)",
-        iconColor: "#ffb84d",
-        glow: "0 0 16px rgba(255,184,77,0.16)",
-        badgeBg: "rgba(255,184,77,0.10)",
-        badgeColor: "#ffd089",
-      },
-      muted: {
-        border: "rgba(255, 255, 255, 0.10)",
-        iconBg: "rgba(255, 255, 255, 0.08)",
-        iconColor: "#c9d3df",
-        glow: "none",
-        badgeBg: "rgba(255,255,255,0.08)",
-        badgeColor: "#dbe6f2",
-      },
-    }),
-    []
-  );
 
   const tileGroups: { title: string; subtitle: string; items: AdminTile[] }[] = [
     {
@@ -258,6 +205,13 @@ export default function AdminDashboard() {
       title: "Nutrition",
       subtitle: "Add recipes, plans and supplements.",
       items: [
+        ...(role === "admin" ? [{
+          title: "Food catalogue",
+          subtitle: "Import a shared food catalogue from JSON",
+          icon: "fas fa-apple-alt",
+          link: "/admin/food-catalogue",
+          tone: "green" as const,
+        }] : []),
         {
           title: "Recipes",
           subtitle: "Manage recipe content",
@@ -282,6 +236,14 @@ export default function AdminDashboard() {
       ],
     },
   ];
+
+  const search = query.trim().toLowerCase();
+  const visibleGroups = tileGroups.map((group) => ({
+    ...group,
+    items: group.items.filter((item) =>
+      `${group.title} ${item.title} ${item.subtitle}`.toLowerCase().includes(search)
+    ),
+  })).filter((group) => group.items.length > 0);
 
   if (status === "loading") {
     return (
@@ -332,135 +294,61 @@ export default function AdminDashboard() {
         <title>Admin dashboard • Iron Acre</title>
       </Head>
 
-      <main
-        className="container py-3 iron-acre-home ia-home-main"
-        style={{ paddingBottom: 90, color: "#fff" }}
-      >
-        <section className="ia-tile ia-tile-pad mb-3">
-          <div className="d-flex justify-content-between align-items-start gap-2">
-            <div style={{ minWidth: 0 }}>
-              <div className="ia-kicker">
-                <i className="fas fa-shield-alt" />
-                admin
-              </div>
-              <div className="ia-page-title">Admin dashboard</div>
-              <div className="ia-page-subtitle">
-                Manage sessions, timetable, workouts, members and communications from one place.
-              </div>
-            </div>
+      <main className="iron-acre-home ia-home-main mx-auto max-w-ia-container !px-4 pb-8 !pt-5 text-white sm:!px-6">
+        <header className="mb-6">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#ffb47c]">Iron Acre / Admin</p>
+          <h1 className="mb-0 text-3xl font-bold tracking-tight">Your coaching hub</h1>
+          <p className="mb-0 mt-2 text-sm text-[#b5c0b1]">Everything you need to run your gym, in one place.</p>
+        </header>
+
+        <section aria-labelledby="quick-actions" className="mb-7">
+          <h2 id="quick-actions" className="mb-3 text-lg font-bold">Quick actions</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link href="/admin/workouts/gym-create" className="flex min-h-20 items-center justify-between gap-3 rounded-2xl bg-[#f17829] !p-4 text-[#1b120c] hover:bg-[#ff9a51]">
+              <span><span className="block font-bold">Create workout</span><span className="block text-sm">Build a session for your members</span></span>
+              <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+            </Link>
+            <Link href="/admin/classes/create-session" className="flex min-h-20 items-center justify-between gap-3 rounded-2xl border !border-white/10 bg-[#1b231c] !p-4 text-white hover:bg-white/10">
+              <span><span className="block font-bold">Create class</span><span className="block text-sm text-[#b5c0b1]">Add a session to the timetable</span></span>
+              <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+            </Link>
           </div>
         </section>
 
-        <section className="ia-tile ia-tile-pad mb-3">
-          <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-            <div style={{ minWidth: 0 }}>
-              <div className="ia-kicker">
-                <i className="fas fa-bell" />
-                notifications
-              </div>
-              <div className="ia-card-title-compact">Push notification health</div>
-              <div className="text-dim small mt-1">
-                If you’ve changed VAPID keys or moved device/browser, re-enable push notifications here.
-              </div>
-            </div>
-
-            <div className="d-flex gap-2 flex-wrap">
-              <Link href="/admin/notifications" className="ia-btn ia-btn-outline">
-                Open notifications
-              </Link>
-
-              <button
-                type="button"
-                className="ia-btn"
-                onClick={handleReenableNotifications}
-                disabled={busy}
-              >
-                {busy ? "Working…" : "Re-enable notifications"}
-              </button>
-            </div>
+        <div className="mb-6">
+          <label htmlFor="admin-search" className="mb-2 block text-sm font-semibold">Find a tool</label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a3ad9f]" aria-hidden="true" />
+            <Input id="admin-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search workouts, members, nutrition…" className="h-12 rounded-2xl !border-white/10 bg-[#1b231c] !pl-11 text-white" />
           </div>
+        </div>
 
-          {msg ? (
-            <div className="mt-3">
-              {msg.includes("✅") ? (
-                <div className="ia-inline-note-success">{msg}</div>
-              ) : (
-                <div className="ia-inline-note-error">{msg}</div>
-              )}
-            </div>
-          ) : null}
-        </section>
-
-        {tileGroups.map((group) => (
-          <section key={group.title} className="ia-tile ia-tile-pad mb-3">
-            <div className="mb-2">
-              <div className="ia-kicker">
-                <i className="fas fa-layer-group" />
-                section
-              </div>
-              <div className="ia-card-title-compact">{group.title}</div>
-              <div className="text-dim small mt-1">{group.subtitle}</div>
-            </div>
-
-            <div className="row g-2">
-              {group.items.map((tile) => {
-                const tone = toneStyles[tile.tone];
-
-                return (
-                  <div key={tile.link} className="col-12 col-md-6 col-xl-4">
-                    <Link href={tile.link} className="ia-link" style={{ display: "block" }}>
-                      <div
-                        className="ia-task-card"
-                        style={{
-                          minHeight: 94,
-                          borderColor: tone.border,
-                          background:
-                            "linear-gradient(180deg, rgba(18,24,33,0.95) 0%, rgba(12,17,24,0.95) 100%)",
-                        }}
-                      >
-                        <div className="ia-task-card__main">
-                          <div className="ia-task-card__titleRow">
-                            <div
-                              style={{
-                                width: 34,
-                                height: 34,
-                                borderRadius: 10,
-                                display: "inline-flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                background: tone.iconBg,
-                                color: tone.iconColor,
-                                boxShadow: tone.glow,
-                                flex: "0 0 auto",
-                              }}
-                            >
-                              <i className={tile.icon} />
-                            </div>
-
-                            <div
-                              className="ia-task-card__meta"
-                              style={{
-                                whiteSpace: "nowrap",
-                                background: tone.badgeBg,
-                                color: tone.badgeColor,
-                                borderColor: tone.border,
-                              }}
-                            >
-                              open
-                            </div>
-                          </div>
-
-                          <div className="ia-task-card__title mt-2">{tile.title}</div>
-                          <div className="ia-task-card__subtitle">{tile.subtitle}</div>
-                        </div>
-                      </div>
-                    </Link>
-                  </div>
-                );
-              })}
+        {visibleGroups.length === 0 && <p role="status" className="rounded-2xl border !border-white/10 !p-4 text-sm text-[#b5c0b1]">No tools match your search.</p>}
+        {visibleGroups.map((group) => (
+          <section key={group.title} className="mb-7">
+            <h2 className="mb-1 text-lg font-bold">{group.title}</h2>
+            <p className="mb-3 text-sm text-[#b5c0b1]">{group.subtitle}</p>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {group.items.map((tile) => (
+                <Link key={tile.link} href={tile.link} className="group flex min-h-24 items-center gap-3 rounded-2xl border !border-white/10 bg-[#1b231c] !p-4 text-white transition-colors hover:!border-[#d46a22]/50 hover:bg-[#263027] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f17829]/10 text-[#ffb47c]" aria-hidden="true"><i className={tile.icon} /></span>
+                  <span className="min-w-0 flex-1"><span className="block font-semibold">{tile.title}</span><span className="mt-1 block text-sm leading-5 text-[#b5c0b1]">{tile.subtitle}</span></span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#a3ad9f] group-hover:text-white" aria-hidden="true" />
+                </Link>
+              ))}
             </div>
           </section>
         ))}
+
+        <details className="!mb-4 rounded-2xl border !border-white/10 bg-[#1b231c] !p-4">
+          <summary className="cursor-pointer font-semibold">Notification settings</summary>
+          <p className="mt-3 text-sm text-[#b5c0b1]">Changed device or browser? Re-enable push notifications here.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link href="/admin/notifications" className="ia-btn ia-btn-outline">Open notifications</Link>
+            <button type="button" className="ia-btn" onClick={handleReenableNotifications} disabled={busy}>{busy ? "Working…" : "Re-enable notifications"}</button>
+          </div>
+          {msg && <p role="status" className={`mt-3 text-sm ${msg.includes("✅") ? "text-green-300" : "text-red-300"}`}>{msg}</p>}
+        </details>
       </main>
 
       <BottomNav />

@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import { useSession } from "next-auth/react";
 import BottomNav from "../../../components/BottomNav";
+import PageIntro, { introActionClass } from "../../../components/iron-acre/PageIntro";
 
 type WorkoutRow = {
   workout_id: string;
@@ -42,7 +43,10 @@ type AdminWorkout = {
   workout_type?: string;
 };
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 const ACCENT = "#FF8A2A";
 
 function formatYMD(d: Date) {
@@ -79,7 +83,7 @@ export default function AdminWorkoutsManager() {
     return `/api/workouts/list${suffix}`;
   }, [mounted, status, session, role, query, filterVis]);
 
-  const { data: listData } = useSWR<ListResp>(listKey, fetcher, {
+  const { data: listData, error: listError, mutate: retryList } = useSWR<ListResp>(listKey, fetcher, {
     revalidateOnFocus: false,
     dedupingInterval: 60_000,
   });
@@ -99,7 +103,7 @@ export default function AdminWorkoutsManager() {
     return `/api/workouts/admin/${encodeURIComponent(selectedId)}`;
   }, [mounted, status, session, role, selectedId]);
 
-  const { data: selectedData } = useSWR<AdminWorkout>(getKey, fetcher, {
+  const { data: selectedData, error: selectedError, mutate: retrySelected } = useSWR<AdminWorkout>(getKey, fetcher, {
     revalidateOnFocus: false,
     dedupingInterval: 30_000,
   });
@@ -143,22 +147,12 @@ export default function AdminWorkoutsManager() {
 
         {mounted && status !== "loading" && isAllowed && (
           <>
-            <div className="d-flex align-items-center justify-content-between mb-2">
-              <div className="d-flex align-items-center gap-2">
-                <Link href="/admin" className="btn btn-outline-secondary">← Admin</Link>
-                <h2 className="m-0">Workouts</h2>
-              </div>
-
-              {/* Mobile: create buttons */}
-              <div className="d-md-none d-flex gap-2">
-                <Link href="/admin/workouts/create" className="btn btn-bxkr">
-                  <i className="fas fa-plus me-2" /> New BXKR
-                </Link>
-                <Link href="/admin/workouts/gym-create" className="btn btn-outline-light">
-                  New Gym
-                </Link>
-              </div>
-            </div>
+            <PageIntro eyebrow="Gym management" title="Workouts" description="Browse your library, create a workout or edit an existing one."
+              actions={<>
+                <Link href="/admin" className={introActionClass}>Admin home</Link>
+                <Link href="/admin/workouts/create" className={introActionClass}>New BXKR</Link>
+                <Link href="/admin/workouts/gym-create" className={introActionClass}>New gym workout</Link>
+              </>} />
 
             <div className="row gx-3">
               {/* List pane */}
@@ -167,39 +161,35 @@ export default function AdminWorkoutsManager() {
                   <div className="d-flex gap-2 mb-2">
                     <input
                       className="form-control"
+                      aria-label="Search workouts by name or focus"
                       placeholder="Search name or focus…"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                     />
-                    <button className="btn btn-outline-light" onClick={() => setQuery("")}>
+                    <button type="button" className="btn btn-outline-light" aria-label="Clear workout search" onClick={() => setQuery("")}>
                       <i className="fas fa-times" />
                     </button>
                   </div>
 
                   <div className="d-flex gap-2 mb-2">
-                    <select className="form-select" value={filterVis} onChange={(e) => setFilterVis(e.target.value as any)}>
+                    <select className="form-select" aria-label="Filter by visibility" value={filterVis} onChange={(e) => setFilterVis(e.target.value as "" | "global" | "private")}>
                       <option value="">Visibility: All</option>
                       <option value="global">Global</option>
                       <option value="private">Private</option>
                     </select>
-                    <select className="form-select" value={filterKind} onChange={(e) => setFilterKind(e.target.value as any)}>
+                    <select className="form-select" aria-label="Filter by workout kind" value={filterKind} onChange={(e) => setFilterKind(e.target.value as "" | "gym" | "bxkr")}>
                       <option value="">Kind: All</option>
                       <option value="bxkr">BXKR</option>
                       <option value="gym">Gym</option>
                     </select>
-                    {/* Desktop create buttons */}
-                    <div className="d-none d-md-flex gap-2">
-                      <Link href="/admin/workouts/create" className="btn btn-bxkr">
-                        <i className="fas fa-plus me-2" /> BXKR
-                      </Link>
-                      <Link href="/admin/workouts/gym-create" className="btn btn-outline-light">
-                        Gym
-                      </Link>
-                    </div>
                   </div>
 
                   <div style={{ maxHeight: 480, overflowY: "auto", paddingRight: 4 }}>
-                    {!filteredItems.length ? (
+                    {listError ? (
+                      <div role="alert">Unable to load workouts. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void retryList()}>Try again</button></div>
+                    ) : !listData ? (
+                      <div role="status" className="text-dim">Loading workouts…</div>
+                    ) : !filteredItems.length ? (
                       <div className="text-muted">No workouts found.</div>
                     ) : (
                       <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
@@ -256,9 +246,13 @@ export default function AdminWorkoutsManager() {
                     </div>
                   </div>
 
-                  {!selected && <div className="text-dim">Pick a workout from the list to view actions and details.</div>}
+                  {selectedError ? (
+                    <div role="alert">Unable to load this workout. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void retrySelected()}>Try again</button></div>
+                  ) : selectedId && !selected ? (
+                    <div className="text-dim" role="status">Loading workout…</div>
+                  ) : !selected && <div className="text-dim">Pick a workout from the list to view actions and details.</div>}
 
-                  {selected && (
+                  {selected && !selectedError && (
                     <>
                       {/* Meta */}
                       <div className="row g-2">
@@ -337,17 +331,15 @@ export default function AdminWorkoutsManager() {
                         </Link>
 
                         {/* Edit (Dedicated editors) */}
-                        <Link
-                          href={
-                            selectedKind === "gym"
-                              ? `/admin/workouts/gym-edit/${encodeURIComponent(selected.workout_id)}`
-                              : `/admin/workouts/bxkr-edit/${encodeURIComponent(selected.workout_id)}`
-                          }
-                          className="btn"
-                          style={{ borderRadius: 24, background: ACCENT, color: "#0b0f14" }}
-                        >
-                          Edit
-                        </Link>
+                        {selectedKind === "gym" && (
+                          <Link
+                            href={`/admin/workouts/gym-edit/${encodeURIComponent(selected.workout_id)}`}
+                            className="btn"
+                            style={{ borderRadius: 24, background: ACCENT, color: "#0b0f14" }}
+                          >
+                            Edit gym workout
+                          </Link>
+                        )}
                       </div>
 
                       {/* Quick outline of shape */}

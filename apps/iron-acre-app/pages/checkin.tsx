@@ -11,6 +11,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import BottomNav from "../components/BottomNav";
 import BxkrBanner from "../components/BxkrBanner";
+import PageIntro, { introActionClass } from "../components/iron-acre/PageIntro";
+import Link from "next/link";
 
 export const getServerSideProps: GetServerSideProps = async (
   context: GetServerSidePropsContext
@@ -22,7 +24,10 @@ export const getServerSideProps: GetServerSideProps = async (
   return { props: {} };
 };
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 
 // ---- Helpers aligned with your other pages ----
 function formatYMD(d: Date) {
@@ -241,7 +246,7 @@ export default function CheckInPage() {
   const selectedFridayYMD = formatYMD(selectedFriday);
 
   // Load the entry for the selected week
-  const { data, mutate } = useSWR<{ entry?: CheckInEntry }>(
+  const { data, error, mutate } = useSWR<{ entry?: CheckInEntry }>(
     `/api/checkins/weekly?week=${encodeURIComponent(selectedFridayYMD)}`,
     fetcher,
     { revalidateOnFocus: false, dedupingInterval: 30_000 }
@@ -258,6 +263,9 @@ export default function CheckInPage() {
   const [stressLevels, setStressLevels] = useState<string>("4");
   const [caloriesDiff, setCaloriesDiff] = useState<string>("6");
   const [weight, setWeight] = useState<string>("");
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Photos
   const [photoFront, setPhotoFront] = useState<string>("");
@@ -284,6 +292,10 @@ export default function CheckInPage() {
 
   async function submitCheckIn(e: React.FormEvent) {
     e.preventDefault();
+    if (saving || !data || error) return;
+    setSaving(true);
+    setSaveMessage(null);
+    setSaveError(null);
     const payload: CheckInEntry = {
       user_email: session?.user?.email || undefined,
       date_completed: new Date().toISOString(),
@@ -312,13 +324,16 @@ export default function CheckInPage() {
       );
       const json = await res.json();
       if (!res.ok) {
-        alert(json?.error || "Failed to submit check-in");
+        setSaveError(json?.error || "Failed to submit check-in");
         return;
       }
-      mutate(); // refresh SWR cache
+      setSaveMessage("Check-in saved.");
+      await mutate();
     } catch (err) {
       console.error(err);
-      alert("Network error submitting check-in");
+      setSaveError("Network error submitting check-in");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -329,38 +344,15 @@ export default function CheckInPage() {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </Head>
 
-      <main
-        className="container py-3"
-        style={{
-          paddingBottom: "70px",
-          background: "linear-gradient(135deg,#1a1a1a,#2c2c2c)",
-          color: "#fff",
-          borderRadius: 12,
-        }}
-      >
-        {/* Header */}
-        <div className="d-flex justify-content-between mb-3 align-items-center">
-          <div className="d-flex align-items-center gap-2">
-            {session?.user?.image && (
-              <img
-                src={session.user.image}
-                alt=""
-                className="rounded-circle"
-                style={{ width: 36, height: 36, objectFit: "cover" }}
-              />
-            )}
-            <div className="fw-semibold">{session?.user?.name || "Athlete"}</div>
-          </div>
-          <div className="text-end small" style={{ opacity: 0.85 }}>
-            Week’s Friday: <strong>{selectedFridayYMD}</strong>
-          </div>
-        </div>
+      <main className="container py-3" style={{ paddingBottom: "70px", color: "#fff" }}>
+        <PageIntro eyebrow="Your progress" title="Weekly check-in" description={`Record how your week went. Week ending ${selectedFridayYMD}.`}
+          actions={<Link href="/progress" className={introActionClass}>Progress</Link>} />
 
-        <h2 className="mb-3" style={{ fontWeight: 700, fontSize: "1.6rem" }}>
-          Weekly Check‑in
-        </h2>
-
-        {/* Status Banner */}
+        {error ? (
+          <div className="futuristic-card p-3" role="alert">Unable to load your check-in. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void mutate()}>Try again</button></div>
+        ) : !data ? (
+          <div className="futuristic-card p-3" role="status">Loading your check-in…</div>
+        ) : <>
         {alreadySubmitted ? (
           <BxkrBanner
             title="All set"
@@ -387,8 +379,9 @@ export default function CheckInPage() {
             {/* Top row: quick sliders */}
             <div className="row g-3">
               <div className="col-12 col-md-6">
-                <label className="form-label">Average sleep (hours)</label>
+                <label className="form-label" htmlFor="checkin-sleep">Average sleep (hours)</label>
                 <input
+                  id="checkin-sleep"
                   type="number"
                   min={0}
                   step={0.5}
@@ -400,8 +393,9 @@ export default function CheckInPage() {
                 />
               </div>
               <div className="col-12 col-md-6">
-                <label className="form-label">Body fat %</label>
+                <label className="form-label" htmlFor="checkin-bodyfat">Body fat %</label>
                 <input
+                  id="checkin-bodyfat"
                   type="number"
                   min={0}
                   step={0.1}
@@ -414,26 +408,27 @@ export default function CheckInPage() {
               </div>
 
               <div className="col-12 col-md-4">
-                <label className="form-label">Energy (1–10)</label>
-                <input type="range" min={1} max={10} value={Number(energyLevels)} onChange={(e) => setEnergyLevels(e.target.value)} className="form-range" />
+                <label className="form-label" htmlFor="checkin-energy">Energy (1–10)</label>
+                <input id="checkin-energy" type="range" min={1} max={10} value={Number(energyLevels)} onChange={(e) => setEnergyLevels(e.target.value)} className="form-range" />
                 <small style={{ opacity: 0.75 }}>{energyLevels}</small>
               </div>
 
               <div className="col-12 col-md-4">
-                <label className="form-label">Stress (1–10)</label>
-                <input type="range" min={1} max={10} value={Number(stressLevels)} onChange={(e) => setStressLevels(e.target.value)} className="form-range" />
+                <label className="form-label" htmlFor="checkin-stress">Stress (1–10)</label>
+                <input id="checkin-stress" type="range" min={1} max={10} value={Number(stressLevels)} onChange={(e) => setStressLevels(e.target.value)} className="form-range" />
                 <small style={{ opacity: 0.75 }}>{stressLevels}</small>
               </div>
 
               <div className="col-12 col-md-4">
-                <label className="form-label">Calories difficulty (1–10)</label>
-                <input type="range" min={1} max={10} value={Number(caloriesDiff)} onChange={(e) => setCaloriesDiff(e.target.value)} className="form-range" />
+                <label className="form-label" htmlFor="checkin-calories">Calories difficulty (1–10)</label>
+                <input id="checkin-calories" type="range" min={1} max={10} value={Number(caloriesDiff)} onChange={(e) => setCaloriesDiff(e.target.value)} className="form-range" />
                 <small style={{ opacity: 0.75 }}>{caloriesDiff}</small>
               </div>
 
               <div className="col-12 col-md-6">
-                <label className="form-label">Weight (kg)</label>
+                <label className="form-label" htmlFor="checkin-weight">Weight (kg)</label>
                 <input
+                  id="checkin-weight"
                   type="number"
                   min={0}
                   step={0.1}
@@ -456,8 +451,9 @@ export default function CheckInPage() {
               </div>
 
               <div className="col-12">
-                <label className="form-label">Next week goals</label>
+                <label className="form-label" htmlFor="checkin-goals">Next week goals</label>
                 <input
+                  id="checkin-goals"
                   className="form-control"
                   value={nextWeekGoals}
                   onChange={(e) => setNextWeekGoals(e.target.value)}
@@ -469,8 +465,9 @@ export default function CheckInPage() {
 
             {/* Notes */}
             <div className="mt-3">
-              <label className="form-label">Notes (optional)</label>
+              <label className="form-label" htmlFor="checkin-notes">Notes (optional)</label>
               <textarea
+                id="checkin-notes"
                 className="form-control"
                 rows={4}
                 value={notes}
@@ -518,10 +515,12 @@ export default function CheckInPage() {
 
             {/* Submit */}
             <div className="mt-3">
-              <button type="submit" className="bxkr-btn">
+              <button type="submit" className="ia-btn ia-btn-primary" disabled={saving}>
                 <i className="fas fa-check me-2" />
-                {alreadySubmitted ? "Update Check‑in" : "Submit Check‑in"}
+                {saving ? "Saving…" : alreadySubmitted ? "Update Check‑in" : "Submit Check‑in"}
               </button>
+              {saveError && <p className="ia-inline-note-error mt-2" role="alert">{saveError}</p>}
+              {saveMessage && <p className="ia-inline-note-success mt-2" role="status">{saveMessage}</p>}
             </div>
           </form>
         </div>
@@ -598,6 +597,7 @@ export default function CheckInPage() {
             </div>
           </div>
         )}
+        </>}
       </main>
 
       <BottomNav />

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import useSWR from "swr";
 import BottomNav from "../components/BottomNav";
+import PageIntro, { introActionClass } from "../components/iron-acre/PageIntro";
 
 import {
   Chart as ChartJS,
@@ -519,31 +520,12 @@ export default function ProgressPage() {
       </Head>
 
       <main className="container py-2 iron-acre-home">
-        <section className="ia-tile ia-tile-pad mb-2">
-          <div className="ia-kicker">
-            <i className="fas fa-chart-line" />
-            progress
-          </div>
-
-          <div className="d-flex justify-content-between align-items-start gap-2 mt-1">
-            <div style={{ minWidth: 0 }}>
-              <div className="ia-page-title">Progress</div>
-              <div className="ia-page-subtitle">
-                Track weight, strength and consistency over time.
-              </div>
-            </div>
-
-            <div className="d-flex gap-2">
-              <Link href="/checkin">
-                <i className="fas fa-plus" />
-              </Link>
-
-             <Link href="/schedule">
-                <i className="fas fa-calendar-alt" />
-              </Link>
-            </div>
-          </div>
-        </section>
+        <PageIntro eyebrow="Your journey" title="Progress" description="Track weight, strength and consistency over time."
+          actions={<>
+            <Link href="/checkin" className={introActionClass}><i className="fas fa-plus" aria-hidden="true" /> Check in</Link>
+            <Link href="/schedule" className={introActionClass}><i className="fas fa-calendar-alt" aria-hidden="true" /> Schedule</Link>
+          </>}
+        />
 
         <section className="ia-tile ia-tile-pad mb-2">
           <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
@@ -732,7 +714,7 @@ export default function ProgressPage() {
                 </div>
               </div>
 
-              <Link href="/train">
+              <Link href="/workout">
                 Open training
               </Link>
             </div>

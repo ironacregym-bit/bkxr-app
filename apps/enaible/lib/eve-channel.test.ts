@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ caller: vi.fn(), create: vi.fn(), session: vi.fn(), reserve: vi.fn(), send: vi.fn(), resolve: vi.fn() }));
 vi.mock("eve/channels", () => ({
@@ -28,6 +28,7 @@ beforeEach(() => {
   mocks.create.mockResolvedValue("new-id");
   mocks.send.mockResolvedValue({});
 });
+afterEach(() => vi.unstubAllEnvs());
 
 describe("tenant Eve channel", () => {
   it("only creates records from an empty request", async () => {
@@ -57,5 +58,17 @@ describe("tenant Eve channel", () => {
     const res = await route("/events")(new Request("https://example.test/eve/v1/enaible/sessions/a/events"), context);
     expect(res.status).toBe(404);
     expect(mocks.resolve).not.toHaveBeenCalled();
+  });
+  it("keeps Code Mode disabled by default and admits only structured synthetic amounts", async () => {
+    vi.stubEnv("ENAIBLE_EVE_CODE_MODE_DEMO", "false");
+    expect((await route("/code-amounts")(post({ amountsPence: [1] }), context)).status).toBe(503);
+    expect(mocks.send).not.toHaveBeenCalled();
+    vi.stubEnv("ENAIBLE_EVE_CODE_MODE_DEMO", "true");
+    expect((await route("/code-amounts")(post({ amountsPence: [1], code: "arbitrary" }), context)).status).toBe(400);
+    expect(mocks.send).not.toHaveBeenCalled();
+    expect((await route("/code-amounts")(post({ amountsPence: [1, 2] }), context)).status).toBe(202);
+    expect(mocks.session).toHaveBeenCalledWith({ tenantId: "tenant-a", uid: "user-a" }, "session-a");
+    expect(mocks.reserve).toHaveBeenCalledWith({ tenantId: "tenant-a", uid: "user-a" }, "session-a");
+    expect(mocks.send).toHaveBeenCalledWith(expect.stringContaining("synthetic_code_mode"), expect.any(Object));
   });
 });

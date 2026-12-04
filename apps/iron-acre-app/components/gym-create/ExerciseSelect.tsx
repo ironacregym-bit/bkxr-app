@@ -1,7 +1,7 @@
 // File: components/gym-create/ExerciseSelect.tsx
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useId, useMemo, useState } from "react";
 
 type ExerciseRow = { id: string; exercise_name: string; type?: string };
 
@@ -14,6 +14,16 @@ type Props = {
   enableSearch?: boolean;
 };
 
+export function filterExercises(exercises: ExerciseRow[], query: string, selectedId: string): ExerciseRow[] {
+  const normalised = query.trim().toLowerCase();
+  if (!normalised) return exercises;
+  return exercises.filter((exercise) =>
+    exercise.id === selectedId ||
+    exercise.exercise_name.toLowerCase().includes(normalised) ||
+    String(exercise.type || "").toLowerCase().includes(normalised)
+  );
+}
+
 export default function ExerciseSelect({
   exercises,
   value,
@@ -23,34 +33,29 @@ export default function ExerciseSelect({
   enableSearch = true,
 }: Props) {
   const [q, setQ] = useState("");
+  const selectId = useId();
 
   const filtered = useMemo(() => {
     if (!enableSearch) return exercises;
-    const query = q.trim().toLowerCase();
-    if (!query) return exercises;
-
-    return exercises.filter((e) => {
-      const name = String(e.exercise_name || "").toLowerCase();
-      const type = String(e.type || "").toLowerCase();
-      return name.includes(query) || type.includes(query);
-    });
-  }, [exercises, q, enableSearch]);
+    return filterExercises(exercises, q, value);
+  }, [exercises, q, enableSearch, value]);
 
   return (
-    <div className="d-flex align-items-end gap-2">
+    <div className="flex flex-wrap items-end gap-2">
       <div className="flex-fill">
-        <label className="form-label">{label}</label>
+        <label htmlFor={selectId} className="form-label">{label}</label>
 
         {enableSearch ? (
           <input
             className="form-control mb-2"
+            aria-label={`Search ${label.toLowerCase()} options`}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search exercises…"
           />
         ) : null}
 
-        <select className="form-select" value={value} onChange={(e) => onChange(e.target.value)}>
+        <select id={selectId} className="form-select" value={value} onChange={(e) => onChange(e.target.value)}>
           <option value="">{exercises.length ? "— Select —" : "No exercises loaded"}</option>
           {filtered.map((e) => (
             <option key={e.id} value={e.id}>
@@ -60,7 +65,7 @@ export default function ExerciseSelect({
         </select>
 
         <div className="text-dim small mt-1">
-          {exercises.length ? `${filtered.length}/${exercises.length} shown` : "If this stays empty, /api/exercises is returning a different shape."}
+          {exercises.length ? `${filtered.length}/${exercises.length} shown` : "No exercises available yet. You can add one below."}
         </div>
       </div>
 

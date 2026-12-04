@@ -15,7 +15,11 @@ import IronAcreStrengthSummary from "../../components/iron-acre/IronAcreStrength
 import IronAcreClassesList from "../../components/iron-acre/IronAcreClassesList";
 import AddToHomeScreen from "../../components/AddToHomeScreen";
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = async (url: string) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Unable to load dashboard data");
+  return response.json();
+};
 
 function formatYMD(d: Date) {
   return d.toLocaleDateString("en-CA");
@@ -397,6 +401,7 @@ export default function IronAcreDashboard() {
   const {
     data: homeOverview,
     error: homeOverviewError,
+    mutate: mutateHome,
   } = useSWR<IronAcreHomeOverviewResponse>(
     mounted && weekStartKey ? `/api/iron-acre/home-overview?week=${encodeURIComponent(weekStartKey)}` : null,
     fetcher,
@@ -454,7 +459,7 @@ export default function IronAcreDashboard() {
     return String(workoutData?.workout_id || "") === workoutId ? workoutData : null;
   }, [workoutData, workoutId]);
 
-  const { data: strengthProfile, error: strengthError } = useSWR(
+  const { data: strengthProfile, error: strengthError, mutate: mutateStrength } = useSWR(
     mounted ? "/api/strength/profile/get" : null,
     fetcher,
     {
@@ -463,7 +468,7 @@ export default function IronAcreDashboard() {
     }
   );
 
-  const { data: gymsResp, error: gymsError } = useSWR(
+  const { data: gymsResp, error: gymsError, mutate: mutateGyms } = useSWR(
     mounted && isAuthed ? "/api/gyms/list" : null,
     fetcher,
     {
@@ -495,11 +500,12 @@ export default function IronAcreDashboard() {
     if (status === "loading") return;
     if (!session) return;
     if (!profileLoaded) return;
+    if (profileError && !profile) return;
 
     if (!onboardingComplete) {
       router.replace(`/onboarding?returnTo=${encodeURIComponent("/")}`);
     }
-  }, [mounted, status, session, profileLoaded, onboardingComplete, router]);
+  }, [mounted, status, session, profileLoaded, profile, profileError, onboardingComplete, router]);
 
   const selectedGym = useMemo(() => {
     const userGymId = String(profile?.gym_id || "").trim();
@@ -667,6 +673,21 @@ export default function IronAcreDashboard() {
     );
   }
 
+  if (session && profileError && !profile) {
+    return (
+      <>
+        <main className="mx-auto max-w-ia-container !px-4 py-8 text-white">
+          <section className="rounded-3xl border border-white/10 bg-[#1b231c] p-6">
+            <h1 className="text-xl font-bold">We couldn&apos;t load your profile</h1>
+            <p className="text-sm text-[#b5c0b1]">Check your connection and try again.</p>
+            <button type="button" className="ia-btn ia-btn-primary mt-3" onClick={() => void mutateProfile()}>Try again</button>
+          </section>
+        </main>
+        <BottomNav />
+      </>
+    );
+  }
+
   if (session && profileLoaded && !onboardingComplete) {
     return (
       <>
@@ -685,8 +706,8 @@ export default function IronAcreDashboard() {
     !gymsError &&
     ((!!profileKey && !profile) ||
       (mounted && isAuthed && !gymsResp) ||
-      (shouldLoadSessions && !sessionsResp) ||
-      (bookingsKey && !bookingsResp));
+      (shouldLoadSessions && !sessionsResp && !sessionsError) ||
+      (bookingsKey && !bookingsResp && !bookingsError));
 
   const strengthLoading = !strengthProfile && !strengthError;
   const workoutLoading = Boolean(workoutId) && !resolvedWorkout && !workoutError;
@@ -698,35 +719,26 @@ export default function IronAcreDashboard() {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </Head>
 
-      <main className="container py-2 iron-acre-home ia-home-main">
+      <main className="iron-acre-home ia-home-main mx-auto max-w-ia-container !px-4 pb-8 !pt-4 sm:!px-6 sm:!pt-6">
         <IronAcreHeader
           userName={userName}
           dateLabel={dateLabel}
           notificationsContent={<NotificationsBanner />}
         />
 
-        <TasksCard
-          todayData={todayData}
-          fridayYMD={homeOverview?.fridayYMD || ""}
-          fridayData={fridayData}
-          compactDefaultOpen={false}
-        />
-
-        {classesLoading ? (
-          <SectionLoadingCard title="Classes" icon="fa-calendar-alt" />
+        <div className="grid gap-x-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <div>
+        {homeOverviewError && !homeOverview ? (
+          <section className="mb-4 rounded-3xl border border-white/10 bg-[#1b231c] !p-5 text-white">
+            <h2 className="text-lg font-bold">Today&apos;s dashboard is unavailable</h2>
+            <p className="text-sm text-[#b5c0b1]">Your workout, nutrition and tasks couldn&apos;t be loaded.</p>
+            <button type="button" className="ia-btn ia-btn-primary mt-2" onClick={() => void mutateHome()}>Try again</button>
+          </section>
         ) : (
-          <IronAcreClassesList
-            isAuthed={isAuthed}
-            authedEmail={authedEmail}
-            gyms={gyms}
-            profile={profile || null}
-            sessions={sessions}
-            bookedSessionIds={bookedSessionIds}
-            onJoinGym={handleJoinGym}
-            onBook={handleBook}
-          />
+        <>
+        {workoutError && !resolvedWorkout && (
+          <p role="status" className="mb-2 text-sm text-amber-200">Workout details couldn&apos;t be loaded. You can still open the session.</p>
         )}
-
         {workoutLoading ? (
           <SectionLoadingCard title="Workout" icon="fa-dumbbell" />
         ) : (
@@ -758,11 +770,49 @@ export default function IronAcreDashboard() {
           }
         />
 
+        <TasksCard
+          todayData={todayData}
+          fridayYMD={homeOverview?.fridayYMD || ""}
+          fridayData={fridayData}
+          compactDefaultOpen={false}
+        />
+        </>
+        )}
+          </div>
+          <div>
+        {classesLoading ? (
+          <SectionLoadingCard title="Classes" icon="fa-calendar-alt" />
+        ) : gymsError || sessionsError || bookingsError ? (
+          <section className="ia-tile ia-tile-pad mb-3">
+            <h2 className="text-lg font-bold">Classes unavailable</h2>
+            <p className="text-dim small">We couldn&apos;t load your classes or bookings.</p>
+            <button type="button" className="ia-btn ia-btn-outline" onClick={() => { void mutateGyms(); void mutateSessions(); void mutateBookings(); }}>Try again</button>
+          </section>
+        ) : (
+          <IronAcreClassesList
+            isAuthed={isAuthed}
+            authedEmail={authedEmail}
+            gyms={gyms}
+            profile={profile || null}
+            sessions={sessions}
+            bookedSessionIds={bookedSessionIds}
+            onJoinGym={handleJoinGym}
+            onBook={handleBook}
+          />
+        )}
         {strengthLoading ? (
           <SectionLoadingCard title="Strength" icon="fa-dumbbell" />
+        ) : strengthError && !strengthProfile ? (
+          <section className="ia-tile ia-tile-pad mb-3">
+            <h2 className="text-lg font-bold">Strength unavailable</h2>
+            <p className="text-dim small">We couldn&apos;t load your strength profile.</p>
+            <button type="button" className="ia-btn ia-btn-outline" onClick={() => void mutateStrength()}>Try again</button>
+          </section>
         ) : (
           <IronAcreStrengthSummary profile={strengthProfile?.profile} />
         )}
+          </div>
+        </div>
       </main>
 
       <PushSubscribeButton

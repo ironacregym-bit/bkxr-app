@@ -1,5 +1,5 @@
 // pages/gymworkout/[id].tsx
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import useSWR from "swr";
@@ -8,9 +8,9 @@ import BottomNav from "../../components/BottomNav";
 import HeaderBar from "../../components/gymworkout/HeaderBar";
 import MediaModal from "../../components/gymworkout/MediaModal";
 import CompletionModal from "../../components/gymworkout/CompletionModal";
+import { selectedCompletion } from "../../components/gymworkout/completionLookup";
 import RoundSection from "../../components/gymworkout/RoundSection";
 import type {
-  Completion,
   CompletionSet,
   GymWorkout,
   PreviousCompletion,
@@ -23,7 +23,10 @@ import {
   endOfAlignedWeek,
 } from "../../components/gymworkout/utils";
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 
 function toMediaRounds(w: GymWorkout | undefined | null): MediaRound[] {
   if (!w) return [];
@@ -54,42 +57,6 @@ function difficultyFromRPE(rpe: any): string {
   return "Hard";
 }
 
-function extractYMDFromUnknownDate(v: any): string | null {
-  try {
-    if (!v) return null;
-
-    if (typeof v === "string") {
-      return v.slice(0, 10);
-    }
-
-    if (typeof v?.toDate === "function") {
-      const d = v.toDate();
-      if (d instanceof Date && !isNaN(d.getTime())) {
-        return d.toISOString().slice(0, 10);
-      }
-    }
-
-    if (typeof v === "object" && typeof v._seconds === "number") {
-      const ms =
-        v._seconds * 1000 +
-        (typeof v._nanoseconds === "number" ? v._nanoseconds / 1e6 : 0);
-      const d = new Date(ms);
-      if (!isNaN(d.getTime())) {
-        return d.toISOString().slice(0, 10);
-      }
-    }
-
-    const d = new Date(v);
-    if (!isNaN(d.getTime())) {
-      return d.toISOString().slice(0, 10);
-    }
-
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 export default function GymWorkoutViewerPage() {
   const router = useRouter();
   const { id, date } = router.query;
@@ -109,11 +76,11 @@ export default function GymWorkoutViewerPage() {
   const workoutUrl =
     id && !Array.isArray(id) ? `/api/workouts/${encodeURIComponent(String(id))}` : null;
 
-  const { data, error } = useSWR<GymWorkout>(workoutUrl, fetcher, {
+  const { data, error, mutate: retryWorkout } = useSWR<GymWorkout>(workoutUrl, fetcher, {
     revalidateOnFocus: false,
   });
 
-  const { data: strengthProfileResp } = useSWR(
+  const { data: strengthProfileResp, error: strengthError, mutate: retryStrength } = useSWR(
     mounted ? "/api/strength/profile/get" : null,
     fetcher,
     { revalidateOnFocus: false, dedupingInterval: 60_000 }
@@ -142,25 +109,47 @@ export default function GymWorkoutViewerPage() {
   const [mediaVideo, setMediaVideo] = useState<string | undefined>();
 
   const [editingCompletionId, setEditingCompletionId] = useState<string | null>(null);
-  const hydratedForCompletionId = useRef<string | null>(null);
+  const [lookupAttempt, setLookupAttempt] = useState(0);
+  const lookupKey = typeof id === "string" ? `${id}|${selectedYMD}` : "";
+  const [lookup, setLookup] = useState<{ key: string; status: "loading" | "ready" | "error" }>({ key: "", status: "loading" });
+  const lookupReady = lookup.key === lookupKey && lookup.status === "ready";
+  const [previousError, setPreviousError] = useState(false);
+  const [previousAttempt, setPreviousAttempt] = useState(0);
 
   useEffect(() => {
     if (!mounted || !id || Array.isArray(id)) return;
-
+    let active = true;
+    setPreviousSession(null);
+    setPreviousError(false);
     fetch(`/api/completions/last?workout_id=${encodeURIComponent(String(id))}`)
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (!r.ok) throw new Error(`Request failed (${r.status})`);
+        return r.json();
+      })
       .then((json) => {
+        if (!active) return;
         const last = json?.last || json;
         if (last?.sets) {
           setPreviousSession({ sets: last.sets, completedAt: last.completed_date });
         }
       })
-      .catch(() => {});
-  }, [mounted, id]);
+      .catch(() => { if (active) setPreviousError(true); });
+    return () => { active = false; };
+  }, [mounted, id, previousAttempt]);
 
   // Only edit if the returned completion belongs to the exact selected day.
   useEffect(() => {
     if (!mounted || !id || Array.isArray(id)) return;
+    let active = true;
+    setLookup({ key: lookupKey, status: "loading" });
+    setEditingCompletionId(null);
+    setFormSets([]);
+    setTickKeys({});
+    setCalories("");
+    setDuration("");
+    setNotes("");
+    setDifficulty("");
+    setCompleteOpen(false);
 
     const url =
       `/api/completions/last?workout_id=${encodeURIComponent(String(id))}` +
@@ -169,32 +158,20 @@ export default function GymWorkoutViewerPage() {
       `&date=${encodeURIComponent(selectedYMD)}`;
 
     fetch(url)
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (!r.ok) throw new Error(`Request failed (${r.status})`);
+        return r.json();
+      })
       .then((json) => {
-        const last = json?.last || null;
-
-        if (!last?.id) {
-          setEditingCompletionId(null);
-          hydratedForCompletionId.current = null;
-          return;
-        }
-
-        const completedDate =
-          extractYMDFromUnknownDate(last.completed_date) ||
-          extractYMDFromUnknownDate(last.date_completed) ||
-          extractYMDFromUnknownDate(last.completed_at);
-
-        if (completedDate !== selectedYMD) {
-          setEditingCompletionId(null);
-          hydratedForCompletionId.current = null;
+        if (!active) return;
+        const last = selectedCompletion(json, selectedYMD);
+        if (last === null) {
+          setLookup({ key: lookupKey, status: "ready" });
           return;
         }
 
         const completionId = String(last.id);
         setEditingCompletionId(completionId);
-
-        if (hydratedForCompletionId.current === completionId) return;
-        hydratedForCompletionId.current = completionId;
 
         const sets = Array.isArray(last.sets) ? (last.sets as any[]) : [];
         const mappedSets: CompletionSet[] = sets
@@ -223,9 +200,11 @@ export default function GymWorkoutViewerPage() {
 
         setNotes(typeof last.notes === "string" ? last.notes : "");
         setDifficulty(difficultyFromRPE(last.rpe));
+        setLookup({ key: lookupKey, status: "ready" });
       })
-      .catch(() => {});
-  }, [mounted, id, weekStartKey, weekEndKey, selectedYMD]);
+      .catch(() => { if (active) setLookup({ key: lookupKey, status: "error" }); });
+    return () => { active = false; };
+  }, [mounted, id, weekStartKey, weekEndKey, selectedYMD, lookupKey, lookupAttempt]);
 
   const prevByKey = useMemo(() => {
     const m: Record<string, { weight: number | null; reps: number | null }> = {};
@@ -322,38 +301,8 @@ export default function GymWorkoutViewerPage() {
     return null;
   };
 
-  const weekCompletionsKey =
-    mounted && id && !Array.isArray(id)
-      ? `/api/completions?from=${encodeURIComponent(weekStartKey)}&to=${encodeURIComponent(weekEndKey)}`
-      : null;
-
-  const { data: weekCompletions } = useSWR<{
-    results?: Completion[];
-    items?: Completion[];
-    completions?: Completion[];
-    data?: Completion[];
-  }>(weekCompletionsKey, fetcher, {
-    revalidateOnFocus: false,
-    dedupingInterval: 30_000,
-  });
-
-  const isCompleted = useMemo(() => {
-    if (editingCompletionId) return true;
-    if (!weekCompletions || !id || Array.isArray(id)) return false;
-
-    const list: Completion[] =
-      (weekCompletions.results as Completion[]) ||
-      (weekCompletions.items as Completion[]) ||
-      (weekCompletions.completions as Completion[]) ||
-      (weekCompletions.data as Completion[]) ||
-      [];
-
-    const idStr = String(id);
-    return list.some((c) => String(c.workout_id || "") === idStr);
-  }, [weekCompletions, id, editingCompletionId]);
-
   async function submitCompletion() {
-    if (!id || Array.isArray(id)) return;
+    if (!id || Array.isArray(id) || !lookupReady || loggedSetCount === 0 || submitting || error || !data) return;
 
     try {
       setSubmitting(true);
@@ -396,8 +345,8 @@ export default function GymWorkoutViewerPage() {
 
   if (!mounted) return null;
 
-  const isEditing = Boolean(editingCompletionId);
-  const canSave = loggedSetCount > 0 && !submitting;
+  const isEditing = lookupReady && Boolean(editingCompletionId);
+  const canSave = lookupReady && !!data && !error && loggedSetCount > 0 && !submitting;
 
   return (
     <>
@@ -418,21 +367,32 @@ export default function GymWorkoutViewerPage() {
           workoutName={data?.workout_name || "Gym Workout"}
           volumeKg={volumeKg}
           loggedSetCount={loggedSetCount}
-          isCompleted={isCompleted}
+          isCompleted={isEditing}
           onFinish={() => setCompleteOpen(true)}
+          finishDisabled={!canSave}
           weekStartKey={weekStartKey}
           weekEndKey={weekEndKey}
         />
 
-        {error && <div className="alert alert-danger">Could not load this workout.</div>}
+        {error && <div className="alert alert-danger" role="alert">Could not load this workout. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void retryWorkout()}>Try again</button></div>}
         {!data && !error && <div className="text-dim small">Loading workout…</div>}
+        {data && !error && !lookupReady && (
+          lookup.key === lookupKey && lookup.status === "error" ? (
+            <div className="ia-inline-note-error" role="alert">Could not check for an existing session. <button type="button" className="ia-btn ia-btn-muted" onClick={() => setLookupAttempt((n) => n + 1)}>Try again</button></div>
+          ) : <div className="futuristic-card p-3" role="status">Checking your session…</div>
+        )}
 
-        {data && (
+        {data && !error && lookupReady && (
           <>
+            {!isEditing && selectedYMD !== formatYMD(new Date()) && (
+              <div className="ia-inline-note-error mb-3">New completions are saved with the current time, not the selected date.</div>
+            )}
+            {strengthError && <div className="ia-inline-note-error mb-3" role="alert">Could not load your training maxes; target weights may be unavailable. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void retryStrength()}>Try again</button></div>}
+            {previousError && <div className="ia-inline-note-error mb-3" role="alert">Could not load your previous session. <button type="button" className="ia-btn ia-btn-muted" onClick={() => setPreviousAttempt((n) => n + 1)}>Try again</button></div>}
             <section className="futuristic-card p-3 mb-3">
               <div className="d-flex justify-content-between align-items-center">
                 <div className="fw-bold">{data.workout_name}</div>
-                {isCompleted ? (
+                {isEditing ? (
                   <span
                     className="badge"
                     style={{
@@ -450,14 +410,15 @@ export default function GymWorkoutViewerPage() {
 
             {previousSession ? (
               <section className="futuristic-card p-3 mb-3">
-                <div
-                  className="d-flex justify-content-between align-items-center"
-                  style={{ cursor: "pointer" }}
+                <button
+                  type="button"
+                  className="d-flex w-100 justify-content-between align-items-center bg-transparent border-0 text-white"
+                  aria-expanded={showPrev}
                   onClick={() => setShowPrev((s) => !s)}
                 >
                   <h5 className="m-0">Previous Session</h5>
-                  <i className={`fas fa-chevron-${showPrev ? "up" : "down"}`} />
-                </div>
+                  <i className={`fas fa-chevron-${showPrev ? "up" : "down"}`} aria-hidden="true" />
+                </button>
 
                 {showPrev && previousSession.sets ? (
                   <div className="mt-2 small">

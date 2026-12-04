@@ -68,6 +68,7 @@ export default function AddFoodSheet({
   setQuery,
   results,
   loading,
+  searchError,
   favourites,
   savedMeals = [],
   loadingSavedMeals = false,
@@ -92,6 +93,7 @@ export default function AddFoodSheet({
   setQuery: (v: string) => void;
   results: Food[];
   loading: boolean;
+  searchError: string;
   favourites: Food[];
 
   savedMeals?: SavedMeal[];
@@ -348,6 +350,15 @@ export default function AddFoodSheet({
                 gramsOverride={!isManual ? grams : null}
                 onGramsChange={(g) => setGramsSafe(g, "editor")}
               />
+              {selectedFood.code?.startsWith("cofid-") && (
+                <p className="mt-3 text-xs text-slate-300">
+                  Adapted from{" "}
+                  <a className="underline" href="https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid" target="_blank" rel="noreferrer">CoFID 2021</a>
+                  {" "}&copy; Crown copyright, under the{" "}
+                  <a className="underline" href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noreferrer">Open Government Licence v3.0</a>.
+                  Values are per 100 g and may not reflect current branded foods.
+                </p>
+              )}
             </>
           ) : (
             <>
@@ -556,9 +567,10 @@ export default function AddFoodSheet({
 
               {qTrim.length >= 2 ? (
                 <div className="mb-2">
+                  {searchError && <div role="status" className="text-sm text-amber-300">{searchError}</div>}
                   {loading ? (
                     <div className="text-dim small">Searching foods…</div>
-                  ) : results.length === 0 ? (
+                  ) : results.length === 0 && !searchError ? (
                     <div className="text-dim small">No foods found</div>
                   ) : (
                     <div className="d-flex flex-column" style={{ gap: 10 }}>

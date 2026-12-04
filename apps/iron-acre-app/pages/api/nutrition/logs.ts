@@ -55,8 +55,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .collection(date)
       .add(payload);
 
-    const created = await ref.get();
-    return res.status(201).json({ id: ref.id, ...created.data() });
+    return res.status(201).json({ id: ref.id, ...payload });
   }
 
   if (req.method === "DELETE") {

@@ -9,6 +9,7 @@ import { useSession } from "next-auth/react";
 import useSWR from "swr";
 import { useMemo, useState } from "react";
 import BottomNav from "../../components/BottomNav";
+import PageIntro, { introActionClass } from "../../components/iron-acre/PageIntro";
 
 type Ingredient = {
   name?: string;
@@ -32,7 +33,10 @@ type Recipe = {
 };
 type ShoppingListMeta = { id: string; name: string; people: number; created_at: string; updated_at: string };
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 
 function getName(x: Ingredient): string {
   return String(x.name || x.ingredient || x.title || "").trim();
@@ -55,18 +59,18 @@ export default function RecipeDetailPage() {
   const { status } = useSession();
   const authed = status === "authenticated";
 
-  const { data: recipe } = useSWR<Recipe>(
+  const { data: recipe, error: recipeError, mutate: retryRecipe } = useSWR<Recipe>(
     authed && id ? `/api/recipes/get?id=${encodeURIComponent(id)}` : null,
     fetcher
   );
-  const { data: favResp, mutate: mutateFavs } = useSWR<{ favourites: string[] }>(
+  const { data: favResp, error: favLoadError, mutate: mutateFavs } = useSWR<{ favourites: string[] }>(
     authed ? `/api/recipes/favourites?limit=200` : null,
     fetcher
   );
   const fav = useMemo(() => !!favResp?.favourites?.includes(id), [favResp, id]);
 
   // Lists for "Add to shopping list"
-  const { data: listsResp } = useSWR<{ lists: ShoppingListMeta[] }>(
+  const { data: listsResp, error: listsError, mutate: retryLists } = useSWR<{ lists: ShoppingListMeta[] }>(
     authed ? "/api/shopping/lists" : null,
     fetcher
   );
@@ -84,20 +88,27 @@ export default function RecipeDetailPage() {
 
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [favouriteBusy, setFavouriteBusy] = useState(false);
+  const [favouriteError, setFavouriteError] = useState<string | null>(null);
 
   async function toggleFav(makeFav: boolean) {
+    setFavouriteBusy(true);
+    setFavouriteError(null);
     try {
-      if (makeFav) {
-        await fetch("/api/recipes/favourites", {
+      const response = makeFav
+        ? await fetch("/api/recipes/favourites", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ recipe_id: id }),
-        });
-      } else {
-        await fetch(`/api/recipes/favourites?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-      }
+        })
+        : await fetch(`/api/recipes/favourites?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Could not update favourite. Please try again.");
       await mutateFavs();
-    } catch {}
+    } catch (error) {
+      setFavouriteError(error instanceof Error ? error.message : "Could not update favourite. Please try again.");
+    } finally {
+      setFavouriteBusy(false);
+    }
   }
 
   // Add to list controls
@@ -132,18 +143,21 @@ export default function RecipeDetailPage() {
   return (
     <>
       <Head>
-        <title>{title} • BXKR</title>
+        <title>{title} • Iron Acre Gym</title>
       </Head>
       <main className="container py-3" style={{ paddingBottom: 80, minHeight: "100vh" }}>
-        <div className="d-flex align-items-center justify-content-between mb-3">
-          <h1 className="h5 m-0">{title}</h1>
-          <Link href="/recipes" className="btn btn-bxkr-outline btn-sm" style={{ borderRadius: 24 }}>
-            <i className="fas fa-arrow-left" /> Back
-          </Link>
-        </div>
+        <PageIntro eyebrow="Your fuel" title={title} description="Ingredients and instructions for your next meal."
+          actions={<Link href="/recipes" className={introActionClass}>All recipes</Link>} />
 
         {msg && <div className="alert alert-info">{msg}</div>}
 
+        {status === "unauthenticated" ? (
+          <div className="futuristic-card p-3">Sign in to view this recipe.</div>
+        ) : recipeError ? (
+          <div className="futuristic-card p-3" role="alert">Unable to load this recipe. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void retryRecipe()}>Try again</button></div>
+        ) : !recipe ? (
+          <div className="futuristic-card p-3" role="status">Loading recipe…</div>
+        ) : <>
         {/* Header + favourite */}
         <div className="futuristic-card p-3 mb-3">
           {recipe?.image ? (
@@ -173,14 +187,18 @@ export default function RecipeDetailPage() {
             </div>
             <button
               aria-label={fav ? "Remove from favourites" : "Add to favourites"}
+              aria-pressed={fav}
               className="btn btn-bxkr-outline btn-sm"
               style={{ borderRadius: 24 }}
               onClick={() => toggleFav(!fav)}
+              disabled={!favResp || !!favLoadError || favouriteBusy}
             >
               <i className="fas fa-heart" style={{ color: fav ? "#ff4d6d" : "#cfd7df" }} />{" "}
               {fav ? "Favourited" : "Favourite"}
             </button>
           </div>
+          {favLoadError && <div className="ia-inline-note-error mt-2" role="alert">Unable to load favourites. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void mutateFavs()}>Try again</button></div>}
+          {favouriteError && <div className="ia-inline-note-error mt-2" role="alert">{favouriteError}</div>}
         </div>
 
         {/* Add to Shopping List */}
@@ -188,6 +206,7 @@ export default function RecipeDetailPage() {
           <h6 className="mb-2" style={{ fontWeight: 700 }}>
             Add to Shopping List
           </h6>
+          {listsError && <div className="ia-inline-note-error mb-2" role="alert">Unable to load shopping lists. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void retryLists()}>Try again</button></div>}
           <div className="d-flex flex-wrap align-items-end" style={{ gap: 8 }}>
             <select
               className="form-select"
@@ -195,6 +214,7 @@ export default function RecipeDetailPage() {
               onChange={(e) => setListId(e.target.value)}
               style={{ minWidth: 220 }}
               aria-label="Select shopping list"
+              disabled={!listsResp || !!listsError}
             >
               <option value="">Select a list…</option>
               {lists.map((L) => (
@@ -208,6 +228,7 @@ export default function RecipeDetailPage() {
               type="number"
               min={1}
               placeholder="People"
+              aria-label="People"
               value={people}
               onChange={(e) => setPeople(e.target.value)}
               style={{ width: 120 }}
@@ -215,7 +236,7 @@ export default function RecipeDetailPage() {
             <button
               className="btn btn-bxkr-outline btn-sm"
               onClick={addToList}
-              disabled={!listId || !id || busy}
+              disabled={!listId || !id || busy || !!listsError}
               style={{ borderRadius: 24 }}
             >
               Add
@@ -267,6 +288,7 @@ export default function RecipeDetailPage() {
             <p className="m-0">{String(recipe.instructions)}</p>
           )}
         </div>
+        </>}
       </main>
       <BottomNav />
     </>

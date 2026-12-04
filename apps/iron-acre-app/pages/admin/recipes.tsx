@@ -8,6 +8,7 @@ import { useSession } from "next-auth/react";
 import useSWR from "swr";
 import { useMemo, useState } from "react";
 import BottomNav from "../../components/BottomNav";
+import PageIntro, { introActionClass } from "../../components/iron-acre/PageIntro";
 
 type Recipe = {
   id?: string;
@@ -172,17 +173,13 @@ export default function AdminRecipes() {
   return (
     <>
       <Head><title>Recipes • Admin</title></Head>
-      <main className="container" style={{ paddingBottom: 90 }}>
+      <main className="container py-3" style={{ paddingBottom: 90 }}>
+        <PageIntro eyebrow="Gym management" title="Recipes" description="Create, edit and organise recipes for members."
+          actions={<Link href="/admin" className={introActionClass}>Admin home</Link>} />
         {/* Header / Back */}
         <section className="futuristic-card p-3 mb-3">
           <div className="d-flex align-items-center justify-content-between flex-wrap" style={{ gap: 8 }}>
-            <div className="d-flex align-items-center gap-2">
-              <Link href="/admin" className="btn-bxkr-outline">
-                <i className="fas fa-arrow-left me-1" /> Back
-              </Link>
-              <h4 className="m-0">Recipes</h4>
-            </div>
-            <div className="d-flex gap-2">
+            <div className="d-flex flex-wrap gap-2">
               <button className="btn-bxkr-outline" aria-pressed={filter==="all"} onClick={() => setFilter("all")}>All</button>
               <button className="btn-bxkr-outline" aria-pressed={filter==="breakfast"} onClick={() => setFilter("breakfast")}>Breakfast</button>
               <button className="btn-bxkr-outline" aria-pressed={filter==="lunch"} onClick={() => setFilter("lunch")}>Lunch</button>

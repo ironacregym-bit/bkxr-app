@@ -16,6 +16,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(405).json({ error: "Method not allowed." });
     }
     if (!process.env.ENAIBLE_URL || req.headers.origin !== process.env.ENAIBLE_URL) throw new ApiError(403, "Invalid request origin.");
+    // This header detects a tab's stale selection; the server-derived tenant remains authoritative.
     if (req.headers["x-expected-organization"] !== context.tenantId) throw new ApiError(409, "Your active organisation changed. Reload the builder.");
     if (!req.headers["content-type"]?.toLowerCase().startsWith("application/json")) throw new ApiError(415, "Content-Type must be application/json.");
     const parsed = agentDraftActionSchema.safeParse(req.body);

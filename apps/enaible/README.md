@@ -256,6 +256,16 @@ against stale revisions and recorded in a metadata-only audit. The active
 organisation is resolved server-side, and changing organisation in another
 tab requires reloading the builder.
 
+The builder previews deterministic `agent/agent.ts`, `agent/instructions.md`
+and `agent/channels/eve.ts` files from the current form, including unsaved
+changes. Copy each file for review; the builder does not create files, run
+code, call an AI model or deploy an agent. The template fixes the model to
+`google/gemini-2.5-flash`, disables default tools and denies session
+requests until an application authenticator is deliberately configured. Eve's
+health endpoint remains public. User
+text is included only in the instructions file. Review instructions and all
+authentication, tool and data-access choices before any deployment.
+
 Drafts are not runnable Eve agents. Tools, knowledge, model selection,
 workflows, publishing and customer-data processing are not connected. Do not
 put secrets or customer data in draft fields. This feature has not been
@@ -283,6 +293,9 @@ the exact browser origin, without a trailing slash. This flow has not been
 verified against deployed Google OAuth and Firestore.
 
 ## Invoice processing pilot
+
+An isolated PaddleOCR prototype is documented in `apps/enaible-ocr/README.md`.
+It is for synthetic local tests only and is not connected to this pilot.
 
 Owners can activate a free invoice-agent subscription from the dashboard.
 Owners and administrators can configure the company name, default currency and
@@ -374,8 +387,9 @@ invoice pilot have not been verified against production systems.
 ## Eve integration: experimental foundation
 
 The pinned Eve agent is a **synthetic-data-only foundation**, not an integration
-with the invoice or workout agents. It has one example tool, `sum_amounts`, and
-no default shell, filesystem or web tools. The Next.js integration is disabled
+with the invoice or workout agents. It has a `sum_amounts` example and an
+opt-in Code Mode demo; there are no default shell, filesystem or web tools.
+The Next.js integration is disabled
 by default. Eve may persist conversation/workflow state and emit traces; review
 its configured storage, telemetry, retention and model-provider terms. The
 existing invoice and workout flows still use their current Gemini calls.
@@ -430,6 +444,36 @@ the default Eve session routes remain closed in production. It is not approved
 for invoice data or for public production use. Deployed identity, Firestore,
 AI Gateway, session revocation, retention and telemetry still need verification.
 There is no automated cleanup of demo session or quota records.
+
+### Synthetic Code Mode prototype
+
+Code Mode is a way for a model to compose operations in code; it is not a
+replacement for the MCP protocol. This opt-in prototype uses Eve's Vercel
+Sandbox for generated JavaScript with only synthetic amount operations. It
+does not connect to either existing MCP endpoint or customer data. Existing
+MCP clients and the workout agent's MCP knowledge search are unchanged.
+
+The prototype requires `ENAIBLE_EVE_ENABLED=true`,
+`ENAIBLE_EVE_TENANT_DEMO=true` and `ENAIBLE_EVE_CODE_MODE_DEMO=true`, plus
+Vercel Sandbox and AI Gateway access. It can incur charges. The feature is
+disabled by default; leave it off for shared or customer use until deployed
+authentication, Firestore, sandbox execution, isolation and cleanup are
+verified. Local Eve development authentication cannot use this tool.
+
+With an authenticated owner/admin demo session, POST
+`{"amountsPence":[1250,340]}` to
+`/eve/v1/enaible/sessions/{id}/code-amounts` and read the existing session
+events endpoint. The intended result is `{"totalPence":1590}`. Inputs are
+numbers only; never use real financial or personal information.
+
+The sandbox starts with a deny-all network policy, reasserts it before
+execution and is deleted afterward. The tool bounds code, output, runtime and
+daily tenant attempts, rechecks membership and independently verifies the
+result. These controls are not yet verified against a live sandbox; deletion
+failure is an error and may require operator cleanup. Eve can persist code,
+turns and traces, and sandbox residency and retention remain unverified.
+Real MCP composition needs a separately designed capability bridge,
+server-side authorisation and human approval for consequential actions.
 
 To implement a new Eve agent, define its model and disable unneeded default
 tools in `agent/agent.ts`, specify its limited purpose in

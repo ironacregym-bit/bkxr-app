@@ -16,7 +16,7 @@ vi.mock("@/lib/server-auth", () => ({
     runTransaction: mocks.transaction,
   },
 }));
-import { createEveSessionRecord, requireEveCaller, requireEveSession, reserveEveTurn } from "./eve-access";
+import { createEveSessionRecord, requireEveCaller, requireEveSession, reserveEveCodeExecution, reserveEveTurn } from "./eve-access";
 
 const secret = "a".repeat(32);
 const tenantSecret = "b".repeat(32);
@@ -104,5 +104,25 @@ describe("Eve tenant access", () => {
     turns = 0; owner = "user-b";
     await expect(reserveEveTurn(caller, id)).rejects.toMatchObject({ statusCode: 404 });
     expect(tx.set).toHaveBeenCalledTimes(1);
+  });
+  it("rechecks membership and enforces a separate daily Code Mode execution quota", async () => {
+    let role = "owner";
+    let count = 9;
+    const tx = {
+      get: vi.fn(async (ref: { kind: string }) => {
+        if (ref.kind === "tenant") return snapshot({ tenantId: "tenant-a", status: "active" });
+        if (ref.kind === "member") return snapshot({ tenantId: "tenant-a", userId: "user-a", role });
+        return snapshot({ tenantId: "tenant-a", purpose: "synthetic-code", count });
+      }),
+      set: vi.fn(),
+    };
+    mocks.transaction.mockImplementation((fn) => fn(tx));
+    const caller = { tenantId: "tenant-a", uid: "user-a" };
+    await reserveEveCodeExecution(caller);
+    expect(tx.set).toHaveBeenCalledWith(expect.anything(), { tenantId: "tenant-a", purpose: "synthetic-code", count: 10 });
+    count = 10;
+    await expect(reserveEveCodeExecution(caller)).rejects.toMatchObject({ statusCode: 429 });
+    role = "operator"; count = 0;
+    await expect(reserveEveCodeExecution(caller)).rejects.toMatchObject({ statusCode: 403 });
   });
 });

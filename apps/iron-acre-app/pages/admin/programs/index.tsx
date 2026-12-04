@@ -4,6 +4,7 @@ import Link from "next/link";
 import useSWR from "swr";
 import { useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
+import PageIntro, { introActionClass } from "../../../components/iron-acre/PageIntro";
 
 type ProgramListItem = {
   program_id: string;
@@ -44,7 +45,10 @@ type AddScheduleBody = {
   order: number;
 };
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 
 const DAY_OPTIONS: Array<{ value: number; label: string }> = [
   { value: 1, label: "Monday" },
@@ -220,26 +224,12 @@ export default function AdminProgramsPage() {
       </Head>
 
       <main className="container py-3 text-white" style={{ paddingBottom: 24 }}>
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <div>
-            <div className="ia-page-title">Programs</div>
-            <div className="ia-page-subtitle text-dim">
-              Manage programs and attach workouts to schedules.
-            </div>
-          </div>
-
-          <div className="d-flex gap-2">
-            <Link href="/admin" className="ia-btn ia-btn-outline">
-              ← Admin
-            </Link>
-            <Link href="/admin/programs/create" className="ia-btn ia-btn-primary">
-              Create program
-            </Link>
-            <Link href="/admin/workouts/gym-create" className="ia-btn ia-btn-outline">
-              Create workout
-            </Link>
-          </div>
-        </div>
+        <PageIntro eyebrow="Gym management" title="Programs" description="Manage programs and attach workouts to schedules."
+          actions={<>
+            <Link href="/admin" className={introActionClass}>Admin home</Link>
+            <Link href="/admin/programs/create" className={introActionClass}>Create program</Link>
+            <Link href="/admin/workouts/gym-create" className={introActionClass}>Create workout</Link>
+          </>} />
 
         <div className="row g-3">
           <div className="col-12 col-lg-5">
@@ -248,12 +238,16 @@ export default function AdminProgramsPage() {
 
               <input
                 className="form-control mt-2"
+                aria-label="Search programs"
                 placeholder="Search programs…"
                 value={programSearch}
                 onChange={(e) => setProgramSearch(e.target.value)}
               />
 
               <div className="mt-3 d-flex flex-column gap-2">
+                {programsLoading && <div className="text-dim" role="status">Loading programs…</div>}
+                {programsErr && <div className="ia-inline-note-error" role="alert">Failed to load programs.</div>}
+                {!programsLoading && !programsErr && filteredPrograms.length === 0 && <div className="text-dim">No programs found.</div>}
                 {filteredPrograms.map((p) => {
                   const isActive = p.program_id === selectedProgramId;
                   return (
@@ -299,6 +293,8 @@ export default function AdminProgramsPage() {
 
                     <select
                       className="form-select mb-2"
+                      aria-label="Select workout"
+                      disabled={workoutsLoading || !!workoutsErr}
                       value={addWorkoutId}
                       onChange={(e) => setAddWorkoutId(e.target.value)}
                     >
@@ -309,6 +305,7 @@ export default function AdminProgramsPage() {
                         </option>
                       ))}
                     </select>
+                    {workoutsErr && <div className="ia-inline-note-error mb-2" role="alert">Failed to load workouts.</div>}
 
                     <div className="d-flex gap-2">
                       <select
@@ -359,7 +356,7 @@ export default function AdminProgramsPage() {
                       </div>
                     ))}
                     {scheduleLoading && <div className="text-dim">Loading schedule…</div>}
-                    {scheduleErr && <div className="text-danger">Failed to load schedule.</div>}
+                    {scheduleErr && <div className="ia-inline-note-error" role="alert">Failed to load schedule. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void mutateSchedule()}>Try again</button></div>}
                   </div>
                 </>
               )}

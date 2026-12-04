@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import { useSession } from "next-auth/react";
 import BottomNav from "../../../components/BottomNav";
+import PageIntro, { introActionClass } from "../../../components/iron-acre/PageIntro";
 
 type SessionRow = {
   id: string;
@@ -54,7 +55,10 @@ type SessionOptionsResponse = {
   classes: { id: string; name: string }[];
 };
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 const ACCENT = "#24FFA0";
 
 function formatDateTime(value?: string | null) {
@@ -151,7 +155,7 @@ export default function AdminSessionsPage() {
     return `/api/admin/sessions/list?${qs.toString()}`;
   }, [mounted, status, isAllowed, query, timing]);
 
-  const { data: listData, mutate: mutateList } = useSWR<SessionListResp>(listKey, fetcher, {
+  const { data: listData, error: listError, mutate: mutateList } = useSWR<SessionListResp>(listKey, fetcher, {
     revalidateOnFocus: false,
     dedupingInterval: 30_000,
   });
@@ -163,7 +167,7 @@ export default function AdminSessionsPage() {
     return `/api/admin/sessions/${encodeURIComponent(selectedId)}`;
   }, [mounted, status, isAllowed, selectedId]);
 
-  const { data: selectedData, mutate: mutateSelected } = useSWR<SessionDetail>(detailKey, fetcher, {
+  const { data: selectedData, error: selectedError, mutate: mutateSelected } = useSWR<SessionDetail>(detailKey, fetcher, {
     revalidateOnFocus: false,
     dedupingInterval: 20_000,
   });
@@ -173,7 +177,7 @@ export default function AdminSessionsPage() {
     return "/api/admin/classes/session-options";
   }, [mounted, status, isAllowed]);
 
-  const { data: optionsData } = useSWR<SessionOptionsResponse>(optionsKey, fetcher, {
+  const { data: optionsData, error: optionsError, mutate: retryOptions } = useSWR<SessionOptionsResponse>(optionsKey, fetcher, {
     revalidateOnFocus: false,
     dedupingInterval: 60_000,
   });
@@ -224,6 +228,10 @@ export default function AdminSessionsPage() {
 
   async function handleSave() {
     if (!selectedId) return;
+    if (!optionsData || optionsError) {
+      setSaveErr("Session editing options are unavailable. Try loading them again before saving.");
+      return;
+    }
 
     setSaving(true);
     setSaveErr(null);
@@ -353,48 +361,19 @@ export default function AdminSessionsPage() {
       </Head>
 
       <main className="container py-3 text-white" style={{ paddingBottom: 90 }}>
-        <div className="d-flex align-items-center justify-content-between mb-2">
-          <div className="d-flex align-items-center gap-2">
-            <Link href="/admin" className="ia-btn ia-btn-outline">
-              ← Admin
-            </Link>
-
-            <div>
-              <div className="ia-page-title" style={{ marginBottom: 0 }}>
-                Sessions
-              </div>
-              <div className="ia-page-subtitle">
-                Manage one-off and future recurring timetable sessions.
-              </div>
-            </div>
-          </div>
-
-          <div className="d-none d-md-flex gap-2">
-            <Link href="/admin/classes/create-session" className="ia-btn">
-              + Create session
-            </Link>
-
-            <Link href="/admin/sessions/recurring" className="ia-btn ia-btn-outline">
-              Recurring sessions
-            </Link>
-          </div>
-        </div>
-
-        <div className="d-flex d-md-none gap-2 mb-3">
-          <Link href="/admin/classes/create-session" className="ia-btn">
-            + Create session
-          </Link>
-
-          <Link href="/admin/sessions/recurring" className="ia-btn ia-btn-outline">
-            Recurring
-          </Link>
-        </div>
+        <PageIntro eyebrow="Gym management" title="Sessions" description="Manage one-off and recurring timetable sessions."
+          actions={<>
+            <Link href="/admin" className={introActionClass}>Admin home</Link>
+            <Link href="/admin/classes/create-session" className={introActionClass}>Create session</Link>
+            <Link href="/admin/sessions/recurring" className={introActionClass}>Recurring sessions</Link>
+          </>} />
 
         {(saveMsg || saveErr) && (
           <div className={`mb-3 alert ${saveErr ? "alert-danger" : "alert-success"}`} role="alert">
             {saveErr || saveMsg}
           </div>
         )}
+        {optionsError && <div className="ia-inline-note-error mb-3" role="alert">Unable to load session editing options. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void retryOptions()}>Try again</button></div>}
 
         <div className="row gx-3">
           <div className={`col-12 col-md-5 ${mobileViewing ? "d-none d-md-block" : ""}`}>
@@ -402,12 +381,13 @@ export default function AdminSessionsPage() {
               <div className="d-flex gap-2 mb-2">
                 <input
                   className="form-control"
+                  aria-label="Search sessions"
                   placeholder="Search class, gym or coach…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
 
-                <button type="button" className="btn btn-outline-light" onClick={() => setQuery("")}>
+                <button type="button" className="btn btn-outline-light" aria-label="Clear session search" onClick={() => setQuery("")}>
                   <i className="fas fa-times" />
                 </button>
               </div>
@@ -425,7 +405,11 @@ export default function AdminSessionsPage() {
               </div>
 
               <div style={{ maxHeight: 560, overflowY: "auto", paddingRight: 4 }}>
-                {!items.length ? (
+                {listError ? (
+                  <div role="alert">Unable to load sessions. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void mutateList()}>Try again</button></div>
+                ) : !listData ? (
+                  <div className="text-dim" role="status">Loading sessions…</div>
+                ) : !items.length ? (
                   <div className="text-dim">No sessions found.</div>
                 ) : (
                   <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
@@ -494,10 +478,11 @@ export default function AdminSessionsPage() {
                 </div>
 
                 <div className="d-flex align-items-center gap-2">
-                  {selected && !editMode ? (
+                  {selected && !selectedError && !editMode ? (
                     <button
                       type="button"
                       className="ia-btn ia-btn-outline"
+                      disabled={!optionsData || !!optionsError}
                       onClick={() => {
                         resetFormFromSelected();
                         setEditMode(true);
@@ -520,7 +505,11 @@ export default function AdminSessionsPage() {
                 </div>
               </div>
 
-              {!selected ? (
+              {selectedError ? (
+                <div role="alert">Unable to load this session. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void mutateSelected()}>Try again</button></div>
+              ) : selectedId && !selected ? (
+                <div className="text-dim" role="status">Loading session…</div>
+              ) : !selected ? (
                 <div className="text-dim">Pick a session from the list to view details and actions.</div>
               ) : editMode ? (
                 <>
@@ -773,6 +762,7 @@ export default function AdminSessionsPage() {
                     <button
                       type="button"
                       className="ia-btn ia-btn-outline"
+                      disabled={!optionsData || !!optionsError}
                       onClick={() => {
                         resetFormFromSelected();
                         setEditMode(true);

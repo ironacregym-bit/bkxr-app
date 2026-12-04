@@ -37,6 +37,10 @@
 - [x] Disabled-by-default synthetic Eve channel with NextAuth cookie checks,
   current organisation membership, tenant/user session ownership and daily
   per-tenant limits; not yet verified against deployed services or a live model.
+- [x] Opt-in synthetic Code Mode prototype using an Eve Vercel Sandbox
+  configuration. Existing MCP endpoints remain unchanged; no MCP bridge,
+  customer data or consequential tools are connected. Live sandbox execution
+  and deployment controls remain unverified.
 - [x] Organisation creation now leads to an agent-choice onboarding screen;
   owners/admins see actual invoice subscription and pilot invoice counts on
   the dashboard.
@@ -49,6 +53,8 @@
 - [x] Agent builder draft UI and tenant-scoped create, edit and delete APIs.
   Drafts cannot run in Eve, and configurable tools, knowledge, model selection
   and publishing remain unimplemented.
+- [x] Agent builder generates a deterministic, review-only Eve file preview
+  with no default tools and a channel denying session requests. It does not deploy agents.
 - [x] SiteBuilder has separate editor views, collapsible admin panels, and
   Stripe Connect onboarding with configurable one-time products and secure
   hosted checkout.
@@ -71,9 +77,41 @@
   and the Iron Acre public website build, using a root npm lockfile.
 - [x] All workspaces updated to the patched Next.js 14.2.35 release, and
   monorepo output tracing configured under the Next.js 14 experimental options.
+- [x] Iron Acre shared food-catalogue JSON import and curated 500-food CoFID
+  2021 starter file; import is restricted to persisted administrators and
+  must be run manually. Search merges local and Open Food Facts results,
+  avoids writing external results on each search, and excludes incomplete
+  nutrient data. Nutrition-log creation avoids a redundant Firestore read.
+- [x] Iron Acre member home, admin navigation and gym workout builder
+  refreshed for mobile. The home prioritises workouts and nutrition; admins
+  can search tools and start common actions; the builder exposes clearer
+  exercise sections and optional scheduling.
+- [x] Shared Iron Acre tiles and primary buttons aligned with the new palette;
+  training, nutrition, progress, booking and More have refreshed introductions
+  and navigation. Training and nutrition overview now show request failures
+  instead of treating them as empty data. Profile surfaces are also aligned.
+- [x] Shared legacy cards and buttons, workout exercise panels, check-in,
+  onboarding, exercise library, freestyle, recipes, shopping lists,
+  supplements, public booking and key admin management screens refreshed.
+  Check-in and recipe loading and favourite failures are shown explicitly;
+  member pagination supports returning to the previous page.
+- [x] Workout logging waits for the existing-session lookup before entry and
+  saving; failures can be retried. Shopping-list details distinguish loading,
+  failure, missing and empty lists and wrap their controls on small screens.
 
 ## Outstanding
 
+- [ ] Complete the Iron Acre mobile-first redesign of the remaining bespoke
+  member and admin workflows, validate existing functionality and measure
+  Firestore performance against a deployed environment.
+- [ ] Implement and test account-safe offline viewing and queued workout and
+  nutrition logging. The current service worker supports push only; the app
+  is not yet offline-ready.
+- [ ] Resolve workout completion date semantics and server-side idempotency:
+  new completions currently use the server's current time, not the selected
+  date, and concurrent submissions can create duplicates.
+- [ ] Configure and verify `app.ironacregym.co.uk`, HTTPS and the appropriate
+  NextAuth/OAuth settings. Verify the catalogue import with deployed Firestore.
 - [x] Install dependencies and validate tests, type checking and production
   builds for the selected apps.
 - [ ] Configure EnAIble's Google OAuth client, GCP Firestore service account,
@@ -172,6 +210,11 @@
   extraction sends explicitly confirmed text to the Gemini Developer API, not
   private Vertex AI; source matching cannot prove correctness. No external
   submission is performed. Live Gemini and Firestore paths remain unverified.
+- A standalone `apps/enaible-ocr` prototype accepts synthetic PDFs only; it
+  is not integrated with the invoice portal. Cloud uploads, the 1,000-invoice
+  monthly allowance, OCR job handling, email, retention and paid master
+  outputs are not implemented. PaddleOCR inference remains unverified because
+  the model download failed. Do not use it with customer data.
 - `npm audit` reports a moderate `uuid` advisory through ExcelJS (and existing
   Firebase dependencies); review and remediate dependencies before production.
 - The EnAIble production dependency audit also reports high and critical

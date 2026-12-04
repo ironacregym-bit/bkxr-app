@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import useSWR from "swr";
 import { useEffect, useMemo, useState } from "react";
 import BottomNav from "../components/BottomNav";
+import PageIntro, { introActionClass } from "../components/iron-acre/PageIntro";
 
 type Totals = {
   calories: number;
@@ -65,7 +66,10 @@ type ProfileTargets = {
   fat_target?: number | null;
 };
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 
 function startOfAlignedWeek(d: Date) {
   const day = d.getDay();
@@ -144,7 +148,7 @@ export default function NutritionHomePage() {
   const authed = status === "authenticated";
   const email = String(session?.user?.email || "").trim().toLowerCase();
 
-  const { data: entriesResp } = useSWR<{ entries: any[] }>(
+  const { data: entriesResp, error: entriesError, mutate: retryEntries } = useSWR<{ entries: any[] }>(
     authed && email ? `/api/nutrition/logs` : null,
     fetcher,
     {
@@ -154,7 +158,7 @@ export default function NutritionHomePage() {
     }
   );
 
-  const { data: profileResp } = useSWR<ProfileTargets>(
+  const { data: profileResp, error: profileError, mutate: retryProfile } = useSWR<ProfileTargets>(
     authed && email ? `/api/profile?email=${encodeURIComponent(email)}` : null,
     fetcher,
     {
@@ -215,7 +219,7 @@ export default function NutritionHomePage() {
     };
   }, [targets, totals]);
 
-  const { data: listsResp, mutate: mutateLists } = useSWR<{ lists: ShoppingListMeta[] }>(
+  const { data: listsResp, error: listsError, mutate: mutateLists } = useSWR<{ lists: ShoppingListMeta[] }>(
     authed ? `/api/shopping/lists` : null,
     fetcher,
     {
@@ -227,7 +231,7 @@ export default function NutritionHomePage() {
 
   const lists = useMemo(() => listsResp?.lists || [], [listsResp]);
 
-  const { data: favResp } = useSWR<{ favourites: string[]; recipes?: RecipeSummary[] }>(
+  const { data: favResp, error: favError, mutate: retryFavourites } = useSWR<{ favourites: string[]; recipes?: RecipeSummary[] }>(
     authed ? `/api/recipes/favourites?limit=8` : null,
     fetcher,
     {
@@ -239,7 +243,7 @@ export default function NutritionHomePage() {
 
   const favRecipes = useMemo(() => favResp?.recipes || [], [favResp]);
 
-  const { data: myPlan, mutate: mutateMyPlan } = useSWR<MyPlanResp>(
+  const { data: myPlan, error: planError, mutate: mutateMyPlan } = useSWR<MyPlanResp>(
     authed ? `/api/mealplan/my` : null,
     fetcher,
     {
@@ -249,7 +253,7 @@ export default function NutritionHomePage() {
   );
 
   const plansKey = showPlansModal ? `/api/mealplan/library/list` : null;
-  const { data: plansResp } = useSWR<{ plans: PlanSummary[]; isPremium: boolean }>(
+  const { data: plansResp, error: plansError, mutate: retryPlans } = useSWR<{ plans: PlanSummary[]; isPremium: boolean }>(
     plansKey,
     fetcher,
     {
@@ -422,35 +426,23 @@ export default function NutritionHomePage() {
       </Head>
 
       <main className="container py-2 ia-nutrition-page">
-        <section className="ia-tile ia-tile-pad mb-3">
-          <div className="ia-kicker">
-            <i className="fas fa-utensils" />
-            fuel
-          </div>
-
-          <div className="d-flex justify-content-between align-items-start gap-2 mt-1 flex-wrap">
-            <div className="ia-nutrition-header-copy">
-              <div className="ia-page-title">Nutrition</div>
-              <div className="ia-page-subtitle">
-                Track today, manage your lists and stay on top of your meal plan.
-              </div>
-            </div>
-
-            <div className="d-flex gap-2">
-              <Link href="/nutrition">
-                <i className="fas fa-plus" />
-              </Link>
-
-              <Link href="/recipes">
-                <i className="fas fa-book-open" />
-              </Link>
-            </div>
-          </div>
-
+        <PageIntro eyebrow="Your fuel" title="Nutrition" description="Track today, manage your lists and stay on top of your meal plan."
+          actions={<>
+            <Link href="/nutrition" className={introActionClass}><i className="fas fa-plus" aria-hidden="true" /> Food diary</Link>
+            <Link href="/recipes" className={introActionClass}><i className="fas fa-book-open" aria-hidden="true" /> Recipes</Link>
+          </>}
+        >
           {msg ? <div className="ia-inline-note-success mt-3">{msg}</div> : null}
-        </section>
+        </PageIntro>
 
-        <section className="ia-tile ia-tile-pad mb-3 ia-nutrition-hero">
+        {!email || entriesError || profileError ? (
+          <section className="ia-tile ia-tile-pad mb-3" role="alert">
+            Unable to load your nutrition summary.{" "}
+            {email && <button type="button" className="ia-btn ia-btn-muted" onClick={() => { void retryEntries(); void retryProfile(); }}>Try again</button>}
+          </section>
+        ) : !entriesResp || !profileResp ? (
+          <LoadingCard title="Nutrition summary" />
+        ) : <section className="ia-tile ia-tile-pad mb-3 ia-nutrition-hero">
           <div className="row g-3 align-items-stretch">
             <div className="col-12 col-lg-5">
               <div className="ia-nutrition-hero-main">
@@ -478,11 +470,11 @@ export default function NutritionHomePage() {
                 <div className="ia-inline-note-info mt-3">{suggestionText}</div>
 
                 <div className="d-flex gap-2 mt-3 flex-wrap">
-                  <Link href="/nutrition">
+                  <Link href="/nutrition" className="ia-btn ia-btn-primary">
                     Log nutrition
                   </Link>
 
-                  <Link href="/recipes">
+                  <Link href="/recipes" className="ia-btn ia-btn-muted">
                     Browse recipes
                   </Link>
                 </div>
@@ -557,7 +549,7 @@ export default function NutritionHomePage() {
               </div>
             </div>
           </div>
-        </section>
+        </section>}
 
         <section className="row g-2 mb-3">
           <div className="col-12 col-md-6">
@@ -592,7 +584,11 @@ export default function NutritionHomePage() {
                 </button>
               </div>
 
-              {!lists.length ? (
+              {listsError ? (
+                <div className="ia-inline-note-error mt-3" role="alert">Unable to load shopping lists. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void mutateLists()}>Try again</button></div>
+              ) : !listsResp ? (
+                <p className="text-dim mt-3">Loading shopping lists…</p>
+              ) : !lists.length ? (
                 <div className="ia-empty-state mt-3">
                   <div className="ia-empty-state-title">No shopping lists yet</div>
                   <div className="text-dim small mt-1">
@@ -609,7 +605,7 @@ export default function NutritionHomePage() {
                       </div>
 
                       <div className="d-flex gap-2">
-                        <Link href="/shopping/${list.id}">
+                        <Link href={`/shopping/${list.id}`} className="ia-btn ia-btn-muted">
                           Open
                         </Link>
                         <button
@@ -646,7 +642,11 @@ export default function NutritionHomePage() {
                 </button>
               </div>
 
-              {!myPlan?.assignment ? (
+              {planError ? (
+                <div className="ia-inline-note-error mt-3" role="alert">Unable to load your meal plan. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void mutateMyPlan()}>Try again</button></div>
+              ) : !myPlan ? (
+                <p className="text-dim mt-3">Loading your meal plan…</p>
+              ) : !myPlan.assignment ? (
                 <div className="ia-empty-state mt-3">
                   <div className="ia-empty-state-title">No active meal plan</div>
                   <div className="text-dim small mt-1">
@@ -749,12 +749,16 @@ export default function NutritionHomePage() {
               </div>
             </div>
 
-            <Link href="/recipes">
+            <Link href="/recipes" className="ia-btn ia-btn-muted">
               Browse recipes
             </Link>
           </div>
 
-          {!favRecipes.length ? (
+          {favError ? (
+            <div className="ia-inline-note-error mt-3" role="alert">Unable to load favourite recipes. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void retryFavourites()}>Try again</button></div>
+          ) : !favResp ? (
+            <p className="text-dim mt-3">Loading favourite recipes…</p>
+          ) : !favRecipes.length ? (
             <div className="ia-empty-state mt-3">
               <div className="ia-empty-state-title">No favourites yet</div>
               <div className="text-dim small mt-1">
@@ -770,7 +774,7 @@ export default function NutritionHomePage() {
                     favRecipes.length === 1 ? "col-12 col-md-6" : "col-6 col-sm-4 col-md-3"
                   }
                 >
-                  <Link href="/recipes/${r.id}">
+                  <Link href={`/recipes/${r.id}`}>
                     <div className="ia-recipe-card">
                       {r.image ? (
                         <img src={r.image} alt={r.title} className="ia-recipe-card-image" />
@@ -825,7 +829,11 @@ export default function NutritionHomePage() {
               </button>
             </div>
 
-            {!plans.length ? (
+            {plansError ? (
+              <div className="ia-inline-note-error" role="alert">Unable to load meal plans. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void retryPlans()}>Try again</button></div>
+            ) : !plansResp ? (
+              <p className="text-dim">Loading meal plans…</p>
+            ) : !plans.length ? (
               <div className="text-dim small">No plans available yet.</div>
             ) : (
               <div className="row g-2">

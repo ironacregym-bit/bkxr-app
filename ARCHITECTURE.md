@@ -60,6 +60,63 @@ setup.
   root rules explicitly deny browser Firestore access. Existing server-side
   Firebase Admin access remains unaffected.
 
+## Iron Acre food catalogue
+
+The gym app's `foods` collection is a deliberately shared, global catalogue,
+not a tenant-owned collection. Only a signed-in user whose current
+`users/{email}` record has the `admin` role can import JSON into it. Imports
+are validated and limited to 500 foods in one atomic batch, with deterministic
+`catalog-` document IDs that do not overwrite existing barcode documents.
+Reimporting the same codes replaces those catalogue entries; it does not
+delete other foods. Catalogue entries provide kcal and grams of protein,
+carbohydrate and fat per 100 g. Invalid, missing or trace values are not
+converted to zero.
+
+The downloadable starter file is a curated selection, not a verified top-500
+ranking. It is adapted from [CoFID 2021](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid),
+Public Health England, Crown copyright, under the
+[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+The generator excludes missing/trace nutrient values and ambiguous duplicate
+source codes; consequently some common foods, including plain eggs, are absent.
+Values are not current branded-product labels. To regenerate, install
+`openpyxl`, download the official 2021 spreadsheet, and run
+`python apps/iron-acre-app/scripts/build-cofid-catalog.py <spreadsheet.xlsx> apps/iron-acre-app/public/uk-foods-cofid-2021.json`.
+An administrator must import the file; it is not seeded automatically.
+
+Food search merges local results with UK Open Food Facts results and caches
+successful searches in the server process. A search no longer writes external
+products to Firestore. Products lacking kcal or complete macronutrients are
+omitted rather than substituting zero or interpreting kJ as kcal. A warm
+instance or intermediary may show cached results for up to an hour after an
+import. This is separate from the existing barcode catalogue.
+
+## Iron Acre member experience
+
+The member home prioritises the current workout and food diary while retaining
+classes, bookings, habits, strength and notification controls. Admin navigation
+offers quick actions and local tool search. The gym workout builder retains the
+existing save and assignment workflows, with optional scheduling and grouped
+exercise sections. Training, nutrition overview and diary, progress, booking
+and More have refreshed page introductions, and the shared legacy tiles and
+primary buttons use the same palette. More links to the existing check-in
+route and shows the admin entry to gym staff. Shared legacy cards and buttons
+and gym workout exercise panels have also been aligned with the palette.
+Check-in, onboarding, exercise library, freestyle, recipes, shopping lists,
+supplements, public booking, and admin members, workouts, sessions, programs
+and recipes have updated interfaces. These screens use Tailwind and existing
+shadcn-style primitives alongside legacy components. Many individual member
+and admin workflows still have bespoke layouts and have not been fully
+redesigned or visually verified. This UI work does not add offline support.
+
+The workout viewer waits for the selected-day completion lookup before allowing
+set entry or saving, and surfaces lookup failures for retry. This is a
+client-side safeguard, not an idempotency guarantee: concurrent sessions can
+still create duplicates. New completions still use the server's current time
+rather than the date selected in the viewer, and the lookup uses the server's
+day boundaries. Exercise-card notes are temporary and are not saved.
+Shopping-list details distinguish loading, missing lists and request failures
+from an empty list.
+
 ## EnAIble foundation (Phase 1)
 
 - **Frontend:** Next.js 16 Pages Router, React 19, TypeScript, Tailwind CSS and
@@ -100,7 +157,10 @@ setup.
   the session and membership, recheck access in write transactions, and use
   revision checks to avoid overwriting concurrent changes. A client-supplied
   expected-organisation value is only a mismatch guard, never a tenant selector.
-  Draft audit records contain metadata, not instructions. Drafts are not
+  Draft audit records contain metadata, not instructions. A deterministic
+  browser-side preview generates Eve configuration, instructions and a
+  channel denying session requests for manual review; user text is never interpolated into
+  executable source. It does not write or deploy files. Drafts are not
   registered with or executed by Eve; model selection, tools, workflows,
   publishing and customer-data processing are not implemented.
 - **Email:** `packages/email-engine` is the reusable SMTP sender and
@@ -164,9 +224,14 @@ setup.
   settings record. This does not grant pilot processing access or replace the
   manual approval requirement. Owners activate subscriptions; owners and
   administrators can edit setup, with membership rechecked on writes.
+- **OCR prototype:** `apps/enaible-ocr` is a standalone local command for
+  synthetic PDF text recognition. It is not connected to the invoice pilot
+  or a production service. Private uploads, malware scanning, tenant
+  isolation, monthly quotas, job handling, notification and retention are
+  not implemented.
 - **Eve foundation:** EnAIble pins Eve 1.6.0 and requires Node 24 or newer.
   An optional Next.js integration is off by default. The synthetic-only agent
-  has one synthetic demonstration tool, no default tools, and denies all
+  has synthetic demonstration tools, no default tools, and denies all
   sessions except explicitly enabled loopback development via Eve's localDev
   authenticator. The development command disables default extensions. A
   separate, disabled-by-default synthetic amounts channel checks the NextAuth
@@ -178,6 +243,15 @@ setup.
   model. There is no customer-facing Eve execution or migration of existing
   agents yet. Eve retains workflow/session state and may emit traces; privacy,
   storage and retention must be assessed before customer data is used.
+- **Code Mode prototype:** an additional opt-in synthetic channel route asks
+  Eve to generate JavaScript to compose two synthetic, in-sandbox amount
+  operations. The tool checks the channel identity, rechecks tenant membership
+  and caps attempts at ten per tenant per UTC day. It uses Vercel Sandbox with
+  deny-all network policy, bounded input, output and execution time, verifies
+  the numeric result independently, and requests sandbox deletion after each
+  execution. This is not a bridge to MCP or tenant data, and existing MCP
+  endpoints remain unchanged. Vercel Sandbox, its resource limits, cleanup,
+  costs, residency and telemetry have not been verified in a live deployment.
 
 ## SiteBuilder payments
 

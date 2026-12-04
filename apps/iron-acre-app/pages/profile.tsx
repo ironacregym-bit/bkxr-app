@@ -29,7 +29,10 @@ type Profile = {
   trial_end?: string | null;
 };
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+const fetcher = (url: string) => fetch(url).then((res) => {
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+  return res.json();
+});
 
 function toNumberOrNull(val: string): number | null {
   const trimmed = (val ?? "").trim();
@@ -360,7 +363,7 @@ export default function ProfilePage() {
             </span>
           </Link>
 
-          <Link href="/train" className="ia-profile-action-card">
+          <Link href="/workout" className="ia-profile-action-card">
             <span className="ia-profile-action-icon">
               <i className="fas fa-dumbbell" />
             </span>
@@ -629,10 +632,8 @@ export default function ProfilePage() {
         .ia-profile-action-card,
         .ia-profile-save-bar {
           border: 1px solid rgba(255, 255, 255, 0.09);
-          background:
-            radial-gradient(circle at 20% 0%, rgba(204, 85, 0, 0.09), transparent 34%),
-            linear-gradient(180deg, rgba(17, 22, 28, 0.98) 0%, rgba(9, 13, 18, 0.98) 100%);
-          box-shadow: 0 16px 44px rgba(0, 0, 0, 0.34);
+          background: #1b231c;
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
           backdrop-filter: blur(14px);
           -webkit-backdrop-filter: blur(14px);
         }
@@ -662,7 +663,7 @@ export default function ProfilePage() {
         }
 
         .ia-profile-back i {
-          color: #cc5500;
+          color: #ffb47c;
           font-size: 11px;
         }
 
@@ -727,7 +728,7 @@ export default function ProfilePage() {
         }
 
         .ia-profile-kicker {
-          color: #cc5500;
+          color: #ffb47c;
           font-size: 11px;
           font-weight: 900;
           letter-spacing: 0.12em;
@@ -818,7 +819,7 @@ export default function ProfilePage() {
           align-items: center;
           justify-content: center;
           flex: 0 0 auto;
-          color: #cc5500;
+          color: #ffb47c;
           background: rgba(204, 85, 0, 0.1);
           border: 1px solid rgba(204, 85, 0, 0.18);
         }

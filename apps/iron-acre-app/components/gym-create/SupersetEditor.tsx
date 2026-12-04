@@ -1,7 +1,7 @@
 // File: components/gym-create/SupersetEditor.tsx
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import ExerciseSelect from "./ExerciseSelect";
 import StrengthPrescriptionEditor, { StrengthSpec } from "./StrengthPrescriptionEditor";
 import type { ExerciseRow, SupersetItem, SupersetSubItem } from "./GymCreateWorkout.constants";
@@ -22,6 +22,7 @@ export default function SupersetEditor({
   onDelete: () => void;
   onQuickAddSub: (subIdx: number) => void;
 }) {
+  const fieldId = useId();
   function updateSub(subIdx: number, patch: Partial<SupersetSubItem>) {
     const items = [...(value.items || [])];
     items[subIdx] = { ...items[subIdx], ...patch };
@@ -50,13 +51,14 @@ export default function SupersetEditor({
   return (
     <div className="row g-2 mb-2">
       <div className="col-12 col-md-4">
-        <label className="form-label">Superset name</label>
-        <input className="form-control" value={value.name ?? ""} onChange={(e) => onChange({ name: e.target.value })} />
+        <label htmlFor={`${fieldId}-name`} className="form-label">Superset name</label>
+        <input id={`${fieldId}-name`} className="form-control" value={value.name ?? ""} onChange={(e) => onChange({ name: e.target.value })} />
 
         <div className="row mt-2 g-2">
           <div className="col-6">
-            <label className="form-label">Sets (rounds)</label>
+            <label htmlFor={`${fieldId}-sets`} className="form-label">Sets (rounds)</label>
             <input
+              id={`${fieldId}-sets`}
               className="form-control"
               type="number"
               min={1}
@@ -65,8 +67,9 @@ export default function SupersetEditor({
             />
           </div>
           <div className="col-6">
-            <label className="form-label">Rest between sets (s)</label>
+            <label htmlFor={`${fieldId}-rest`} className="form-label">Rest between sets (s)</label>
             <input
+              id={`${fieldId}-rest`}
               className="form-control"
               type="number"
               min={0}
@@ -77,8 +80,9 @@ export default function SupersetEditor({
         </div>
 
         <div className="mt-2">
-          <label className="form-label">Instructions / notes</label>
+          <label htmlFor={`${fieldId}-notes`} className="form-label">Instructions / notes</label>
           <textarea
+            id={`${fieldId}-notes`}
             className="form-control"
             rows={3}
             value={value.notes ?? ""}
@@ -109,14 +113,15 @@ export default function SupersetEditor({
               </div>
 
               <div className="col-6 col-md-3">
-                <label className="form-label">Reps</label>
-                <input className="form-control" value={s.reps ?? ""} onChange={(e) => updateSub(sidx, { reps: e.target.value })} />
+                <label htmlFor={`${fieldId}-${s.uid}-reps`} className="form-label">Reps</label>
+                <input id={`${fieldId}-${s.uid}-reps`} className="form-control" value={s.reps ?? ""} onChange={(e) => updateSub(sidx, { reps: e.target.value })} />
               </div>
 
               {!s.strength ? (
                 <div className="col-4 col-md-2">
-                  <label className="form-label">Weight (kg)</label>
+                  <label htmlFor={`${fieldId}-${s.uid}-weight`} className="form-label">Weight (kg)</label>
                   <input
+                    id={`${fieldId}-${s.uid}-weight`}
                     className="form-control"
                     type="number"
                     min={0}
@@ -139,6 +144,7 @@ export default function SupersetEditor({
                   className="ia-btn ia-btn-outline ms-auto"
                   onClick={() => removeSub(sidx)}
                   title="Remove exercise"
+                  aria-label={`Remove exercise ${sidx + 1} from superset`}
                 >
                   ✕
                 </button>

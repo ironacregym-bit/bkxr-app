@@ -1,0 +1,210 @@
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
+
+const require = createRequire(import.meta.url);
+async function loadComponent(path, mocks = {}) {
+  const source = await readFile(new URL(path, import.meta.url), "utf8");
+  const code = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+  }).outputText;
+  const module = { exports: {} };
+  const mockRequire = (name) => {
+    if (name in mocks) return mocks[name];
+    if (name === "next/link") return { __esModule: true, default: ({ href, children, ...props }) => React.createElement("a", { href, ...props }, children) };
+    if (name === "lucide-react") return new Proxy({}, { get: () => () => null });
+    return require(name);
+  };
+  new Function("require", "module", "exports", code)(mockRequire, module, module.exports);
+  return module.exports;
+}
+
+const WorkoutCard = (await loadComponent("../components/iron-acre/IronAcreWorkoutCard.tsx")).default;
+const NutritionCard = (await loadComponent("../components/iron-acre/IronAcreNutritionCard.tsx")).default;
+const { filterExercises } = await loadComponent("../components/gym-create/ExerciseSelect.tsx");
+const { selectedCompletion } = await loadComponent("../components/gymworkout/completionLookup.ts");
+const PageIntro = (await loadComponent("../components/iron-acre/PageIntro.tsx")).default;
+let currentSession;
+const MorePage = (await loadComponent("../pages/more.tsx", {
+  "next/head": { __esModule: true, default: ({ children }) => children },
+  "next-auth/react": { useSession: () => ({ data: currentSession }) },
+  "../components/BottomNav": { __esModule: true, default: () => null },
+  "../components/iron-acre/PageIntro": { __esModule: true, default: PageIntro },
+})).default;
+let recipeResponses = {};
+const RecipesPage = (await loadComponent("../pages/recipes/index.tsx", {
+  "next/head": { __esModule: true, default: ({ children }) => children },
+  "next-auth/react": { useSession: () => ({ status: "authenticated" }) },
+  "swr": { __esModule: true, default: (key) => recipeResponses[key?.startsWith("/api/recipes/list") ? "list" : "favourites"] },
+  "../../components/BottomNav": { __esModule: true, default: () => null },
+  "../../components/iron-acre/PageIntro": { __esModule: true, default: PageIntro, introActionClass: "intro-action" },
+})).default;
+let checkinResponse;
+const CheckInPage = (await loadComponent("../pages/checkin.tsx", {
+  "next/head": { __esModule: true, default: ({ children }) => children },
+  "next-auth/react": { useSession: () => ({ data: { user: { email: "member@example.test" } } }), getSession: () => null },
+  "next/router": { useRouter: () => ({ isReady: true, query: {} }) },
+  "swr": { __esModule: true, default: () => checkinResponse },
+  "../components/BottomNav": { __esModule: true, default: () => null },
+  "../components/BxkrBanner": { __esModule: true, default: ({ title }) => React.createElement("div", null, title) },
+  "../components/iron-acre/PageIntro": { __esModule: true, default: PageIntro, introActionClass: "intro-action" },
+})).default;
+let shoppingResponses = {};
+const ShoppingDetailPage = (await loadComponent("../pages/shopping/[id].tsx", {
+  "next/head": { __esModule: true, default: ({ children }) => children },
+  "next-auth/react": { useSession: () => ({ status: "authenticated" }) },
+  "next/router": { useRouter: () => ({ query: { id: "list-1" } }) },
+  "swr": { __esModule: true, default: (key) => shoppingResponses[key?.startsWith("/api/shopping/lists") ? "lists" : key?.startsWith("/api/shopping/list?") ? "items" : key?.startsWith("/api/shopping/list-recipes") ? "meals" : "recipes"] },
+  "../../components/BottomNav": { __esModule: true, default: () => null },
+  "../../components/iron-acre/PageIntro": { __esModule: true, default: PageIntro, introActionClass: "intro-action" },
+})).default;
+const base = {
+  title: "Strength day", workout: null, workoutId: "", done: false,
+  dateKey: "2026-12-04", weekDays: [], weekStartYMD: "2026-11-30",
+  weekEndYMD: "2026-12-06", hasWorkoutToday: false,
+};
+
+test("rest days offer a real workout destination rather than a disabled link", () => {
+  const html = renderToStaticMarkup(React.createElement(WorkoutCard, base));
+  assert.match(html, /No workout scheduled today/);
+  assert.match(html, /href="\/workout"/);
+  assert.doesNotMatch(html, /href="#"/);
+});
+
+test("scheduled and completed workouts retain their date-specific destination", () => {
+  const workout = { workout_id: "squat", workout_name: "Strength day", main: { name: "Main", order: 1, items: [{ type: "Single", exercise_id: "squat", sets: 3 }] } };
+  const props = { ...base, workout, workoutId: "squat", hasWorkoutToday: true };
+  const active = renderToStaticMarkup(React.createElement(WorkoutCard, props));
+  assert.match(active, /href="\/gymworkout\/squat\?date=2026-12-04"/);
+  assert.match(active, /Start workout/);
+  assert.match(active, /Approx\. sets/);
+  assert.match(renderToStaticMarkup(React.createElement(WorkoutCard, { ...props, done: true })), /View session/);
+});
+
+test("nutrition card distinguishes an empty diary from logged entries", () => {
+  const data = { logged: false, entriesCount: 0, calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 };
+  const empty = renderToStaticMarkup(React.createElement(NutritionCard, { nutritionToday: data }));
+  assert.match(empty, /Nothing logged today yet/);
+  assert.match(empty, /href="\/nutrition"/);
+  assert.match(empty, /Log food/);
+  const logged = renderToStaticMarkup(React.createElement(NutritionCard, { nutritionToday: { ...data, logged: true, entriesCount: 2 } }));
+  assert.match(logged, /2 entries logged today/);
+  assert.match(logged, /Open diary/);
+});
+
+test("exercise search keeps a selected exercise even when it does not match", () => {
+  const exercises = [
+    { id: "squat", exercise_name: "Squat", type: "Strength" },
+    { id: "run", exercise_name: "Run", type: "Cardio" },
+  ];
+  assert.deepEqual(filterExercises(exercises, "cardio", "squat").map((item) => item.id), ["squat", "run"]);
+  assert.deepEqual(filterExercises(exercises, "cardio", "").map((item) => item.id), ["run"]);
+});
+
+test("more menu links to the real check-in page and exposes admin to gym staff", () => {
+  currentSession = { user: { name: "Alex", role: "gym" } };
+  const html = renderToStaticMarkup(React.createElement(MorePage));
+  assert.match(html, /href="\/checkin"/);
+  assert.doesNotMatch(html, /href="\/check-ins"/);
+  assert.match(html, /href="\/admin"/);
+  assert.doesNotMatch(html, /default-avatar\.png/);
+  currentSession = { user: { role: "user" } };
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(MorePage)), /href="\/admin"/);
+});
+
+test("coach chat does not link to an unconfigured phone number", () => {
+  const original = process.env.NEXT_PUBLIC_TRAINER_PHONE;
+  delete process.env.NEXT_PUBLIC_TRAINER_PHONE;
+  try {
+    const unavailable = renderToStaticMarkup(React.createElement(MorePage));
+    assert.match(unavailable, /Coach chat is not configured/);
+    assert.doesNotMatch(unavailable, /wa\.me/);
+    process.env.NEXT_PUBLIC_TRAINER_PHONE = "441234567890";
+    assert.match(renderToStaticMarkup(React.createElement(MorePage)), /https:\/\/wa\.me\/441234567890\?text=Hi%20Coach/);
+  } finally {
+    if (original === undefined) delete process.env.NEXT_PUBLIC_TRAINER_PHONE;
+    else process.env.NEXT_PUBLIC_TRAINER_PHONE = original;
+  }
+});
+
+test("recipe results distinguish loading, failures and empty results", () => {
+  const mutate = () => {};
+  recipeResponses = { list: { mutate }, favourites: { data: { favourites: [] }, mutate } };
+  let html = renderToStaticMarkup(React.createElement(RecipesPage));
+  assert.match(html, /Loading recipes/);
+  assert.doesNotMatch(html, /No recipes found/);
+  recipeResponses.list = { error: new Error("failed"), mutate };
+  html = renderToStaticMarkup(React.createElement(RecipesPage));
+  assert.match(html, /Unable to load recipes/);
+  assert.doesNotMatch(html, /No recipes found/);
+  recipeResponses.list = { data: { recipes: [] }, mutate };
+  assert.match(renderToStaticMarkup(React.createElement(RecipesPage)), /No recipes found/);
+});
+
+test("recipe cards remain accessible and favourites wait for their own data", () => {
+  const mutate = () => {};
+  recipeResponses = {
+    list: { data: { recipes: [{ id: "test", title: "Test recipe" }] }, mutate },
+    favourites: { error: new Error("failed"), mutate },
+  };
+  const html = renderToStaticMarkup(React.createElement(RecipesPage));
+  assert.match(html, /href="\/recipes\/test"/);
+  assert.match(html, /Unable to load favourites/);
+  assert.match(html, /aria-label="Add to favourites"[^>]*disabled/);
+});
+
+test("check-in is not editable until its existing data has loaded successfully", () => {
+  const mutate = () => {};
+  checkinResponse = { mutate };
+  let html = renderToStaticMarkup(React.createElement(CheckInPage));
+  assert.match(html, /Loading your check-in/);
+  assert.doesNotMatch(html, /id="checkin-weight"/);
+  checkinResponse = { error: new Error("failed"), mutate };
+  html = renderToStaticMarkup(React.createElement(CheckInPage));
+  assert.match(html, /Unable to load your check-in/);
+  assert.doesNotMatch(html, /id="checkin-weight"/);
+  checkinResponse = { data: { entry: null }, mutate };
+  html = renderToStaticMarkup(React.createElement(CheckInPage));
+  assert.match(html, /for="checkin-weight"/);
+  assert.match(html, /id="checkin-weight"/);
+});
+
+test("shopping list distinguishes loading, failure, missing and empty lists", () => {
+  const mutate = () => {};
+  shoppingResponses = { lists: { mutate }, items: { mutate }, meals: { mutate }, recipes: { mutate } };
+  let html = renderToStaticMarkup(React.createElement(ShoppingDetailPage));
+  assert.match(html, /Loading shopping list/);
+  assert.doesNotMatch(html, /No items yet/);
+  shoppingResponses.items.error = new Error("failed");
+  html = renderToStaticMarkup(React.createElement(ShoppingDetailPage));
+  assert.match(html, /Unable to load this shopping list/);
+  assert.doesNotMatch(html, /No items yet/);
+  shoppingResponses = {
+    lists: { data: { lists: [] }, mutate },
+    items: { data: { items: [] }, mutate },
+    meals: { data: { recipes: [] }, mutate },
+    recipes: { error: new Error("failed"), mutate },
+  };
+  assert.match(renderToStaticMarkup(React.createElement(ShoppingDetailPage)), /shopping list was not found/);
+  shoppingResponses.lists.data.lists.push({ id: "list-1", name: "Weekly", people: 1 });
+  html = renderToStaticMarkup(React.createElement(ShoppingDetailPage));
+  assert.match(html, /No items yet/);
+  assert.match(html, /Unable to load recipes/);
+  assert.match(html, /aria-label="Select recipe"[^>]*disabled/);
+});
+
+test("workout lookup only hydrates a valid completion for the selected day", () => {
+  const completion = { id: "session", sets: [{ exercise_id: "squat", set: 1 }], completed_date: "2026-12-04T10:00:00.000Z" };
+  assert.equal(selectedCompletion({ ok: true, last: null }, "2026-12-04"), null);
+  assert.equal(selectedCompletion({ ok: true, last: completion }, "2026-12-04"), completion);
+  assert.equal(selectedCompletion({ ok: true, last: completion }, "2026-12-03"), null);
+  const seconds = Date.parse(completion.completed_date) / 1000;
+  assert.equal(selectedCompletion({ ok: true, last: { ...completion, completed_date: { _seconds: seconds } } }, "2026-12-04").id, "session");
+  assert.throws(() => selectedCompletion({ ok: false, last: null }, "2026-12-04"));
+  assert.throws(() => selectedCompletion({ ok: true, last: { ...completion, sets: null } }, "2026-12-04"));
+  assert.throws(() => selectedCompletion({ ok: true, last: { ...completion, completed_date: "bad" } }, "2026-12-04"));
+});

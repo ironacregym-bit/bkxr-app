@@ -8,6 +8,7 @@ import { useSession, signIn } from "next-auth/react";
 
 import BottomNav from "../components/BottomNav";
 import GlobalNumericFocus from "../components/GlobalNumericFocus";
+import PageIntro from "../components/iron-acre/PageIntro";
 
 import MacrosCard, {
   type MacroGoals,
@@ -284,6 +285,7 @@ export default function NutritionPage() {
   const [query, setQuery] = useState<string>("");
   const [results, setResults] = useState<Food[]>([]);
   const [loadingSearch, setLoadingSearch] = useState<boolean>(false);
+  const [searchError, setSearchError] = useState<string>("");
 
   const [savingMealName, setSavingMealName] = useState<string | null>(null);
   const [addingSavedMealId, setAddingSavedMealId] = useState<string | null>(null);
@@ -330,6 +332,7 @@ export default function NutritionPage() {
       cancelSearch();
       setResults([]);
       setLoadingSearch(false);
+      setSearchError("");
       lastCompletedQueryRef.current = "";
       return;
     }
@@ -351,6 +354,7 @@ export default function NutritionPage() {
       searchAbortRef.current = ctrl;
 
       setLoadingSearch(true);
+      setSearchError("");
 
       try {
         const res = await fetch(`/api/foods/search?query=${encodeURIComponent(qNorm)}`, {
@@ -359,6 +363,7 @@ export default function NutritionPage() {
         });
 
         const json = await res.json().catch(() => ({} as any));
+        if (!res.ok) throw new Error("Food search is unavailable. Please try again.");
         const foods = (json.foods || []) as Food[];
 
         if (reqId !== searchReqIdRef.current) return;
@@ -372,12 +377,14 @@ export default function NutritionPage() {
 
         lastCompletedQueryRef.current = qNorm;
         setResults(foods);
+        setSearchError(json?.meta?.warning || "");
       } catch (e: any) {
         if (e?.name === "AbortError") return;
         if (reqId !== searchReqIdRef.current) return;
 
         lastCompletedQueryRef.current = qNorm;
         setResults([]);
+        setSearchError("Food search is unavailable. Please try again.");
       } finally {
         if (reqId === searchReqIdRef.current) {
           setLoadingSearch(false);
@@ -762,30 +769,22 @@ export default function NutritionPage() {
       <GlobalNumericFocus />
 
       <main className="container py-3 ia-nutrition-page">
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <button className="btn btn-bxkr-outline" onClick={goPrevDay}>
+        <PageIntro eyebrow="Your fuel" title="Food diary" description={formattedDate}>
+          <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" className="ia-btn ia-btn-muted" onClick={goPrevDay}>
             ← Previous
           </button>
-
-          <div className="text-center">
-            <div className="ia-page-title">Nutrition</div>
-            <div className="text-dim small">{formattedDate}</div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              gap: 8,
-            }}
-          >
             <button
-              className="btn btn-bxkr-outline"
+              type="button"
+              className="ia-btn ia-btn-muted"
               onClick={copyYesterday}
             >
               Copy Yesterday
             </button>
           
             <button
-              className="btn btn-bxkr-outline"
+              type="button"
+              className="ia-btn ia-btn-muted"
               onClick={goNextDay}
               disabled={!canGoNext}
               title={
@@ -797,7 +796,7 @@ export default function NutritionPage() {
               Next →
             </button>
           </div>
-        </div>
+        </PageIntro>
 
         <MacrosCard totals={totals} goals={goals} progress={progress} />
         <div
@@ -837,6 +836,7 @@ export default function NutritionPage() {
         setQuery={setQuery}
         results={results}
         loading={loadingSearch}
+        searchError={searchError}
         favourites={favourites}
         savedMeals={savedMeals}
         loadingSavedMeals={savedMealsLoading}

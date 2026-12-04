@@ -1,0 +1,5008 @@
+{
+  "attribution": {
+    "source": "Adapted from McCance and Widdowson's Composition of Foods Integrated Dataset 2021, Public Health England, Crown copyright: https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid",
+    "licence": "Open Government Licence v3.0: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+  },
+  "foods": [
+    {
+      "code": "cofid-14-319",
+      "name": "Apples, eating, raw, flesh and skin",
+      "brand": "CoFID 2021",
+      "calories": 51.0,
+      "protein": 0.6,
+      "carbs": 11.6,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-318",
+      "name": "Bananas, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 81.0,
+      "protein": 1.2,
+      "carbs": 20.3,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-327",
+      "name": "Oranges, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 36.0,
+      "protein": 0.8,
+      "carbs": 8.2,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1145",
+      "name": "Bread, white, average",
+      "brand": "CoFID 2021",
+      "calories": 236.0,
+      "protein": 8.7,
+      "carbs": 48.7,
+      "fat": 2.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-981",
+      "name": "Bread, wholemeal, average",
+      "brand": "CoFID 2021",
+      "calories": 217.0,
+      "protein": 9.4,
+      "carbs": 42.0,
+      "fat": 2.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-323",
+      "name": "Chicken, breast, grilled without skin, meat only",
+      "brand": "CoFID 2021",
+      "calories": 148.0,
+      "protein": 32.0,
+      "carbs": 0.0,
+      "fat": 2.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-313",
+      "name": "Milk, semi-skimmed, pasteurised, average",
+      "brand": "CoFID 2021",
+      "calories": 46.0,
+      "protein": 3.5,
+      "carbs": 4.7,
+      "fat": 1.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-490",
+      "name": "Potatoes, old, boiled in unsalted water, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 74.0,
+      "protein": 1.8,
+      "carbs": 17.5,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-862",
+      "name": "Rice, white, long grain, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 131.0,
+      "protein": 2.8,
+      "carbs": 31.1,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-861",
+      "name": "Rice, white, long grain, raw",
+      "brand": "CoFID 2021",
+      "calories": 355.0,
+      "protein": 6.7,
+      "carbs": 85.1,
+      "fat": 1.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-379",
+      "name": "Yogurt, low fat, plain",
+      "brand": "CoFID 2021",
+      "calories": 57.0,
+      "protein": 4.8,
+      "carbs": 7.8,
+      "fat": 1.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-362",
+      "name": "Apples, cooking, raw, flesh only, peeled",
+      "brand": "CoFID 2021",
+      "calories": 37.0,
+      "protein": 0.3,
+      "carbs": 8.9,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1029",
+      "name": "Banana bread, homemade",
+      "brand": "CoFID 2021",
+      "calories": 331.0,
+      "protein": 4.4,
+      "carbs": 53.9,
+      "fat": 12.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-199",
+      "name": "Orange roughy, raw",
+      "brand": "CoFID 2021",
+      "calories": 126.0,
+      "protein": 14.7,
+      "carbs": 0.0,
+      "fat": 7.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-321",
+      "name": "Pears, raw, flesh and skin",
+      "brand": "CoFID 2021",
+      "calories": 43.0,
+      "protein": 0.3,
+      "carbs": 10.9,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-350",
+      "name": "Grapes, average",
+      "brand": "CoFID 2021",
+      "calories": 65.0,
+      "protein": 0.7,
+      "carbs": 16.1,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-159",
+      "name": "Melon, Galia, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 24.0,
+      "protein": 0.5,
+      "carbs": 5.6,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-151",
+      "name": "Mangosteen, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 73.0,
+      "protein": 0.6,
+      "carbs": 16.4,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-376",
+      "name": "Pineapple, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 45.0,
+      "protein": 0.5,
+      "carbs": 11.4,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-299",
+      "name": "Peaches, raw, flesh and skin",
+      "brand": "CoFID 2021",
+      "calories": 33.0,
+      "protein": 1.0,
+      "carbs": 7.6,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-224",
+      "name": "Plums, yellow, flesh and skin, raw",
+      "brand": "CoFID 2021",
+      "calories": 25.0,
+      "protein": 0.5,
+      "carbs": 5.9,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-371",
+      "name": "Kiwi fruit, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 44.0,
+      "protein": 0.8,
+      "carbs": 8.6,
+      "fat": 0.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-386",
+      "name": "Avocado, Hass, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 171.0,
+      "protein": 1.8,
+      "carbs": 1.7999999999999998,
+      "fat": 17.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-519",
+      "name": "Tomatoes, cherry, raw",
+      "brand": "CoFID 2021",
+      "calories": 22.0,
+      "protein": 1.1,
+      "carbs": 3.6,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-598",
+      "name": "Potato powder, instant, raw",
+      "brand": "CoFID 2021",
+      "calories": 320.0,
+      "protein": 8.4,
+      "carbs": 74.9,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-463",
+      "name": "Sweet potato, raw, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 87.0,
+      "protein": 1.2,
+      "carbs": 21.3,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-496",
+      "name": "Carrots, old, raw",
+      "brand": "CoFID 2021",
+      "calories": 34.0,
+      "protein": 0.5,
+      "carbs": 7.7,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-502",
+      "name": "Broccoli, green, raw",
+      "brand": "CoFID 2021",
+      "calories": 34.0,
+      "protein": 4.3,
+      "carbs": 3.2,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-512",
+      "name": "Cauliflower, raw",
+      "brand": "CoFID 2021",
+      "calories": 30.0,
+      "protein": 2.5,
+      "carbs": 4.4,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-190",
+      "name": "Cabbage, red, raw",
+      "brand": "CoFID 2021",
+      "calories": 21.0,
+      "protein": 1.1,
+      "carbs": 3.7,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-521",
+      "name": "Spinach, baby, raw",
+      "brand": "CoFID 2021",
+      "calories": 16.0,
+      "protein": 2.6,
+      "carbs": 0.2,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-520",
+      "name": "Lettuce, average, raw",
+      "brand": "CoFID 2021",
+      "calories": 11.0,
+      "protein": 1.2,
+      "carbs": 1.4,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-523",
+      "name": "Cucumber, raw, flesh and skin",
+      "brand": "CoFID 2021",
+      "calories": 14.0,
+      "protein": 1.0,
+      "carbs": 1.2,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-499",
+      "name": "Onions, raw",
+      "brand": "CoFID 2021",
+      "calories": 35.0,
+      "protein": 1.0,
+      "carbs": 8.0,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-624",
+      "name": "Leeks, raw",
+      "brand": "CoFID 2021",
+      "calories": 23.0,
+      "protein": 1.5,
+      "carbs": 4.1,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-524",
+      "name": "Pepper, capsicum, red, raw",
+      "brand": "CoFID 2021",
+      "calories": 21.0,
+      "protein": 0.8,
+      "carbs": 4.3,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-505",
+      "name": "Mushrooms, white, raw",
+      "brand": "CoFID 2021",
+      "calories": 7.0,
+      "protein": 1.0,
+      "carbs": 0.3,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-627",
+      "name": "Courgette, raw",
+      "brand": "CoFID 2021",
+      "calories": 16.0,
+      "protein": 1.3,
+      "carbs": 2.3,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-438",
+      "name": "Peas, raw",
+      "brand": "CoFID 2021",
+      "calories": 83.0,
+      "protein": 6.9,
+      "carbs": 11.3,
+      "fat": 1.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-514",
+      "name": "Beans, green, raw",
+      "brand": "CoFID 2021",
+      "calories": 24.0,
+      "protein": 2.1,
+      "carbs": 3.1,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-657",
+      "name": "Lentils, red, split, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 311.0,
+      "protein": 25.6,
+      "carbs": 51.2,
+      "fat": 1.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-645",
+      "name": "Corn snacks",
+      "brand": "CoFID 2021",
+      "calories": 526.0,
+      "protein": 6.0,
+      "carbs": 60.8,
+      "fat": 30.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-161",
+      "name": "Aubergine, raw",
+      "brand": "CoFID 2021",
+      "calories": 15.0,
+      "protein": 0.9,
+      "carbs": 2.2,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-157",
+      "name": "Asparagus, raw",
+      "brand": "CoFID 2021",
+      "calories": 25.0,
+      "protein": 2.9,
+      "carbs": 2.0,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-164",
+      "name": "Beetroot, raw",
+      "brand": "CoFID 2021",
+      "calories": 36.0,
+      "protein": 1.7,
+      "carbs": 7.6,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-312",
+      "name": "Parsnip, raw",
+      "brand": "CoFID 2021",
+      "calories": 64.0,
+      "protein": 1.8,
+      "carbs": 12.5,
+      "fat": 1.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-353",
+      "name": "Squash, acorn, raw",
+      "brand": "CoFID 2021",
+      "calories": 40.0,
+      "protein": 0.8,
+      "carbs": 9.0,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-244",
+      "name": "Garlic, raw",
+      "brand": "CoFID 2021",
+      "calories": 98.0,
+      "protein": 7.9,
+      "carbs": 16.3,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-876",
+      "name": "Rice, red, raw",
+      "brand": "CoFID 2021",
+      "calories": 356.0,
+      "protein": 7.0,
+      "carbs": 80.4,
+      "fat": 2.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-726",
+      "name": "Pasta, egg, fresh, raw",
+      "brand": "CoFID 2021",
+      "calories": 282.0,
+      "protein": 10.6,
+      "carbs": 57.0,
+      "fat": 2.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-719",
+      "name": "Noodles, egg, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 338.0,
+      "protein": 12.0,
+      "carbs": 72.6,
+      "fat": 2.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-901",
+      "name": "Couscous, plain, raw",
+      "brand": "CoFID 2021",
+      "calories": 364.0,
+      "protein": 12.0,
+      "carbs": 79.2,
+      "fat": 2.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-843",
+      "name": "Quinoa, raw",
+      "brand": "CoFID 2021",
+      "calories": 309.0,
+      "protein": 13.8,
+      "carbs": 55.7,
+      "fat": 5.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1107",
+      "name": "Porridge, made with water",
+      "brand": "CoFID 2021",
+      "calories": 47.0,
+      "protein": 1.4,
+      "carbs": 8.8,
+      "fat": 1.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-167",
+      "name": "Breadfruit, raw",
+      "brand": "CoFID 2021",
+      "calories": 95.0,
+      "protein": 1.3,
+      "carbs": 23.1,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-970",
+      "name": "Bagels, plain",
+      "brand": "CoFID 2021",
+      "calories": 273.0,
+      "protein": 10.0,
+      "carbs": 57.8,
+      "fat": 1.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-886",
+      "name": "Flour, wheat, white, plain, soft",
+      "brand": "CoFID 2021",
+      "calories": 352.0,
+      "protein": 9.1,
+      "carbs": 80.9,
+      "fat": 1.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-819",
+      "name": "Cereal bars, with fruit and/or nuts, no chocolate, unfortified",
+      "brand": "CoFID 2021",
+      "calories": 354.0,
+      "protein": 5.6,
+      "carbs": 62.9,
+      "fat": 10.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-904",
+      "name": "Wheat, bulgur, raw",
+      "brand": "CoFID 2021",
+      "calories": 352.0,
+      "protein": 10.6,
+      "carbs": 77.8,
+      "fat": 2.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1032",
+      "name": "Biscuits, plain, homemade",
+      "brand": "CoFID 2021",
+      "calories": 471.0,
+      "protein": 6.2,
+      "carbs": 66.0,
+      "fat": 22.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1134",
+      "name": "Crackers, wholemeal, homemade",
+      "brand": "CoFID 2021",
+      "calories": 421.0,
+      "protein": 9.8,
+      "carbs": 76.7,
+      "fat": 10.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-329",
+      "name": "Milk, sheeps, raw",
+      "brand": "CoFID 2021",
+      "calories": 93.0,
+      "protein": 5.4,
+      "carbs": 5.1,
+      "fat": 5.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-184",
+      "name": "Yogurt, whole milk, plain",
+      "brand": "CoFID 2021",
+      "calories": 79.0,
+      "protein": 5.7,
+      "carbs": 7.8,
+      "fat": 3.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-540",
+      "name": "Cheese spread, plain",
+      "brand": "CoFID 2021",
+      "calories": 237.0,
+      "protein": 11.3,
+      "carbs": 6.5,
+      "fat": 18.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-685",
+      "name": "Butter, salted",
+      "brand": "CoFID 2021",
+      "calories": 744.0,
+      "protein": 0.6,
+      "carbs": 0.6,
+      "fat": 82.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-820",
+      "name": "Cream crackers",
+      "brand": "CoFID 2021",
+      "calories": 445.0,
+      "protein": 8.9,
+      "carbs": 69.7,
+      "fat": 16.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-950",
+      "name": "Egg fu yung",
+      "brand": "CoFID 2021",
+      "calories": 229.0,
+      "protein": 10.2,
+      "carbs": 2.5,
+      "fat": 19.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-292",
+      "name": "Chicken, skin, raw",
+      "brand": "CoFID 2021",
+      "calories": 474.0,
+      "protein": 9.7,
+      "carbs": 0.0,
+      "fat": 48.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-351",
+      "name": "Turkey, skin, raw",
+      "brand": "CoFID 2021",
+      "calories": 332.0,
+      "protein": 14.0,
+      "carbs": 0.0,
+      "fat": 30.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-469",
+      "name": "Beef, mince, raw",
+      "brand": "CoFID 2021",
+      "calories": 225.0,
+      "protein": 19.7,
+      "carbs": 0.0,
+      "fat": 16.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-481",
+      "name": "Lamb, mince, raw",
+      "brand": "CoFID 2021",
+      "calories": 196.0,
+      "protein": 19.1,
+      "carbs": 0.0,
+      "fat": 13.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-606",
+      "name": "Pork, mince, raw",
+      "brand": "CoFID 2021",
+      "calories": 164.0,
+      "protein": 19.2,
+      "carbs": 0.0,
+      "fat": 9.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-497",
+      "name": "Bacon rashers, back, raw",
+      "brand": "CoFID 2021",
+      "calories": 215.0,
+      "protein": 16.5,
+      "carbs": 0.0,
+      "fat": 16.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-020",
+      "name": "Ham, gammon joint, raw",
+      "brand": "CoFID 2021",
+      "calories": 138.0,
+      "protein": 17.5,
+      "carbs": 0.0,
+      "fat": 7.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-656",
+      "name": "Sausages, beef, raw",
+      "brand": "CoFID 2021",
+      "calories": 258.0,
+      "protein": 12.7,
+      "carbs": 8.4,
+      "fat": 19.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-765",
+      "name": "Mincemeat",
+      "brand": "CoFID 2021",
+      "calories": 274.0,
+      "protein": 0.6,
+      "carbs": 62.1,
+      "fat": 4.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-360",
+      "name": "Salmon, wild, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 179.0,
+      "protein": 22.1,
+      "carbs": 0.0,
+      "fat": 10.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-399",
+      "name": "Tuna, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 107.0,
+      "protein": 25.2,
+      "carbs": 0.0,
+      "fat": 0.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-372",
+      "name": "Cod, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 75.0,
+      "protein": 17.5,
+      "carbs": 0.0,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-375",
+      "name": "Haddock, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 75.0,
+      "protein": 17.8,
+      "carbs": 0.0,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-387",
+      "name": "Prawns, king, raw",
+      "brand": "CoFID 2021",
+      "calories": 77.0,
+      "protein": 17.6,
+      "carbs": 0.0,
+      "fat": 0.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-401",
+      "name": "Sardines, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 134.0,
+      "protein": 19.8,
+      "carbs": 0.0,
+      "fat": 6.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-393",
+      "name": "Mackerel, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 233.0,
+      "protein": 18.0,
+      "carbs": 0.0,
+      "fat": 17.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-450",
+      "name": "Fish paste",
+      "brand": "CoFID 2021",
+      "calories": 170.0,
+      "protein": 15.3,
+      "carbs": 3.7,
+      "fat": 10.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-888",
+      "name": "Tofu spread",
+      "brand": "CoFID 2021",
+      "calories": 208.0,
+      "protein": 4.4,
+      "carbs": 2.4,
+      "fat": 20.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-897",
+      "name": "Almonds, toasted",
+      "brand": "CoFID 2021",
+      "calories": 579.0,
+      "protein": 21.0,
+      "carbs": 5.9,
+      "fat": 52.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-877",
+      "name": "Peanuts, kernel only, plain, unsalted",
+      "brand": "CoFID 2021",
+      "calories": 564.0,
+      "protein": 25.8,
+      "carbs": 12.5,
+      "fat": 46.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-060",
+      "name": "Cashew fruit, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 33.0,
+      "protein": 0.9,
+      "carbs": 6.8,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-879",
+      "name": "Walnuts, kernel only",
+      "brand": "CoFID 2021",
+      "calories": 688.0,
+      "protein": 14.7,
+      "carbs": 3.3,
+      "fat": 68.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-043",
+      "name": "Oil, sesame",
+      "brand": "CoFID 2021",
+      "calories": 898.0,
+      "protein": 0.2,
+      "carbs": 0.0,
+      "fat": 99.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-698",
+      "name": "Soup, lentil, canned",
+      "brand": "CoFID 2021",
+      "calories": 46.0,
+      "protein": 3.1,
+      "carbs": 8.5,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-322",
+      "name": "Curry, chicken, average, takeaway",
+      "brand": "CoFID 2021",
+      "calories": 145.0,
+      "protein": 11.7,
+      "carbs": 2.5,
+      "fat": 9.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1016",
+      "name": "Pizza base, raw",
+      "brand": "CoFID 2021",
+      "calories": 290.0,
+      "protein": 7.8,
+      "carbs": 57.5,
+      "fat": 4.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-481",
+      "name": "Lasagne, homemade",
+      "brand": "CoFID 2021",
+      "calories": 180.0,
+      "protein": 9.6,
+      "carbs": 15.2,
+      "fat": 9.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-965",
+      "name": "Sandwich, white bread, ham salad",
+      "brand": "CoFID 2021",
+      "calories": 163.0,
+      "protein": 8.2,
+      "carbs": 25.0,
+      "fat": 4.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-491",
+      "name": "Chocolate, plain",
+      "brand": "CoFID 2021",
+      "calories": 510.0,
+      "protein": 5.0,
+      "carbs": 63.5,
+      "fat": 28.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-344",
+      "name": "Apples, cooking, baked with sugar, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 69.0,
+      "protein": 0.2,
+      "carbs": 17.1,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-556",
+      "name": "Banana split, homemade",
+      "brand": "CoFID 2021",
+      "calories": 205.0,
+      "protein": 2.3,
+      "carbs": 23.9,
+      "fat": 11.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-365",
+      "name": "Pears, average, raw, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 44.0,
+      "protein": 0.3,
+      "carbs": 11.3,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-384",
+      "name": "Grapefruit, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 34.077,
+      "protein": 0.888,
+      "carbs": 6.9399999999999995,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-354",
+      "name": "Melon, flesh only, average",
+      "brand": "CoFID 2021",
+      "calories": 24.0,
+      "protein": 0.5,
+      "carbs": 5.5,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-378",
+      "name": "Mangoes, ripe, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 48.0,
+      "protein": 0.7,
+      "carbs": 10.7,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-396",
+      "name": "Pineapple, dried",
+      "brand": "CoFID 2021",
+      "calories": 303.0,
+      "protein": 3.3,
+      "carbs": 75.7,
+      "fat": 0.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-594",
+      "name": "Peach melba, homemade",
+      "brand": "CoFID 2021",
+      "calories": 170.0,
+      "protein": 1.7,
+      "carbs": 18.1,
+      "fat": 10.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-372",
+      "name": "Plums, dessert, flesh and skin, raw",
+      "brand": "CoFID 2021",
+      "calories": 41.0,
+      "protein": 0.6,
+      "carbs": 9.7,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-039",
+      "name": "Avocado, Fuerte, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 189.0,
+      "protein": 2.1,
+      "carbs": 1.9,
+      "fat": 19.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-517",
+      "name": "Tomatoes, standard, raw",
+      "brand": "CoFID 2021",
+      "calories": 14.0,
+      "protein": 0.5,
+      "carbs": 3.0,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-489",
+      "name": "Potatoes, old, raw, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 82.0,
+      "protein": 1.9,
+      "carbs": 19.6,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-646",
+      "name": "Sweet potato, flesh only, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 58.0,
+      "protein": 1.7,
+      "carbs": 13.0,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-448",
+      "name": "Carrots, young, raw",
+      "brand": "CoFID 2021",
+      "calories": 30.0,
+      "protein": 0.7,
+      "carbs": 6.0,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-174",
+      "name": "Broccoli, purple sprouting, raw",
+      "brand": "CoFID 2021",
+      "calories": 35.0,
+      "protein": 3.9,
+      "carbs": 2.6,
+      "fat": 1.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-637",
+      "name": "Cauliflower cheese, retail",
+      "brand": "CoFID 2021",
+      "calories": 88.0,
+      "protein": 4.2,
+      "carbs": 5.0,
+      "fat": 5.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-510",
+      "name": "Cabbage, green, raw",
+      "brand": "CoFID 2021",
+      "calories": 27.0,
+      "protein": 2.4,
+      "carbs": 4.1,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-572",
+      "name": "Spinach, mature, raw",
+      "brand": "CoFID 2021",
+      "calories": 25.0,
+      "protein": 2.8,
+      "carbs": 1.6,
+      "fat": 0.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-590",
+      "name": "Onions, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 309.0,
+      "protein": 8.8,
+      "carbs": 70.2,
+      "fat": 1.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-626",
+      "name": "Leeks, roasted in rapeseed oil",
+      "brand": "CoFID 2021",
+      "calories": 41.0,
+      "protein": 1.7,
+      "carbs": 4.5,
+      "fat": 1.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-526",
+      "name": "Pepper, capsicum, yellow, raw",
+      "brand": "CoFID 2021",
+      "calories": 23.0,
+      "protein": 0.8,
+      "carbs": 4.6,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-288",
+      "name": "Mushrooms, Chinese, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 284.0,
+      "protein": 10.0,
+      "carbs": 59.9,
+      "fat": 1.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-668",
+      "name": "Courgette, dried",
+      "brand": "CoFID 2021",
+      "calories": 280.0,
+      "protein": 23.3,
+      "carbs": 41.2,
+      "fat": 3.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-130",
+      "name": "Peas, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 303.0,
+      "protein": 21.6,
+      "carbs": 52.0,
+      "fat": 2.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-100",
+      "name": "Beans, papri, raw",
+      "brand": "CoFID 2021",
+      "calories": 40.0,
+      "protein": 5.4,
+      "carbs": 4.2,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-089",
+      "name": "Lentils, green and brown, whole, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 297.0,
+      "protein": 24.3,
+      "carbs": 48.8,
+      "fat": 1.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-011",
+      "name": "Cornmeal, sifted",
+      "brand": "CoFID 2021",
+      "calories": 368.0,
+      "protein": 9.4,
+      "carbs": 73.1,
+      "fat": 3.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-412",
+      "name": "Aubergine, fried in butter",
+      "brand": "CoFID 2021",
+      "calories": 302.0,
+      "protein": 1.2,
+      "carbs": 2.8,
+      "fat": 31.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-639",
+      "name": "Asparagus, grilled",
+      "brand": "CoFID 2021",
+      "calories": 25.1,
+      "protein": 3.5,
+      "carbs": 2.0,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-166",
+      "name": "Beetroot, pickled, drained",
+      "brand": "CoFID 2021",
+      "calories": 28.0,
+      "protein": 1.2,
+      "carbs": 5.6,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-632",
+      "name": "Parsnip, roasted in rapeseed oil",
+      "brand": "CoFID 2021",
+      "calories": 158.0,
+      "protein": 2.4,
+      "carbs": 28.8,
+      "fat": 4.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-355",
+      "name": "Squash, butternut, raw",
+      "brand": "CoFID 2021",
+      "calories": 36.0,
+      "protein": 1.1,
+      "carbs": 8.3,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-830",
+      "name": "Garlic powder",
+      "brand": "CoFID 2021",
+      "calories": 246.0,
+      "protein": 18.7,
+      "carbs": 42.7,
+      "fat": 1.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-872",
+      "name": "Rice, wild, raw",
+      "brand": "CoFID 2021",
+      "calories": 343.0,
+      "protein": 12.2,
+      "carbs": 75.8,
+      "fat": 1.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-716",
+      "name": "Pasta, white, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 343.0,
+      "protein": 11.3,
+      "carbs": 75.6,
+      "fat": 1.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1096",
+      "name": "Noodles, egg, fried with spring onions, homemade",
+      "brand": "CoFID 2021",
+      "calories": 244.0,
+      "protein": 5.0,
+      "carbs": 30.5,
+      "fat": 12.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-902",
+      "name": "Couscous, plain, cooked",
+      "brand": "CoFID 2021",
+      "calories": 178.0,
+      "protein": 7.2,
+      "carbs": 37.5,
+      "fat": 1.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-788",
+      "name": "Porridge oats, unfortified",
+      "brand": "CoFID 2021",
+      "calories": 381.0,
+      "protein": 10.9,
+      "carbs": 70.7,
+      "fat": 8.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-826",
+      "name": "Breadsticks, plain",
+      "brand": "CoFID 2021",
+      "calories": 389.0,
+      "protein": 10.9,
+      "carbs": 72.9,
+      "fat": 8.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-897",
+      "name": "Flour, rye",
+      "brand": "CoFID 2021",
+      "calories": 319.0,
+      "protein": 7.3,
+      "carbs": 73.5,
+      "fat": 1.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-818",
+      "name": "Cereal bars, with fruit and/or nuts, with chocolate, unfortified",
+      "brand": "CoFID 2021",
+      "calories": 436.0,
+      "protein": 6.0,
+      "carbs": 66.0,
+      "fat": 18.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-907",
+      "name": "Wheatgerm",
+      "brand": "CoFID 2021",
+      "calories": 352.0,
+      "protein": 27.3,
+      "carbs": 44.7,
+      "fat": 8.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-799",
+      "name": "Biscuits, digestive, plain",
+      "brand": "CoFID 2021",
+      "calories": 463.0,
+      "protein": 6.2,
+      "carbs": 65.6,
+      "fat": 21.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-596",
+      "name": "Milk, whole, pasteurised, average",
+      "brand": "CoFID 2021",
+      "calories": 63.0,
+      "protein": 3.4,
+      "carbs": 4.6,
+      "fat": 3.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-555",
+      "name": "Yogurt, Greek style, plain",
+      "brand": "CoFID 2021",
+      "calories": 133.0,
+      "protein": 5.7,
+      "carbs": 4.8,
+      "fat": 10.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-604",
+      "name": "Cheese, hard, average",
+      "brand": "CoFID 2021",
+      "calories": 411.0,
+      "protein": 24.9,
+      "carbs": 0.1,
+      "fat": 34.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-661",
+      "name": "Butter, unsalted",
+      "brand": "CoFID 2021",
+      "calories": 744.0,
+      "protein": 0.6,
+      "carbs": 0.6,
+      "fat": 82.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-358",
+      "name": "Cream of tartar",
+      "brand": "CoFID 2021",
+      "calories": 239.0,
+      "protein": 0.0,
+      "carbs": 0.0,
+      "fat": 0.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-793",
+      "name": "Egg nog, homemade",
+      "brand": "CoFID 2021",
+      "calories": 98.0,
+      "protein": 4.0,
+      "carbs": 9.6,
+      "fat": 2.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-289",
+      "name": "Chicken, dark meat, raw",
+      "brand": "CoFID 2021",
+      "calories": 109.0,
+      "protein": 20.9,
+      "carbs": 0.0,
+      "fat": 2.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-352",
+      "name": "Turkey, whole, raw",
+      "brand": "CoFID 2021",
+      "calories": 133.0,
+      "protein": 21.6,
+      "carbs": 0.0,
+      "fat": 5.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-024",
+      "name": "Beef, flank, raw, lean",
+      "brand": "CoFID 2021",
+      "calories": 175.0,
+      "protein": 22.7,
+      "carbs": 0.0,
+      "fat": 9.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-111",
+      "name": "Lamb, breast, raw, lean",
+      "brand": "CoFID 2021",
+      "calories": 179.0,
+      "protein": 19.6,
+      "carbs": 0.0,
+      "fat": 11.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-529",
+      "name": "Pork, diced, raw, lean",
+      "brand": "CoFID 2021",
+      "calories": 122.0,
+      "protein": 23.1,
+      "carbs": 0.0,
+      "fat": 3.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-649",
+      "name": "Bacon rashers, middle, raw",
+      "brand": "CoFID 2021",
+      "calories": 241.0,
+      "protein": 15.2,
+      "carbs": 0.0,
+      "fat": 20.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-496",
+      "name": "Ham",
+      "brand": "CoFID 2021",
+      "calories": 107.0,
+      "protein": 18.4,
+      "carbs": 1.0,
+      "fat": 3.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-510",
+      "name": "Sausages, pork, raw",
+      "brand": "CoFID 2021",
+      "calories": 309.0,
+      "protein": 11.9,
+      "carbs": 9.6,
+      "fat": 25.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-848",
+      "name": "Mince pies, retail",
+      "brand": "CoFID 2021",
+      "calories": 377.0,
+      "protein": 3.8,
+      "carbs": 60.7,
+      "fat": 14.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-356",
+      "name": "Salmon, farmed, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 217.0,
+      "protein": 20.4,
+      "carbs": 0.0,
+      "fat": 15.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-400",
+      "name": "Tuna, flesh only, baked",
+      "brand": "CoFID 2021",
+      "calories": 136.0,
+      "protein": 32.3,
+      "carbs": 0.0,
+      "fat": 0.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-373",
+      "name": "Cod, flesh only, baked",
+      "brand": "CoFID 2021",
+      "calories": 100.0,
+      "protein": 23.9,
+      "carbs": 0.0,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-376",
+      "name": "Haddock, flesh only, grilled",
+      "brand": "CoFID 2021",
+      "calories": 98.0,
+      "protein": 23.9,
+      "carbs": 0.0,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-482",
+      "name": "Prawns, standard, dried",
+      "brand": "CoFID 2021",
+      "calories": 377.0,
+      "protein": 83.1,
+      "carbs": 0.0,
+      "fat": 4.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-438",
+      "name": "Sardines, flesh only, grilled",
+      "brand": "CoFID 2021",
+      "calories": 172.0,
+      "protein": 25.4,
+      "carbs": 0.0,
+      "fat": 7.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-414",
+      "name": "Mackerel, flesh only, smoked",
+      "brand": "CoFID 2021",
+      "calories": 301.0,
+      "protein": 21.1,
+      "carbs": 0.0,
+      "fat": 24.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-279",
+      "name": "Fish balls, steamed",
+      "brand": "CoFID 2021",
+      "calories": 74.0,
+      "protein": 11.8,
+      "carbs": 5.5,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-887",
+      "name": "Tofu burger, baked",
+      "brand": "CoFID 2021",
+      "calories": 115.0,
+      "protein": 7.3,
+      "carbs": 13.2,
+      "fat": 4.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-896",
+      "name": "Almonds, whole kernels",
+      "brand": "CoFID 2021",
+      "calories": 554.0,
+      "protein": 21.2,
+      "carbs": 5.3,
+      "fat": 49.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-882",
+      "name": "Peanuts and raisins",
+      "brand": "CoFID 2021",
+      "calories": 436.0,
+      "protein": 15.4,
+      "carbs": 37.5,
+      "fat": 25.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-811",
+      "name": "Cashew nuts, kernel only, plain",
+      "brand": "CoFID 2021",
+      "calories": 573.0,
+      "protein": 17.7,
+      "carbs": 18.1,
+      "fat": 48.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-700",
+      "name": "Soup, oxtail, canned",
+      "brand": "CoFID 2021",
+      "calories": 44.0,
+      "protein": 2.4,
+      "carbs": 5.1,
+      "fat": 1.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-520",
+      "name": "Curry, chicken, average, retail, reheated",
+      "brand": "CoFID 2021",
+      "calories": 149.0,
+      "protein": 12.1,
+      "carbs": 5.4,
+      "fat": 8.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-255",
+      "name": "Pizza, tomato, homemade",
+      "brand": "CoFID 2021",
+      "calories": 193.0,
+      "protein": 3.3,
+      "carbs": 22.6,
+      "fat": 10.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-523",
+      "name": "Lasagne, retail, reheated",
+      "brand": "CoFID 2021",
+      "calories": 143.0,
+      "protein": 7.4,
+      "carbs": 15.7,
+      "fat": 6.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-964",
+      "name": "Sandwich, white bread, chicken salad",
+      "brand": "CoFID 2021",
+      "calories": 172.0,
+      "protein": 10.7,
+      "carbs": 22.5,
+      "fat": 4.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-648",
+      "name": "Chocolate, milk",
+      "brand": "CoFID 2021",
+      "calories": 519.0,
+      "protein": 7.3,
+      "carbs": 56.0,
+      "fat": 31.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-332",
+      "name": "Apples, cooking, stewed with sugar, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 81.0,
+      "protein": 0.2,
+      "carbs": 20.8,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-205",
+      "name": "Pears, Nashi, flesh and skin, raw",
+      "brand": "CoFID 2021",
+      "calories": 29.0,
+      "protein": 0.3,
+      "carbs": 7.1,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-323",
+      "name": "Grapes, red",
+      "brand": "CoFID 2021",
+      "calories": 67.0,
+      "protein": 0.6,
+      "carbs": 17.0,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-296",
+      "name": "Melon, watermelon, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 31.0,
+      "protein": 0.5,
+      "carbs": 7.1,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-273",
+      "name": "Mango, unripe, green flesh, raw",
+      "brand": "CoFID 2021",
+      "calories": 46.0,
+      "protein": 0.5,
+      "carbs": 11.2,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-286",
+      "name": "Pineapple juice, unsweetened",
+      "brand": "CoFID 2021",
+      "calories": 41.0,
+      "protein": 0.3,
+      "carbs": 10.5,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-220",
+      "name": "Plums, Victoria, flesh and skin, raw",
+      "brand": "CoFID 2021",
+      "calories": 39.0,
+      "protein": 0.6,
+      "carbs": 9.6,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-531",
+      "name": "Tomato puree",
+      "brand": "CoFID 2021",
+      "calories": 67.0,
+      "protein": 4.4,
+      "carbs": 12.9,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-620",
+      "name": "Potatoes, old, baked, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 77.0,
+      "protein": 2.2,
+      "carbs": 18.0,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-672",
+      "name": "Sweet potato, baked",
+      "brand": "CoFID 2021",
+      "calories": 115.0,
+      "protein": 1.6,
+      "carbs": 27.9,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-607",
+      "name": "Carrot juice",
+      "brand": "CoFID 2021",
+      "calories": 24.0,
+      "protein": 0.5,
+      "carbs": 5.7,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-504",
+      "name": "Broccoli, green, steamed",
+      "brand": "CoFID 2021",
+      "calories": 34.0,
+      "protein": 4.1,
+      "carbs": 3.5,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-513",
+      "name": "Cauliflower, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 29.0,
+      "protein": 1.9,
+      "carbs": 3.5,
+      "fat": 0.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-509",
+      "name": "Cabbage, white, raw",
+      "brand": "CoFID 2021",
+      "calories": 24.0,
+      "protein": 1.2,
+      "carbs": 4.8,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-417",
+      "name": "Spinach, dried",
+      "brand": "CoFID 2021",
+      "calories": 211.0,
+      "protein": 24.3,
+      "carbs": 13.8,
+      "fat": 6.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-589",
+      "name": "Onions, baked",
+      "brand": "CoFID 2021",
+      "calories": 43.0,
+      "protein": 1.2,
+      "carbs": 9.9,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-625",
+      "name": "Leeks, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 16.0,
+      "protein": 1.2,
+      "carbs": 2.5,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-318",
+      "name": "Peppers, capsicum, green, raw",
+      "brand": "CoFID 2021",
+      "calories": 15.0,
+      "protein": 0.8,
+      "carbs": 2.6,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-294",
+      "name": "Mushrooms, shiitake, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 296.0,
+      "protein": 9.6,
+      "carbs": 63.9,
+      "fat": 1.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-414",
+      "name": "Courgette, fried in butter",
+      "brand": "CoFID 2021",
+      "calories": 63.0,
+      "protein": 2.6,
+      "carbs": 2.6,
+      "fat": 4.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-527",
+      "name": "Peas, frozen, raw",
+      "brand": "CoFID 2021",
+      "calories": 68.0,
+      "protein": 5.3,
+      "carbs": 10.7,
+      "fat": 0.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-117",
+      "name": "Beans, sword, raw",
+      "brand": "CoFID 2021",
+      "calories": 41.0,
+      "protein": 2.5,
+      "carbs": 7.2,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-658",
+      "name": "Lentils, red, split, dried, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 102.0,
+      "protein": 8.1,
+      "carbs": 16.9,
+      "fat": 0.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-128",
+      "name": "Corned beef, canned",
+      "brand": "CoFID 2021",
+      "calories": 205.0,
+      "protein": 25.9,
+      "carbs": 1.0,
+      "fat": 10.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-162",
+      "name": "Aubergine, fried in corn oil",
+      "brand": "CoFID 2021",
+      "calories": 302.0,
+      "protein": 1.2,
+      "carbs": 2.8,
+      "fat": 31.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-638",
+      "name": "Asparagus, steamed",
+      "brand": "CoFID 2021",
+      "calories": 21.0,
+      "protein": 2.9,
+      "carbs": 1.6,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-633",
+      "name": "Beetroot, cooked in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 53.0,
+      "protein": 1.6,
+      "carbs": 11.6,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-631",
+      "name": "Parsnip, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 66.0,
+      "protein": 1.2,
+      "carbs": 14.7,
+      "fat": 0.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-357",
+      "name": "Squash, spaghetti, raw",
+      "brand": "CoFID 2021",
+      "calories": 26.0,
+      "protein": 0.6,
+      "carbs": 4.6,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-642",
+      "name": "Garlic mushrooms, not coated, homemade",
+      "brand": "CoFID 2021",
+      "calories": 134.0,
+      "protein": 1.2,
+      "carbs": 0.5,
+      "fat": 14.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-874",
+      "name": "Rice, Thai fragrant, raw",
+      "brand": "CoFID 2021",
+      "calories": 352.0,
+      "protein": 6.4,
+      "carbs": 84.5,
+      "fat": 1.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-450",
+      "name": "Pasta, plain, fresh, boiled",
+      "brand": "CoFID 2021",
+      "calories": 159.0,
+      "protein": 6.6,
+      "carbs": 31.8,
+      "fat": 1.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-941",
+      "name": "Noodles, egg, fine, dried, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 129.0,
+      "protein": 4.7,
+      "carbs": 27.5,
+      "fat": 0.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1108",
+      "name": "Porridge, made with whole milk",
+      "brand": "CoFID 2021",
+      "calories": 112.0,
+      "protein": 4.9,
+      "carbs": 13.3,
+      "fat": 4.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-971",
+      "name": "Bread, brown, average",
+      "brand": "CoFID 2021",
+      "calories": 207.0,
+      "protein": 7.9,
+      "carbs": 42.1,
+      "fat": 2.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1045",
+      "name": "Flour, corn",
+      "brand": "CoFID 2021",
+      "calories": 354.0,
+      "protein": 0.6,
+      "carbs": 92.0,
+      "fat": 0.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-801",
+      "name": "Biscuits, plain, reduced fat",
+      "brand": "CoFID 2021",
+      "calories": 432.0,
+      "protein": 6.6,
+      "carbs": 75.7,
+      "fat": 13.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-307",
+      "name": "Milk, skimmed, pasteurised, average",
+      "brand": "CoFID 2021",
+      "calories": 34.0,
+      "protein": 3.5,
+      "carbs": 4.8,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-533",
+      "name": "Yogurt, virtually fat free/diet, plain",
+      "brand": "CoFID 2021",
+      "calories": 54.0,
+      "protein": 5.4,
+      "carbs": 8.2,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-539",
+      "name": "Cheese, cottage, plain",
+      "brand": "CoFID 2021",
+      "calories": 103.0,
+      "protein": 9.4,
+      "carbs": 3.1,
+      "fat": 6.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-655",
+      "name": "Butter, spreadable (75-80% fat)",
+      "brand": "CoFID 2021",
+      "calories": 715.0,
+      "protein": 0.4,
+      "carbs": 0.5,
+      "fat": 79.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-112",
+      "name": "Cream, half, fresh",
+      "brand": "CoFID 2021",
+      "calories": 148.0,
+      "protein": 3.0,
+      "carbs": 4.3,
+      "fat": 13.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-945",
+      "name": "Eggs, chicken, scrambled, with semi-skimmed milk",
+      "brand": "CoFID 2021",
+      "calories": 237.0,
+      "protein": 11.0,
+      "carbs": 0.7,
+      "fat": 21.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-290",
+      "name": "Chicken, light meat, raw",
+      "brand": "CoFID 2021",
+      "calories": 106.0,
+      "protein": 24.0,
+      "carbs": 0.0,
+      "fat": 1.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-348",
+      "name": "Turkey, dark meat, raw",
+      "brand": "CoFID 2021",
+      "calories": 104.0,
+      "protein": 20.4,
+      "carbs": 0.0,
+      "fat": 2.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-003",
+      "name": "Beef, fat, average, raw",
+      "brand": "CoFID 2021",
+      "calories": 558.0,
+      "protein": 18.9,
+      "carbs": 0.0,
+      "fat": 53.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-098",
+      "name": "Lamb, fat, average, raw",
+      "brand": "CoFID 2021",
+      "calories": 518.0,
+      "protein": 13.3,
+      "carbs": 0.0,
+      "fat": 51.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-600",
+      "name": "Pork, fat, average, raw",
+      "brand": "CoFID 2021",
+      "calories": 548.0,
+      "protein": 10.1,
+      "carbs": 0.0,
+      "fat": 56.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-016",
+      "name": "Bacon rashers, streaky, raw",
+      "brand": "CoFID 2021",
+      "calories": 276.0,
+      "protein": 15.8,
+      "carbs": 0.0,
+      "fat": 23.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-021",
+      "name": "Ham, gammon joint, boiled",
+      "brand": "CoFID 2021",
+      "calories": 204.0,
+      "protein": 23.3,
+      "carbs": 0.0,
+      "fat": 12.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-657",
+      "name": "Sausages, premium, raw",
+      "brand": "CoFID 2021",
+      "calories": 254.0,
+      "protein": 13.8,
+      "carbs": 2.6,
+      "fat": 21.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-852",
+      "name": "Mincemeat, vegetarian, homemade",
+      "brand": "CoFID 2021",
+      "calories": 306.0,
+      "protein": 1.7,
+      "carbs": 43.8,
+      "fat": 9.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-359",
+      "name": "Salmon, farmed, flesh only, baked",
+      "brand": "CoFID 2021",
+      "calories": 232.0,
+      "protein": 25.2,
+      "carbs": 0.0,
+      "fat": 14.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-416",
+      "name": "Tuna, canned in brine, drained",
+      "brand": "CoFID 2021",
+      "calories": 109.0,
+      "protein": 24.9,
+      "carbs": 0.0,
+      "fat": 1.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-466",
+      "name": "Cod, flesh only, grilled",
+      "brand": "CoFID 2021",
+      "calories": 106.0,
+      "protein": 24.6,
+      "carbs": 0.0,
+      "fat": 0.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-473",
+      "name": "Haddock, flesh only, poached",
+      "brand": "CoFID 2021",
+      "calories": 96.0,
+      "protein": 22.8,
+      "carbs": 0.0,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1023",
+      "name": "Prawn crackers, takeaway",
+      "brand": "CoFID 2021",
+      "calories": 570.0,
+      "protein": 0.3,
+      "carbs": 58.2,
+      "fat": 39.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-424",
+      "name": "Sardines, canned in brine, drained",
+      "brand": "CoFID 2021",
+      "calories": 170.0,
+      "protein": 22.1,
+      "carbs": 0.0,
+      "fat": 9.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-394",
+      "name": "Mackerel, flesh only, grilled",
+      "brand": "CoFID 2021",
+      "calories": 283.0,
+      "protein": 20.3,
+      "carbs": 0.0,
+      "fat": 22.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-458",
+      "name": "Fishcakes, cod, homemade",
+      "brand": "CoFID 2021",
+      "calories": 235.0,
+      "protein": 11.3,
+      "carbs": 15.2,
+      "fat": 14.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-570",
+      "name": "Tofu, soya bean, steamed",
+      "brand": "CoFID 2021",
+      "calories": 73.0,
+      "protein": 8.1,
+      "carbs": 0.7,
+      "fat": 4.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-870",
+      "name": "Almonds, flaked and ground",
+      "brand": "CoFID 2021",
+      "calories": 612.0,
+      "protein": 21.1,
+      "carbs": 6.9,
+      "fat": 55.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-878",
+      "name": "Peanuts, dry roasted",
+      "brand": "CoFID 2021",
+      "calories": 590.0,
+      "protein": 25.7,
+      "carbs": 10.3,
+      "fat": 49.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-812",
+      "name": "Cashew nuts, kernel only, roasted and salted",
+      "brand": "CoFID 2021",
+      "calories": 611.0,
+      "protein": 20.5,
+      "carbs": 18.8,
+      "fat": 50.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-808",
+      "name": "Soup, lentil, homemade",
+      "brand": "CoFID 2021",
+      "calories": 121.0,
+      "protein": 5.9,
+      "carbs": 14.6,
+      "fat": 4.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-528",
+      "name": "Curry, chicken, average, retail, reheated with rice",
+      "brand": "CoFID 2021",
+      "calories": 154.0,
+      "protein": 8.5,
+      "carbs": 18.2,
+      "fat": 5.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1011",
+      "name": "Pizza, fish topped, takeaway",
+      "brand": "CoFID 2021",
+      "calories": 226.0,
+      "protein": 13.3,
+      "carbs": 28.0,
+      "fat": 7.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-651",
+      "name": "Lasagne, vegetable, retail",
+      "brand": "CoFID 2021",
+      "calories": 117.0,
+      "protein": 4.8,
+      "carbs": 13.4,
+      "fat": 5.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-966",
+      "name": "Sandwich, white bread, egg mayonnaise",
+      "brand": "CoFID 2021",
+      "calories": 243.0,
+      "protein": 8.8,
+      "carbs": 28.5,
+      "fat": 11.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-659",
+      "name": "Chocolate spread",
+      "brand": "CoFID 2021",
+      "calories": 575.0,
+      "protein": 3.3,
+      "carbs": 59.4,
+      "fat": 37.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-342",
+      "name": "Apples, cooking, baked without sugar, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 47.0,
+      "protein": 0.2,
+      "carbs": 11.4,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-367",
+      "name": "Pears, average, stewed with sugar",
+      "brand": "CoFID 2021",
+      "calories": 72.0,
+      "protein": 0.2,
+      "carbs": 18.8,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-322",
+      "name": "Grapes, green",
+      "brand": "CoFID 2021",
+      "calories": 62.0,
+      "protein": 0.7,
+      "carbs": 15.2,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-328",
+      "name": "Melon, yellow flesh, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 29.0,
+      "protein": 0.5,
+      "carbs": 6.8,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-314",
+      "name": "Plums, average, stewed with sugar, flesh and skin",
+      "brand": "CoFID 2021",
+      "calories": 70.0,
+      "protein": 0.5,
+      "carbs": 17.9,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-709",
+      "name": "Tomato ketchup",
+      "brand": "CoFID 2021",
+      "calories": 115.0,
+      "protein": 1.6,
+      "carbs": 28.6,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-618",
+      "name": "Potatoes, new and salad, flesh only, raw",
+      "brand": "CoFID 2021",
+      "calories": 68.0,
+      "protein": 1.7,
+      "carbs": 16.1,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-671",
+      "name": "Sweet potato, steamed",
+      "brand": "CoFID 2021",
+      "calories": 84.0,
+      "protein": 1.1,
+      "carbs": 20.4,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-498",
+      "name": "Carrots, old, microwaved",
+      "brand": "CoFID 2021",
+      "calories": 32.0,
+      "protein": 0.6,
+      "carbs": 7.5,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-583",
+      "name": "Broccoli, green, boiled in salted water",
+      "brand": "CoFID 2021",
+      "calories": 28.0,
+      "protein": 3.3,
+      "carbs": 2.8,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-711",
+      "name": "Cauliflower cheese, made with whole milk, homemade",
+      "brand": "CoFID 2021",
+      "calories": 102.0,
+      "protein": 5.3,
+      "carbs": 6.1,
+      "fat": 6.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-187",
+      "name": "Cabbage, Chinese, raw",
+      "brand": "CoFID 2021",
+      "calories": 12.0,
+      "protein": 1.0,
+      "carbs": 1.4,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-550",
+      "name": "Spinach, baby, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 20.0,
+      "protein": 3.2,
+      "carbs": 0.2,
+      "fat": 0.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-593",
+      "name": "Onions, fried in lard",
+      "brand": "CoFID 2021",
+      "calories": 95.0,
+      "protein": 1.2,
+      "carbs": 11.2,
+      "fat": 5.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-815",
+      "name": "Leeks in cheese sauce, made with whole milk, homemade",
+      "brand": "CoFID 2021",
+      "calories": 87.0,
+      "protein": 4.0,
+      "carbs": 4.5,
+      "fat": 6.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-317",
+      "name": "Peppers, capsicum, chilli, red, raw",
+      "brand": "CoFID 2021",
+      "calories": 26.0,
+      "protein": 1.8,
+      "carbs": 4.2,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-291",
+      "name": "Mushrooms, Jew's ear, tough, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 325.0,
+      "protein": 4.8,
+      "carbs": 68.7,
+      "fat": 2.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-232",
+      "name": "Courgette, fried in corn oil",
+      "brand": "CoFID 2021",
+      "calories": 63.0,
+      "protein": 2.6,
+      "carbs": 2.6,
+      "fat": 4.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-122",
+      "name": "Peas, mange-tout, raw",
+      "brand": "CoFID 2021",
+      "calories": 32.0,
+      "protein": 3.6,
+      "carbs": 4.2,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-112",
+      "name": "Beans, runner, raw",
+      "brand": "CoFID 2021",
+      "calories": 22.0,
+      "protein": 1.6,
+      "carbs": 3.2,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-661",
+      "name": "Lentils, green and brown, whole, dried, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 92.0,
+      "protein": 7.8,
+      "carbs": 14.5,
+      "fat": 0.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-466",
+      "name": "Cornish pasty, retail",
+      "brand": "CoFID 2021",
+      "calories": 278.0,
+      "protein": 7.0,
+      "carbs": 24.0,
+      "fat": 17.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-662",
+      "name": "Aubergine, stuffed with rice",
+      "brand": "CoFID 2021",
+      "calories": 86.0,
+      "protein": 1.9,
+      "carbs": 15.9,
+      "fat": 2.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-640",
+      "name": "Asparagus, roasted in rapeseed oil",
+      "brand": "CoFID 2021",
+      "calories": 35.0,
+      "protein": 3.5,
+      "carbs": 2.0,
+      "fat": 1.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-354",
+      "name": "Squash, acorn, baked",
+      "brand": "CoFID 2021",
+      "calories": 56.0,
+      "protein": 1.1,
+      "carbs": 12.6,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-866",
+      "name": "Rice, brown, basmati, raw",
+      "brand": "CoFID 2021",
+      "calories": 355.0,
+      "protein": 8.9,
+      "carbs": 77.6,
+      "fat": 3.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-715",
+      "name": "Pasta, egg, white, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 365.0,
+      "protein": 12.9,
+      "carbs": 74.8,
+      "fat": 3.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-942",
+      "name": "Noodles, egg, thick, dried, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 143.0,
+      "protein": 5.0,
+      "carbs": 30.7,
+      "fat": 0.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1106",
+      "name": "Porridge, made with milk and water",
+      "brand": "CoFID 2021",
+      "calories": 72.0,
+      "protein": 3.1,
+      "carbs": 11.2,
+      "fat": 1.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-947",
+      "name": "Bread, seeded",
+      "brand": "CoFID 2021",
+      "calories": 270.0,
+      "protein": 9.9,
+      "carbs": 43.8,
+      "fat": 7.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-896",
+      "name": "Flour, gram",
+      "brand": "CoFID 2021",
+      "calories": 353.0,
+      "protein": 22.7,
+      "carbs": 57.0,
+      "fat": 5.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-803",
+      "name": "Biscuits, digestive, with oats, plain",
+      "brand": "CoFID 2021",
+      "calories": 480.0,
+      "protein": 6.4,
+      "carbs": 66.4,
+      "fat": 22.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-320",
+      "name": "Milk, whole, UHT",
+      "brand": "CoFID 2021",
+      "calories": 66.0,
+      "protein": 3.2,
+      "carbs": 4.8,
+      "fat": 3.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-380",
+      "name": "Yogurt, low fat, fruit",
+      "brand": "CoFID 2021",
+      "calories": 78.0,
+      "protein": 4.2,
+      "carbs": 13.7,
+      "fat": 1.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-368",
+      "name": "Cheese, white, average",
+      "brand": "CoFID 2021",
+      "calories": 381.0,
+      "protein": 23.7,
+      "carbs": 0.1,
+      "fat": 31.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-656",
+      "name": "Butter, spreadable, light (60% fat)",
+      "brand": "CoFID 2021",
+      "calories": 547.0,
+      "protein": 0.5,
+      "carbs": 0.8,
+      "fat": 60.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-332",
+      "name": "Cream, fresh, single",
+      "brand": "CoFID 2021",
+      "calories": 193.0,
+      "protein": 3.3,
+      "carbs": 2.2,
+      "fat": 19.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-488",
+      "name": "Chicken, meat, average, raw",
+      "brand": "CoFID 2021",
+      "calories": 108.0,
+      "protein": 22.3,
+      "carbs": 0.0,
+      "fat": 2.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-349",
+      "name": "Turkey, light meat, raw",
+      "brand": "CoFID 2021",
+      "calories": 105.0,
+      "protein": 24.4,
+      "carbs": 0.0,
+      "fat": 0.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-012",
+      "name": "Beef, brisket, raw, lean",
+      "brand": "CoFID 2021",
+      "calories": 139.0,
+      "protein": 21.1,
+      "carbs": 0.0,
+      "fat": 6.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-100",
+      "name": "Lamb, fat, average, cooked",
+      "brand": "CoFID 2021",
+      "calories": 568.0,
+      "protein": 15.4,
+      "carbs": 0.0,
+      "fat": 56.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-608",
+      "name": "Pork, lean, average, raw",
+      "brand": "CoFID 2021",
+      "calories": 116.0,
+      "protein": 22.2,
+      "carbs": 0.0,
+      "fat": 3.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-650",
+      "name": "Bacon, fat only, average, raw",
+      "brand": "CoFID 2021",
+      "calories": 747.0,
+      "protein": 4.8,
+      "carbs": 0.0,
+      "fat": 80.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-505",
+      "name": "Ham, gammon rashers, grilled",
+      "brand": "CoFID 2021",
+      "calories": 199.0,
+      "protein": 27.5,
+      "carbs": 0.0,
+      "fat": 9.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-658",
+      "name": "Sausages, pork, reduced fat, raw",
+      "brand": "CoFID 2021",
+      "calories": 141.0,
+      "protein": 14.4,
+      "carbs": 8.7,
+      "fat": 5.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1092",
+      "name": "Mince pies, homemade, individual",
+      "brand": "CoFID 2021",
+      "calories": 436.0,
+      "protein": 4.2,
+      "carbs": 55.5,
+      "fat": 23.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-357",
+      "name": "Salmon, farmed, flesh only, grilled",
+      "brand": "CoFID 2021",
+      "calories": 239.0,
+      "protein": 24.6,
+      "carbs": 0.0,
+      "fat": 15.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-417",
+      "name": "Tuna, canned in sunflower oil, drained",
+      "brand": "CoFID 2021",
+      "calories": 159.0,
+      "protein": 25.4,
+      "carbs": 0.0,
+      "fat": 6.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-467",
+      "name": "Cod, flesh only, steamed",
+      "brand": "CoFID 2021",
+      "calories": 98.0,
+      "protein": 22.8,
+      "carbs": 0.0,
+      "fat": 0.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-377",
+      "name": "Haddock, flesh only, steamed",
+      "brand": "CoFID 2021",
+      "calories": 93.0,
+      "protein": 21.8,
+      "carbs": 0.0,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-388",
+      "name": "Prawns, king, grilled from raw",
+      "brand": "CoFID 2021",
+      "calories": 102.0,
+      "protein": 23.5,
+      "carbs": 0.0,
+      "fat": 0.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-440",
+      "name": "Sardines, canned in olive oil, drained",
+      "brand": "CoFID 2021",
+      "calories": 220.0,
+      "protein": 23.3,
+      "carbs": 0.0,
+      "fat": 14.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-459",
+      "name": "Fishcakes, salmon, homemade",
+      "brand": "CoFID 2021",
+      "calories": 287.0,
+      "protein": 11.4,
+      "carbs": 15.2,
+      "fat": 20.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-571",
+      "name": "Tofu, soya bean, steamed, fried",
+      "brand": "CoFID 2021",
+      "calories": 261.0,
+      "protein": 23.5,
+      "carbs": 2.0,
+      "fat": 17.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-892",
+      "name": "Peanut butter, smooth",
+      "brand": "CoFID 2021",
+      "calories": 607.0,
+      "protein": 22.8,
+      "carbs": 13.1,
+      "fat": 51.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-796",
+      "name": "Soup, goulash, homemade",
+      "brand": "CoFID 2021",
+      "calories": 106.0,
+      "protein": 7.7,
+      "carbs": 7.2,
+      "fat": 5.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-720",
+      "name": "Curry paste",
+      "brand": "CoFID 2021",
+      "calories": 253.0,
+      "protein": 4.7,
+      "carbs": 11.3,
+      "fat": 21.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1012",
+      "name": "Pizza, chicken topped, retail",
+      "brand": "CoFID 2021",
+      "calories": 246.0,
+      "protein": 13.4,
+      "carbs": 31.3,
+      "fat": 8.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-186",
+      "name": "Lasagne, spinach, wholemeal, homemade",
+      "brand": "CoFID 2021",
+      "calories": 93.0,
+      "protein": 4.2,
+      "carbs": 13.0,
+      "fat": 3.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-967",
+      "name": "Sandwich, white bread, tuna mayonnaise",
+      "brand": "CoFID 2021",
+      "calories": 237.0,
+      "protein": 12.5,
+      "carbs": 25.3,
+      "fat": 10.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-091",
+      "name": "Chocolate, white",
+      "brand": "CoFID 2021",
+      "calories": 529.0,
+      "protein": 8.0,
+      "carbs": 58.3,
+      "fat": 30.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-320",
+      "name": "Apples, cooking, stewed without sugar, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 40.0,
+      "protein": 0.2,
+      "carbs": 9.7,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-368",
+      "name": "Pears, average, stewed without sugar",
+      "brand": "CoFID 2021",
+      "calories": 38.0,
+      "protein": 0.3,
+      "carbs": 9.8,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-745",
+      "name": "Grape juice, unsweetened",
+      "brand": "CoFID 2021",
+      "calories": 62.0,
+      "protein": 0.3,
+      "carbs": 16.0,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-339",
+      "name": "Melon, Canteloupe-type, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 19.0,
+      "protein": 0.6,
+      "carbs": 4.2,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-315",
+      "name": "Plums, average, flesh and skin, stewed without sugar",
+      "brand": "CoFID 2021",
+      "calories": 30.0,
+      "protein": 0.5,
+      "carbs": 7.3,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-50-1173",
+      "name": "Tomato sauce, homemade",
+      "brand": "CoFID 2021",
+      "calories": 89.0,
+      "protein": 2.2,
+      "carbs": 8.6,
+      "fat": 5.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-605",
+      "name": "Potatoes, old, boiled in salted water, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 74.0,
+      "protein": 1.8,
+      "carbs": 17.5,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-884",
+      "name": "Sweet potato and onion layer",
+      "brand": "CoFID 2021",
+      "calories": 124.0,
+      "protein": 3.4,
+      "carbs": 23.3,
+      "fat": 1.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-497",
+      "name": "Carrots, old, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 29.0,
+      "protein": 0.5,
+      "carbs": 6.0,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-503",
+      "name": "Broccoli, green, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 28.0,
+      "protein": 3.3,
+      "carbs": 2.8,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-718",
+      "name": "Cauliflower with onions and chilli pepper, homemade",
+      "brand": "CoFID 2021",
+      "calories": 55.0,
+      "protein": 1.8,
+      "carbs": 4.6,
+      "fat": 3.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-582",
+      "name": "Cabbage, average, raw",
+      "brand": "CoFID 2021",
+      "calories": 26.0,
+      "protein": 1.8,
+      "carbs": 4.4,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-458",
+      "name": "Spinach, frozen, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 21.0,
+      "protein": 3.1,
+      "carbs": 0.5,
+      "fat": 0.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-611",
+      "name": "Onions, fried in butter",
+      "brand": "CoFID 2021",
+      "calories": 95.0,
+      "protein": 1.2,
+      "carbs": 11.2,
+      "fat": 5.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-814",
+      "name": "Leeks in cheese sauce, made with skimmed milk, homemade",
+      "brand": "CoFID 2021",
+      "calories": 79.0,
+      "protein": 4.0,
+      "carbs": 4.6,
+      "fat": 5.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-316",
+      "name": "Peppers, capsicum, chilli, green, raw",
+      "brand": "CoFID 2021",
+      "calories": 20.0,
+      "protein": 2.9,
+      "carbs": 0.7,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-289",
+      "name": "Mushrooms, Jew's ear, tender, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 279.0,
+      "protein": 6.9,
+      "carbs": 62.4,
+      "fat": 1.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-726",
+      "name": "Courgettes with eggs, homemade",
+      "brand": "CoFID 2021",
+      "calories": 112.0,
+      "protein": 3.9,
+      "carbs": 2.2,
+      "fat": 9.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-143",
+      "name": "Peas, sugar-snap, raw",
+      "brand": "CoFID 2021",
+      "calories": 34.0,
+      "protein": 3.4,
+      "carbs": 5.0,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-080",
+      "name": "Beans, cluster, raw",
+      "brand": "CoFID 2021",
+      "calories": 23.0,
+      "protein": 2.6,
+      "carbs": 3.0,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-725",
+      "name": "Corn pudding, homemade",
+      "brand": "CoFID 2021",
+      "calories": 78.0,
+      "protein": 4.7,
+      "carbs": 8.9,
+      "fat": 2.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-577",
+      "name": "Aubergine, fried in rapeseed oil",
+      "brand": "CoFID 2021",
+      "calories": 302.0,
+      "protein": 1.2,
+      "carbs": 2.8,
+      "fat": 31.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-644",
+      "name": "Squash, butternut, baked",
+      "brand": "CoFID 2021",
+      "calories": 39.0,
+      "protein": 1.4,
+      "carbs": 8.4,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-857",
+      "name": "Rice, white, basmati, raw",
+      "brand": "CoFID 2021",
+      "calories": 351.0,
+      "protein": 8.1,
+      "carbs": 83.7,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-734",
+      "name": "Pasta and sauce mixes, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 358.0,
+      "protein": 12.8,
+      "carbs": 70.0,
+      "fat": 4.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-725",
+      "name": "Noodles, rice, fine, dried, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 89.0,
+      "protein": 1.9,
+      "carbs": 21.3,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-789",
+      "name": "Porridge oats, unfortified, cooked, made up with semi-skimmed milk",
+      "brand": "CoFID 2021",
+      "calories": 84.0,
+      "protein": 4.6,
+      "carbs": 12.1,
+      "fat": 2.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-969",
+      "name": "Bread, ciabatta",
+      "brand": "CoFID 2021",
+      "calories": 271.0,
+      "protein": 10.2,
+      "carbs": 52.0,
+      "fat": 3.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-021",
+      "name": "Flour, rice",
+      "brand": "CoFID 2021",
+      "calories": 366.0,
+      "protein": 6.4,
+      "carbs": 80.1,
+      "fat": 0.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-808",
+      "name": "Biscuits, iced",
+      "brand": "CoFID 2021",
+      "calories": 406.0,
+      "protein": 4.8,
+      "carbs": 77.1,
+      "fat": 10.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-733",
+      "name": "Milk shake, powder",
+      "brand": "CoFID 2021",
+      "calories": 388.0,
+      "protein": 1.3,
+      "carbs": 98.3,
+      "fat": 1.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-905",
+      "name": "Yogurt, low fat, toffee",
+      "brand": "CoFID 2021",
+      "calories": 91.0,
+      "protein": 3.8,
+      "carbs": 18.0,
+      "fat": 0.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-527",
+      "name": "Cheese, processed, plain",
+      "brand": "CoFID 2021",
+      "calories": 297.0,
+      "protein": 17.8,
+      "carbs": 5.0,
+      "fat": 23.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-592",
+      "name": "Cream, fresh, clotted",
+      "brand": "CoFID 2021",
+      "calories": 586.0,
+      "protein": 1.6,
+      "carbs": 2.3,
+      "fat": 63.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-331",
+      "name": "Chicken, meat, average, roasted",
+      "brand": "CoFID 2021",
+      "calories": 177.0,
+      "protein": 27.3,
+      "carbs": 0.0,
+      "fat": 7.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-350",
+      "name": "Turkey, meat, average, raw",
+      "brand": "CoFID 2021",
+      "calories": 105.0,
+      "protein": 22.6,
+      "carbs": 0.0,
+      "fat": 1.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-468",
+      "name": "Beef, lean, average, raw",
+      "brand": "CoFID 2021",
+      "calories": 129.0,
+      "protein": 22.5,
+      "carbs": 0.0,
+      "fat": 4.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-160",
+      "name": "Lamb, neck fillet, raw, lean",
+      "brand": "CoFID 2021",
+      "calories": 203.0,
+      "protein": 19.4,
+      "carbs": 0.0,
+      "fat": 13.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-559",
+      "name": "Pork, fat, average, cooked",
+      "brand": "CoFID 2021",
+      "calories": 515.0,
+      "protein": 14.2,
+      "carbs": 0.0,
+      "fat": 50.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-537",
+      "name": "Bacon, fat only, average, cooked",
+      "brand": "CoFID 2021",
+      "calories": 692.0,
+      "protein": 9.3,
+      "carbs": 0.0,
+      "fat": 72.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-489",
+      "name": "Sausages, beef, grilled",
+      "brand": "CoFID 2021",
+      "calories": 265.0,
+      "protein": 17.2,
+      "carbs": 11.0,
+      "fat": 17.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-358",
+      "name": "Salmon, farmed, flesh only, steamed",
+      "brand": "CoFID 2021",
+      "calories": 261.0,
+      "protein": 23.6,
+      "carbs": 0.0,
+      "fat": 18.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-374",
+      "name": "Cod, flesh only, microwaved",
+      "brand": "CoFID 2021",
+      "calories": 98.0,
+      "protein": 23.5,
+      "carbs": 0.0,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-492",
+      "name": "Haddock, flesh only, smoked, raw",
+      "brand": "CoFID 2021",
+      "calories": 83.0,
+      "protein": 19.7,
+      "carbs": 0.0,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-389",
+      "name": "Prawns, king, purchased cooked",
+      "brand": "CoFID 2021",
+      "calories": 68.0,
+      "protein": 16.2,
+      "carbs": 0.0,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-439",
+      "name": "Sardines, canned in sunflower oil, drained",
+      "brand": "CoFID 2021",
+      "calories": 220.0,
+      "protein": 23.3,
+      "carbs": 0.0,
+      "fat": 14.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-371",
+      "name": "Fish fingers, pollock, grilled",
+      "brand": "CoFID 2021",
+      "calories": 213.0,
+      "protein": 13.9,
+      "carbs": 20.0,
+      "fat": 9.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-116",
+      "name": "Peanut brittle, homemade",
+      "brand": "CoFID 2021",
+      "calories": 483.0,
+      "protein": 8.6,
+      "carbs": 73.8,
+      "fat": 19.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-712",
+      "name": "Soup, vegetable, canned",
+      "brand": "CoFID 2021",
+      "calories": 39.0,
+      "protein": 1.4,
+      "carbs": 7.4,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-876",
+      "name": "Curry powder",
+      "brand": "CoFID 2021",
+      "calories": 233.0,
+      "protein": 9.5,
+      "carbs": 26.1,
+      "fat": 10.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-936",
+      "name": "Pizza, cheese and tomato, retail",
+      "brand": "CoFID 2021",
+      "calories": 272.0,
+      "protein": 12.2,
+      "carbs": 36.1,
+      "fat": 9.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-188",
+      "name": "Lasagne, vegetable, wholemeal, homemade",
+      "brand": "CoFID 2021",
+      "calories": 106.0,
+      "protein": 4.8,
+      "carbs": 12.4,
+      "fat": 4.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-955",
+      "name": "Sandwich, white bread, bacon, lettuce and tomato",
+      "brand": "CoFID 2021",
+      "calories": 230.0,
+      "protein": 8.2,
+      "carbs": 24.1,
+      "fat": 11.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-687",
+      "name": "Chocolate nut spread",
+      "brand": "CoFID 2021",
+      "calories": 549.0,
+      "protein": 6.2,
+      "carbs": 60.5,
+      "fat": 33.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-851",
+      "name": "Apple sauce, homemade",
+      "brand": "CoFID 2021",
+      "calories": 79.0,
+      "protein": 0.3,
+      "carbs": 20.2,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-196",
+      "name": "Pears, dried",
+      "brand": "CoFID 2021",
+      "calories": 207.0,
+      "protein": 1.6,
+      "carbs": 52.4,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-275",
+      "name": "Grapefruit juice, unsweetened",
+      "brand": "CoFID 2021",
+      "calories": 33.0,
+      "protein": 0.4,
+      "carbs": 8.3,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-160",
+      "name": "Melon, Galia, flesh only, weighed whole",
+      "brand": "CoFID 2021",
+      "calories": 16.0,
+      "protein": 0.3,
+      "carbs": 3.6,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-222",
+      "name": "Plums, Victoria, stewed without sugar",
+      "brand": "CoFID 2021",
+      "calories": 34.0,
+      "protein": 0.5,
+      "carbs": 8.3,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-321",
+      "name": "Tomatoes, stuffed with rice",
+      "brand": "CoFID 2021",
+      "calories": 212.0,
+      "protein": 2.1,
+      "carbs": 22.2,
+      "fat": 13.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-492",
+      "name": "Potatoes, old, roasted in sunflower oil, flesh only",
+      "brand": "CoFID 2021",
+      "calories": 161.0,
+      "protein": 2.6,
+      "carbs": 26.4,
+      "fat": 5.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-647",
+      "name": "Sweet potato, wedges, flesh and skin, baked in rapeseed oil",
+      "brand": "CoFID 2021",
+      "calories": 139.0,
+      "protein": 2.9,
+      "carbs": 24.7,
+      "fat": 3.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-449",
+      "name": "Carrots, young, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 22.0,
+      "protein": 0.6,
+      "carbs": 4.4,
+      "fat": 0.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-176",
+      "name": "Broccoli, purple sprouting, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 19.0,
+      "protein": 2.1,
+      "carbs": 1.3,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-710",
+      "name": "Cauliflower cheese, made with skimmed milk, homemade",
+      "brand": "CoFID 2021",
+      "calories": 94.0,
+      "protein": 5.3,
+      "carbs": 6.2,
+      "fat": 5.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-581",
+      "name": "Cabbage, average, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 17.0,
+      "protein": 1.1,
+      "carbs": 2.8,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-573",
+      "name": "Spinach, mature, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 19.0,
+      "protein": 2.2,
+      "carbs": 0.8,
+      "fat": 0.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-309",
+      "name": "Onions, pickled, drained",
+      "brand": "CoFID 2021",
+      "calories": 24.0,
+      "protein": 0.9,
+      "carbs": 4.9,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-813",
+      "name": "Leeks in cheese sauce, made with semi-skimmed milk, homemade",
+      "brand": "CoFID 2021",
+      "calories": 82.0,
+      "protein": 4.0,
+      "carbs": 4.6,
+      "fat": 5.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-847",
+      "name": "Pepper, cayenne, ground",
+      "brand": "CoFID 2021",
+      "calories": 318.0,
+      "protein": 12.0,
+      "carbs": 31.7,
+      "fat": 17.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-292",
+      "name": "Mushrooms, Jew's ear, tough, dried, soaked, raw",
+      "brand": "CoFID 2021",
+      "calories": 76.0,
+      "protein": 1.1,
+      "carbs": 15.1,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-587",
+      "name": "Courgette, fried in rapeseed oil",
+      "brand": "CoFID 2021",
+      "calories": 63.0,
+      "protein": 2.6,
+      "carbs": 2.6,
+      "fat": 4.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-141",
+      "name": "Peas, split, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 328.0,
+      "protein": 22.1,
+      "carbs": 58.2,
+      "fat": 2.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-426",
+      "name": "Beansprouts, mung, raw",
+      "brand": "CoFID 2021",
+      "calories": 31.0,
+      "protein": 2.9,
+      "carbs": 4.0,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-573",
+      "name": "Cornish pasty, homemade",
+      "brand": "CoFID 2021",
+      "calories": 287.0,
+      "protein": 6.7,
+      "carbs": 27.8,
+      "fat": 19.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-001",
+      "name": "Aubergine, stuffed with lentils and vegetables",
+      "brand": "CoFID 2021",
+      "calories": 64.0,
+      "protein": 2.0,
+      "carbs": 3.9,
+      "fat": 4.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-358",
+      "name": "Squash, spaghetti, baked",
+      "brand": "CoFID 2021",
+      "calories": 23.0,
+      "protein": 0.7,
+      "carbs": 4.3,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-865",
+      "name": "Rice, white, pudding, raw",
+      "brand": "CoFID 2021",
+      "calories": 352.0,
+      "protein": 5.6,
+      "carbs": 85.6,
+      "fat": 0.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-718",
+      "name": "Pasta, wholewheat, spaghetti, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 329.0,
+      "protein": 12.6,
+      "carbs": 68.3,
+      "fat": 2.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-724",
+      "name": "Noodles, egg, medium, dried, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 166.0,
+      "protein": 5.8,
+      "carbs": 35.7,
+      "fat": 1.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-975",
+      "name": "Bread, wheatgerm",
+      "brand": "CoFID 2021",
+      "calories": 220.0,
+      "protein": 11.1,
+      "carbs": 39.5,
+      "fat": 3.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-898",
+      "name": "Flour, soya",
+      "brand": "CoFID 2021",
+      "calories": 409.0,
+      "protein": 34.3,
+      "carbs": 18.7,
+      "fat": 22.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-804",
+      "name": "Biscuits, jam filled",
+      "brand": "CoFID 2021",
+      "calories": 428.0,
+      "protein": 5.2,
+      "carbs": 74.0,
+      "fat": 14.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-554",
+      "name": "Milk, skimmed, UHT",
+      "brand": "CoFID 2021",
+      "calories": 33.0,
+      "protein": 3.4,
+      "carbs": 4.9,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-904",
+      "name": "Yogurt, low fat, hazelnut",
+      "brand": "CoFID 2021",
+      "calories": 91.0,
+      "protein": 4.4,
+      "carbs": 16.0,
+      "fat": 1.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-537",
+      "name": "Cheese spread, plain, reduced fat",
+      "brand": "CoFID 2021",
+      "calories": 154.0,
+      "protein": 15.0,
+      "carbs": 7.9,
+      "fat": 7.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-333",
+      "name": "Cream, fresh, whipping",
+      "brand": "CoFID 2021",
+      "calories": 381.0,
+      "protein": 2.0,
+      "carbs": 2.7,
+      "fat": 40.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-301",
+      "name": "Chicken, corn-fed, raw, meat only",
+      "brand": "CoFID 2021",
+      "calories": 129.0,
+      "protein": 21.4,
+      "carbs": 0.0,
+      "fat": 4.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-361",
+      "name": "Turkey, meat, average, roasted",
+      "brand": "CoFID 2021",
+      "calories": 166.0,
+      "protein": 31.2,
+      "carbs": 0.0,
+      "fat": 4.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-084",
+      "name": "Beef, topside, raw, lean",
+      "brand": "CoFID 2021",
+      "calories": 116.0,
+      "protein": 23.0,
+      "carbs": 0.0,
+      "fat": 2.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-475",
+      "name": "Lamb, lean only, raw, average",
+      "brand": "CoFID 2021",
+      "calories": 153.0,
+      "protein": 20.2,
+      "carbs": 0.0,
+      "fat": 8.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-512",
+      "name": "Pork, leg joint, raw, lean",
+      "brand": "CoFID 2021",
+      "calories": 122.0,
+      "protein": 23.1,
+      "carbs": 0.0,
+      "fat": 3.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-646",
+      "name": "Bacon rashers, back, fat trimmed, raw",
+      "brand": "CoFID 2021",
+      "calories": 136.0,
+      "protein": 18.8,
+      "carbs": 0.0,
+      "fat": 6.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-513",
+      "name": "Sausages, premium, grilled",
+      "brand": "CoFID 2021",
+      "calories": 275.0,
+      "protein": 19.0,
+      "carbs": 2.3,
+      "fat": 21.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-485",
+      "name": "Salmon, wild, baked",
+      "brand": "CoFID 2021",
+      "calories": 215.0,
+      "protein": 26.5,
+      "carbs": 0.0,
+      "fat": 12.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-491",
+      "name": "Cod, flesh only, salted and smoked, raw",
+      "brand": "CoFID 2021",
+      "calories": 79.0,
+      "protein": 18.3,
+      "carbs": 0.0,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-402",
+      "name": "Haddock, flesh only, smoked, poached",
+      "brand": "CoFID 2021",
+      "calories": 92.0,
+      "protein": 21.8,
+      "carbs": 0.0,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-384",
+      "name": "Prawns, standard, purchased cooked",
+      "brand": "CoFID 2021",
+      "calories": 70.0,
+      "protein": 15.4,
+      "carbs": 0.0,
+      "fat": 0.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-422",
+      "name": "Sardines, canned in tomato sauce, whole contents",
+      "brand": "CoFID 2021",
+      "calories": 175.0,
+      "protein": 18.5,
+      "carbs": 0.9,
+      "fat": 10.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-405",
+      "name": "Fish fingers, cod, grilled/baked",
+      "brand": "CoFID 2021",
+      "calories": 223.0,
+      "protein": 14.3,
+      "carbs": 22.0,
+      "fat": 9.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-834",
+      "name": "Peanuts, roasted and salted",
+      "brand": "CoFID 2021",
+      "calories": 602.0,
+      "protein": 24.7,
+      "carbs": 7.1,
+      "fat": 53.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-795",
+      "name": "Soup, gazpacho, homemade",
+      "brand": "CoFID 2021",
+      "calories": 46.0,
+      "protein": 0.8,
+      "carbs": 2.9,
+      "fat": 3.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-821",
+      "name": "Curry leaves, fresh",
+      "brand": "CoFID 2021",
+      "calories": 97.0,
+      "protein": 7.9,
+      "carbs": 13.3,
+      "fat": 1.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1013",
+      "name": "Pizza, ham and pineapple, retail",
+      "brand": "CoFID 2021",
+      "calories": 260.0,
+      "protein": 13.5,
+      "carbs": 34.4,
+      "fat": 8.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-482",
+      "name": "Lasagne, homemade, with extra lean minced beef",
+      "brand": "CoFID 2021",
+      "calories": 160.0,
+      "protein": 10.1,
+      "carbs": 15.2,
+      "fat": 7.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-963",
+      "name": "Sandwich, white bread, cheddar cheese and pickle",
+      "brand": "CoFID 2021",
+      "calories": 282.0,
+      "protein": 12.0,
+      "carbs": 27.7,
+      "fat": 14.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-518",
+      "name": "Chocolate nut sundae",
+      "brand": "CoFID 2021",
+      "calories": 271.0,
+      "protein": 2.6,
+      "carbs": 33.5,
+      "fat": 15.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-016",
+      "name": "Apples, eating, dried",
+      "brand": "CoFID 2021",
+      "calories": 238.0,
+      "protein": 2.0,
+      "carbs": 60.1,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-355",
+      "name": "Melon, flesh only, average, weighed whole",
+      "brand": "CoFID 2021",
+      "calories": 15.0,
+      "protein": 0.3,
+      "carbs": 3.5,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-530",
+      "name": "Tomatoes, canned, whole contents",
+      "brand": "CoFID 2021",
+      "calories": 19.0,
+      "protein": 1.1,
+      "carbs": 3.8,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-643",
+      "name": "Potato rings",
+      "brand": "CoFID 2021",
+      "calories": 480.0,
+      "protein": 3.6,
+      "carbs": 70.5,
+      "fat": 22.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-565",
+      "name": "Carrots, young, canned in water, re-heated, drained",
+      "brand": "CoFID 2021",
+      "calories": 20.0,
+      "protein": 0.5,
+      "carbs": 4.2,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-702",
+      "name": "Broccoli in cheese sauce, made with whole milk, homemade",
+      "brand": "CoFID 2021",
+      "calories": 124.0,
+      "protein": 7.3,
+      "carbs": 5.8,
+      "fat": 8.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-639",
+      "name": "Cauliflower cheese, made with semi-skimmed milk, homemade",
+      "brand": "CoFID 2021",
+      "calories": 97.0,
+      "protein": 5.3,
+      "carbs": 6.2,
+      "fat": 5.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-705",
+      "name": "Cabbage, red, cooked with apple",
+      "brand": "CoFID 2021",
+      "calories": 57.0,
+      "protein": 0.9,
+      "carbs": 7.9,
+      "fat": 2.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-592",
+      "name": "Onions, fried in corn oil",
+      "brand": "CoFID 2021",
+      "calories": 95.0,
+      "protein": 1.2,
+      "carbs": 11.2,
+      "fat": 5.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-837",
+      "name": "Peppers, green, stuffed with rice, homemade",
+      "brand": "CoFID 2021",
+      "calories": 77.0,
+      "protein": 1.7,
+      "carbs": 14.4,
+      "fat": 1.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-290",
+      "name": "Mushrooms, Jew's ear, tender, dried, soaked, raw",
+      "brand": "CoFID 2021",
+      "calories": 29.0,
+      "protein": 0.7,
+      "carbs": 5.7,
+      "fat": 0.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-629",
+      "name": "Courgette, roasted in rapeseed oil",
+      "brand": "CoFID 2021",
+      "calories": 39.0,
+      "protein": 2.0,
+      "carbs": 3.55,
+      "fat": 1.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-528",
+      "name": "Peas, frozen, microwaved",
+      "brand": "CoFID 2021",
+      "calories": 71.0,
+      "protein": 5.7,
+      "carbs": 10.8,
+      "fat": 0.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-115",
+      "name": "Beans, soya, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 370.0,
+      "protein": 35.9,
+      "carbs": 15.8,
+      "fat": 18.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-572",
+      "name": "Corned beef hash, homemade",
+      "brand": "CoFID 2021",
+      "calories": 141.0,
+      "protein": 10.5,
+      "carbs": 12.3,
+      "fat": 5.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-663",
+      "name": "Aubergine, stuffed with vegetables, cheese topping",
+      "brand": "CoFID 2021",
+      "calories": 119.0,
+      "protein": 5.0,
+      "carbs": 3.6,
+      "fat": 9.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-643",
+      "name": "Squash, butternut, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 24.0,
+      "protein": 0.9,
+      "carbs": 5.1,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-870",
+      "name": "Rice, brown, easy cook, raw",
+      "brand": "CoFID 2021",
+      "calories": 366.0,
+      "protein": 7.5,
+      "carbs": 82.1,
+      "fat": 3.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-717",
+      "name": "Pasta shapes, coloured, flavoured, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 341.0,
+      "protein": 11.0,
+      "carbs": 75.4,
+      "fat": 1.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-972",
+      "name": "Bread, malted wheat",
+      "brand": "CoFID 2021",
+      "calories": 237.0,
+      "protein": 9.6,
+      "carbs": 47.4,
+      "fat": 2.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-892",
+      "name": "Flour, wheat, brown",
+      "brand": "CoFID 2021",
+      "calories": 339.0,
+      "protein": 12.2,
+      "carbs": 72.5,
+      "fat": 2.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-797",
+      "name": "Biscuits, semi-sweet",
+      "brand": "CoFID 2021",
+      "calories": 444.0,
+      "protein": 6.4,
+      "carbs": 75.4,
+      "fat": 15.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-536",
+      "name": "Milk, human, mature",
+      "brand": "CoFID 2021",
+      "calories": 69.0,
+      "protein": 1.3,
+      "carbs": 7.2,
+      "fat": 4.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-375",
+      "name": "Yogurt, whole milk, fruit",
+      "brand": "CoFID 2021",
+      "calories": 109.0,
+      "protein": 4.0,
+      "carbs": 17.7,
+      "fat": 3.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-550",
+      "name": "Cheese, cottage, plain, reduced fat",
+      "brand": "CoFID 2021",
+      "calories": 68.0,
+      "protein": 10.6,
+      "carbs": 3.3,
+      "fat": 1.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-342",
+      "name": "Cream substitute, double",
+      "brand": "CoFID 2021",
+      "calories": 345.0,
+      "protein": 2.6,
+      "carbs": 3.6,
+      "fat": 35.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-297",
+      "name": "Chicken, whole, raw, meat and skin",
+      "brand": "CoFID 2021",
+      "calories": 201.0,
+      "protein": 19.1,
+      "carbs": 0.0,
+      "fat": 13.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-543",
+      "name": "Turkey slices",
+      "brand": "CoFID 2021",
+      "calories": 114.0,
+      "protein": 23.0,
+      "carbs": 1.2,
+      "fat": 1.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-005",
+      "name": "Beef, fat, average, cooked",
+      "brand": "CoFID 2021",
+      "calories": 533.0,
+      "protein": 15.5,
+      "carbs": 0.0,
+      "fat": 52.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-112",
+      "name": "Lamb, breast, raw, lean and fat",
+      "brand": "CoFID 2021",
+      "calories": 287.0,
+      "protein": 16.2,
+      "carbs": 0.0,
+      "fat": 24.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-521",
+      "name": "Pork, loin steaks, raw, lean",
+      "brand": "CoFID 2021",
+      "calories": 110.0,
+      "protein": 23.2,
+      "carbs": 0.0,
+      "fat": 1.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-500",
+      "name": "Bacon rashers, back, grilled",
+      "brand": "CoFID 2021",
+      "calories": 287.0,
+      "protein": 23.2,
+      "carbs": 0.0,
+      "fat": 21.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-655",
+      "name": "Sausages, pork, frozen, grilled",
+      "brand": "CoFID 2021",
+      "calories": 289.0,
+      "protein": 14.8,
+      "carbs": 10.5,
+      "fat": 21.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-486",
+      "name": "Salmon, wild, grilled",
+      "brand": "CoFID 2021",
+      "calories": 210.0,
+      "protein": 25.9,
+      "carbs": 0.0,
+      "fat": 11.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-369",
+      "name": "Cod, in batter, baked",
+      "brand": "CoFID 2021",
+      "calories": 229.0,
+      "protein": 12.3,
+      "carbs": 19.7,
+      "fat": 11.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-493",
+      "name": "Haddock, flesh only, smoked, steamed",
+      "brand": "CoFID 2021",
+      "calories": 95.0,
+      "protein": 22.5,
+      "carbs": 0.0,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-406",
+      "name": "Fish fingers, salmon, grilled/baked",
+      "brand": "CoFID 2021",
+      "calories": 247.0,
+      "protein": 17.2,
+      "carbs": 20.7,
+      "fat": 11.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-894",
+      "name": "Peanuts, raisins and chocolate chips",
+      "brand": "CoFID 2021",
+      "calories": 445.0,
+      "protein": 12.4,
+      "carbs": 44.4,
+      "fat": 25.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-711",
+      "name": "Soup, minestrone, canned",
+      "brand": "CoFID 2021",
+      "calories": 31.0,
+      "protein": 1.1,
+      "carbs": 6.6,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-549",
+      "name": "Curry, beef, homemade",
+      "brand": "CoFID 2021",
+      "calories": 209.0,
+      "protein": 17.7,
+      "carbs": 1.2,
+      "fat": 15.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1014",
+      "name": "Pizza, vegetarian, retail and takeaway",
+      "brand": "CoFID 2021",
+      "calories": 216.0,
+      "protein": 10.8,
+      "carbs": 29.6,
+      "fat": 6.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-690",
+      "name": "Chocolate, fancy and filled",
+      "brand": "CoFID 2021",
+      "calories": 447.0,
+      "protein": 4.9,
+      "carbs": 62.9,
+      "fat": 21.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-272",
+      "name": "Apple juice concentrate, unsweetened, commerical",
+      "brand": "CoFID 2021",
+      "calories": 223.0,
+      "protein": 0.5,
+      "carbs": 57.6,
+      "fat": 0.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-357",
+      "name": "Melon, Honeydew, flesh only, weighed whole",
+      "brand": "CoFID 2021",
+      "calories": 17.0,
+      "protein": 0.3,
+      "carbs": 4.0,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-889",
+      "name": "Tomatoes, stuffed with vegetables",
+      "brand": "CoFID 2021",
+      "calories": 95.0,
+      "protein": 1.7,
+      "carbs": 8.9,
+      "fat": 6.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-850",
+      "name": "Potatoes, duchesse",
+      "brand": "CoFID 2021",
+      "calories": 124.0,
+      "protein": 3.1,
+      "carbs": 17.5,
+      "fat": 5.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-701",
+      "name": "Broccoli in cheese sauce, made with skimmed milk, homemade",
+      "brand": "CoFID 2021",
+      "calories": 114.0,
+      "protein": 7.3,
+      "carbs": 5.9,
+      "fat": 6.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-717",
+      "name": "Cauliflower in white sauce, made with whole milk, homemade",
+      "brand": "CoFID 2021",
+      "calories": 72.0,
+      "protein": 2.7,
+      "carbs": 6.2,
+      "fat": 4.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-540",
+      "name": "Cabbage, red, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 15.0,
+      "protein": 0.8,
+      "carbs": 2.3,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-591",
+      "name": "Onions, fried in rapeseed oil",
+      "brand": "CoFID 2021",
+      "calories": 95.0,
+      "protein": 1.2,
+      "carbs": 11.2,
+      "fat": 5.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-525",
+      "name": "Pepper, capsicum, red, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 17.0,
+      "protein": 0.8,
+      "carbs": 3.4,
+      "fat": 0.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-416",
+      "name": "Mushroom, dried",
+      "brand": "CoFID 2021",
+      "calories": 159.0,
+      "protein": 21.8,
+      "carbs": 4.8,
+      "fat": 6.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-628",
+      "name": "Courgette, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 15.0,
+      "protein": 1.3,
+      "carbs": 1.8,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-439",
+      "name": "Peas, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 79.0,
+      "protein": 6.7,
+      "carbs": 10.0,
+      "fat": 1.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-067",
+      "name": "Beans, broad, dried, raw",
+      "brand": "CoFID 2021",
+      "calories": 245.0,
+      "protein": 26.1,
+      "carbs": 32.5,
+      "fat": 2.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-507",
+      "name": "Cornetto type ice cream cone",
+      "brand": "CoFID 2021",
+      "calories": 292.0,
+      "protein": 3.5,
+      "carbs": 39.6,
+      "fat": 14.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-651",
+      "name": "Aubergine, flesh and skin, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 14.0,
+      "protein": 0.7,
+      "carbs": 1.8,
+      "fat": 0.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-868",
+      "name": "Rice, brown, wholegrain, raw",
+      "brand": "CoFID 2021",
+      "calories": 333.0,
+      "protein": 7.7,
+      "carbs": 77.0,
+      "fat": 1.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-735",
+      "name": "Pasta, spaghetti, canned, in tomato sauce",
+      "brand": "CoFID 2021",
+      "calories": 72.0,
+      "protein": 2.1,
+      "carbs": 16.2,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-973",
+      "name": "Bread, naan, retail",
+      "brand": "CoFID 2021",
+      "calories": 285.0,
+      "protein": 7.8,
+      "carbs": 50.2,
+      "fat": 7.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-895",
+      "name": "Flour, chapati, brown",
+      "brand": "CoFID 2021",
+      "calories": 332.0,
+      "protein": 10.3,
+      "carbs": 73.0,
+      "fat": 1.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-798",
+      "name": "Biscuits, ginger nuts",
+      "brand": "CoFID 2021",
+      "calories": 443.0,
+      "protein": 4.8,
+      "carbs": 75.3,
+      "fat": 15.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1091",
+      "name": "Milk bread, homemade",
+      "brand": "CoFID 2021",
+      "calories": 289.0,
+      "protein": 8.8,
+      "carbs": 50.8,
+      "fat": 7.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-377",
+      "name": "Yogurt, Greek style, fruit",
+      "brand": "CoFID 2021",
+      "calories": 137.0,
+      "protein": 4.8,
+      "carbs": 11.2,
+      "fat": 8.4,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-525",
+      "name": "Cheese, Feta",
+      "brand": "CoFID 2021",
+      "calories": 250.0,
+      "protein": 15.6,
+      "carbs": 1.5,
+      "fat": 20.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-12-544",
+      "name": "Cream substitute, single",
+      "brand": "CoFID 2021",
+      "calories": 158.0,
+      "protein": 3.1,
+      "carbs": 4.0,
+      "fat": 14.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-299",
+      "name": "Chicken, corn-fed, raw, dark meat only",
+      "brand": "CoFID 2021",
+      "calories": 143.0,
+      "protein": 19.5,
+      "carbs": 0.0,
+      "fat": 7.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-354",
+      "name": "Turkey, mince, stewed",
+      "brand": "CoFID 2021",
+      "calories": 176.0,
+      "protein": 28.6,
+      "carbs": 0.0,
+      "fat": 6.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-043",
+      "name": "Beef, rump steak, raw, lean",
+      "brand": "CoFID 2021",
+      "calories": 125.0,
+      "protein": 22.0,
+      "carbs": 0.0,
+      "fat": 4.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-478",
+      "name": "Lamb, average, raw, lean and fat",
+      "brand": "CoFID 2021",
+      "calories": 187.0,
+      "protein": 19.0,
+      "carbs": 0.0,
+      "fat": 12.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-18-530",
+      "name": "Pork, diced, raw, lean and fat",
+      "brand": "CoFID 2021",
+      "calories": 132.0,
+      "protein": 22.8,
+      "carbs": 0.0,
+      "fat": 4.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-498",
+      "name": "Bacon rashers, back, dry-fried",
+      "brand": "CoFID 2021",
+      "calories": 295.0,
+      "protein": 24.2,
+      "carbs": 0.0,
+      "fat": 22.0,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-19-509",
+      "name": "Sausages, pork, chilled, grilled",
+      "brand": "CoFID 2021",
+      "calories": 294.0,
+      "protein": 14.5,
+      "carbs": 9.8,
+      "fat": 22.1,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-487",
+      "name": "Salmon, wild, steamed",
+      "brand": "CoFID 2021",
+      "calories": 206.0,
+      "protein": 25.3,
+      "carbs": 0.0,
+      "fat": 11.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-490",
+      "name": "Cod, dried, salted, boiled",
+      "brand": "CoFID 2021",
+      "calories": 138.0,
+      "protein": 32.5,
+      "carbs": 0.0,
+      "fat": 0.9,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-062",
+      "name": "Haddock, coated in crumbs, frozen, raw",
+      "brand": "CoFID 2021",
+      "calories": 141.0,
+      "protein": 13.8,
+      "carbs": 10.5,
+      "fat": 5.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-444",
+      "name": "Fish fingers, cod, fried in rapeseed oil",
+      "brand": "CoFID 2021",
+      "calories": 240.0,
+      "protein": 13.0,
+      "carbs": 19.9,
+      "fat": 12.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-699",
+      "name": "Soup, low calorie, canned",
+      "brand": "CoFID 2021",
+      "calories": 33.0,
+      "protein": 0.9,
+      "carbs": 6.2,
+      "fat": 0.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-16-364",
+      "name": "Curry, fish, homemade",
+      "brand": "CoFID 2021",
+      "calories": 139.0,
+      "protein": 11.3,
+      "carbs": 1.9,
+      "fat": 9.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-1015",
+      "name": "Pizza, meat topped, retail and takeaway",
+      "brand": "CoFID 2021",
+      "calories": 255.0,
+      "protein": 13.2,
+      "carbs": 29.1,
+      "fat": 10.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-11-812",
+      "name": "Chocolate covered wafer biscuit",
+      "brand": "CoFID 2021",
+      "calories": 509.0,
+      "protein": 5.5,
+      "carbs": 61.1,
+      "fat": 28.6,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-14-309",
+      "name": "Melon, watermelon, flesh only, weighed whole",
+      "brand": "CoFID 2021",
+      "calories": 18.0,
+      "protein": 0.3,
+      "carbs": 4.0,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-603",
+      "name": "Tomatoes, standard, fried in corn oil",
+      "brand": "CoFID 2021",
+      "calories": 89.0,
+      "protein": 0.8,
+      "carbs": 4.5,
+      "fat": 7.7,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-17-693",
+      "name": "Potato crisps, low fat",
+      "brand": "CoFID 2021",
+      "calories": 458.0,
+      "protein": 6.6,
+      "carbs": 63.5,
+      "fat": 21.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-700",
+      "name": "Broccoli in cheese sauce, made with semi-skimmed milk, homemade",
+      "brand": "CoFID 2021",
+      "calories": 118.0,
+      "protein": 7.3,
+      "carbs": 5.9,
+      "fat": 7.5,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-15-716",
+      "name": "Cauliflower in white sauce, made with skimmed milk, homemade",
+      "brand": "CoFID 2021",
+      "calories": 58.0,
+      "protein": 2.8,
+      "carbs": 6.0,
+      "fat": 2.8,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-511",
+      "name": "Cabbage, green, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 17.0,
+      "protein": 1.5,
+      "carbs": 2.3,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-501",
+      "name": "Onions, fried in sunflower oil",
+      "brand": "CoFID 2021",
+      "calories": 95.0,
+      "protein": 1.2,
+      "carbs": 11.2,
+      "fat": 5.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-537",
+      "name": "Pepper, capsicum, yellow, boiled in unsalted water",
+      "brand": "CoFID 2021",
+      "calories": 26.0,
+      "protein": 0.9,
+      "carbs": 5.3,
+      "fat": 0.3,
+      "servingSize": "100 g"
+    },
+    {
+      "code": "cofid-13-295",
+      "name": "Mushrooms, shiitake, cooked",
+      "brand": "CoFID 2021",
+      "calories": 55.0,
+      "protein": 1.6,
+      "carbs": 12.3,
+      "fat": 0.2,
+      "servingSize": "100 g"
+    }
+  ]
+}

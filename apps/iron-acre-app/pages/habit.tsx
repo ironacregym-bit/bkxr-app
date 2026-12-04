@@ -8,6 +8,7 @@ import type { GetServerSideProps, GetServerSidePropsContext } from "next";
 import useSWR from "swr";
 import { useEffect, useMemo, useState } from "react";
 import BottomNav from "../components/BottomNav";
+import PageIntro, { introActionClass } from "../components/iron-acre/PageIntro";
 
 export const getServerSideProps: GetServerSideProps = async (
   context: GetServerSidePropsContext
@@ -260,39 +261,8 @@ export default function HabitsPage() {
           paddingBottom: "100px",
         }}
       >
-        <section className="ia-tile ia-tile-pad mb-3">
-          <div className="d-flex justify-content-between align-items-center">
-            <button
-              type="button"
-              className="ia-btn-muted"
-              onClick={() =>
-                router.back()
-              }
-            >
-              <i className="fas fa-chevron-left" />
-            </button>
-
-            <div className="small text-dim">
-              {date}
-            </div>
-          </div>
-
-          <div className="ia-kicker mt-3">
-            <i className="fas fa-seedling" />
-            habits
-          </div>
-
-          <div className="ia-page-title mt-2">
-            Daily Habits
-          </div>
-
-          <div className="ia-page-subtitle">
-            Complete the actions that
-            support your training,
-            recovery and nutrition
-            today.
-          </div>
-        </section>
+        <PageIntro eyebrow="Your routine" title="Daily habits" description={`Complete the actions that support your training, recovery and nutrition. ${date}`}
+          actions={<button type="button" className={introActionClass} onClick={() => router.back()}>Back</button>} />
 
         {savedAt && (
           <div className="mb-3">

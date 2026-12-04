@@ -330,7 +330,7 @@ export default function IronAcreHeader({
 
   return (
     <>
-      <section className="ia-tile ia-tile-pad mb-3">
+      <section className="!mb-5 rounded-3xl border !border-white/10 bg-[#1b231c] !p-5 shadow-[0_16px_40px_rgba(0,0,0,0.16)] sm:!p-6">
         <div className="d-flex justify-content-between align-items-start gap-3">
           <div style={{ minWidth: 0 }}>
             <div
@@ -347,11 +347,11 @@ export default function IronAcreHeader({
               <span>{dateLabel}</span>
             </div>
 
-            <div className="ia-page-title">
+            <h1 className="mt-2 break-words text-2xl font-bold tracking-tight text-white sm:text-3xl">
               {greeting}, {userName}
-            </div>
+            </h1>
 
-            <div className="ia-page-subtitle">Iron Acre performance dashboard</div>
+            <p className="mb-0 mt-1 text-sm text-[#b5c0b1]">Your training, nutrition and progress in one place.</p>
           </div>
 
           <div className="d-flex align-items-center gap-2" style={{ flex: "0 0 auto" }}>

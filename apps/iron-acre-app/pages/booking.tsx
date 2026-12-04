@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import { toMillis } from "../lib/time";
+import PageIntro, { introActionClass } from "../components/iron-acre/PageIntro";
 
 const fetcher = (u: string) => fetch(u).then((r) => r.json());
 
@@ -354,27 +355,8 @@ export default function BookingPage() {
   return (
     <>
       <main className="container py-2 iron-acre-home ia-home-main" style={{ color: "#fff" }}>
-        <section className="ia-tile ia-tile-pad mb-3">
-          <div className="d-flex justify-content-between align-items-start gap-2">
-            <div style={{ minWidth: 0 }}>
-              <div className="ia-kicker">
-                <i className="fas fa-calendar-alt" />
-                public booking
-              </div>
-
-              <div className="ia-page-title">Book Your Session</div>
-
-              <div className="ia-page-subtitle">
-                Choose a class below and reserve your place. No membership required.
-              </div>
-            </div>
-
-            <Link href="/">
-              <i className="fas fa-chevron-left" />
-              Home
-            </Link>
-          </div>
-        </section>
+        <PageIntro eyebrow="Public booking" title="Book your session" description="Choose a class below and reserve your place. No membership required."
+          actions={<Link href="/" className={introActionClass}>Home</Link>} />
 
         <section className="ia-tile ia-tile-pad mb-3">
           <div className="d-flex justify-content-between align-items-center gap-2 mb-2">

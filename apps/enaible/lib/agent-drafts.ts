@@ -38,6 +38,7 @@ export async function changeAgentDraft(context: TenantContext, action: AgentDraf
   const target = action.action === "create" ? drafts.doc() : drafts.doc(action.id);
 
   await adminDb.runTransaction(async (tx) => {
+    // Recheck membership in the transaction so a stale session cannot write after removal.
     const [organization, member, current] = await Promise.all([
       tx.get(tenant),
       tx.get(tenant.collection("members").doc(context.uid)),

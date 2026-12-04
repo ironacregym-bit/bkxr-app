@@ -3,7 +3,6 @@
 import React from "react";
 import BackButton from "../navigation/BackButton";
 import SessionTimer from "./SessionTimer";
-import { GREEN } from "./utils";
 
 export default function HeaderBar({
   workoutName,
@@ -11,6 +10,7 @@ export default function HeaderBar({
   loggedSetCount,
   isCompleted,
   onFinish,
+  finishDisabled,
   weekStartKey,
   weekEndKey,
 }: {
@@ -19,6 +19,7 @@ export default function HeaderBar({
   loggedSetCount: number;
   isCompleted: boolean;
   onFinish: () => void;
+  finishDisabled: boolean;
   weekStartKey: string;
   weekEndKey: string;
 }) {
@@ -30,9 +31,10 @@ export default function HeaderBar({
         </div>
 
         <div className="flex-fill" style={{ minWidth: 0 }}>
-          <div className="fw-bold text-truncate" style={{ lineHeight: 1.1 }}>
+          <div className="ia-kicker mb-1">Training session</div>
+          <h1 className="mb-1 text-2xl font-bold" style={{ lineHeight: 1.1, overflowWrap: "anywhere" }}>
             {workoutName}
-          </div>
+          </h1>
 
           <div className="text-dim small">
             Volume {volumeKg} kg • Sets {loggedSetCount}
@@ -45,18 +47,9 @@ export default function HeaderBar({
 
         <button
           type="button"
-          className="btn btn-sm"
-          style={{
-            borderRadius: 14,
-            background: GREEN,
-            color: "#0b0f14",
-            fontWeight: 900,
-            paddingLeft: 14,
-            paddingRight: 14,
-            whiteSpace: "nowrap",
-            opacity: isCompleted ? 0.85 : 1,
-          }}
+          className="ia-btn ia-btn-primary"
           onClick={onFinish}
+          disabled={finishDisabled}
         >
           {isCompleted ? "Edit" : "Finish"}
         </button>

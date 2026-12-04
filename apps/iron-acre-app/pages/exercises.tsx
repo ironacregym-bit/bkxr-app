@@ -5,8 +5,12 @@ import { useMemo, useState } from "react";
 import useSWR from "swr";
 import Link from "next/link";
 import BottomNav from "../components/BottomNav";
+import PageIntro, { introActionClass } from "../components/iron-acre/PageIntro";
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 
 // Matches your API response
 type Exercise = {
@@ -27,7 +31,7 @@ export default function ExercisesPage() {
   const [query, setQuery] = useState("");
 
   // Fetch once (large limit, then filter client-side)
-  const { data, error, isLoading } = useSWR("/api/exercises?limit=1000", fetcher, {
+  const { data, error, isLoading, mutate } = useSWR("/api/exercises?limit=1000", fetcher, {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
   });
@@ -58,22 +62,8 @@ export default function ExercisesPage() {
   return (
     <>
       <main className="container py-3" style={{ paddingBottom: "90px", color: "#fff" }}>
-        {/* Header */}
-        <div className="d-flex align-items-center justify-content-between mb-3">
-          <div>
-            <h1 className="h4 mb-0" style={{ fontWeight: 700 }}>Exercise Library</h1>
-            <small className="text-dim">Boxing · Kettlebell · Warm up · Mobility · Weights · Bodyweight</small>
-          </div>
-          <div className="d-flex gap-2">
-            <Link
-              href="/train"
-              className="btn btn-bxkr-outline btn-sm"
-              aria-label="Back to Train"
-            >
-              Back to Train
-            </Link>
-          </div>
-        </div>
+        <PageIntro eyebrow="Your training" title="Exercise library" description="Explore movements by type, name or equipment."
+          actions={<Link href="/workout" className={introActionClass}>Back to Train</Link>} />
 
         {/* Filters + Search */}
         <div className="futuristic-card p-3 mb-3">
@@ -115,13 +105,13 @@ export default function ExercisesPage() {
 
         {/* Results */}
         {isLoading && <div className="futuristic-card p-3 mb-3">Loading…</div>}
-        {error && <div className="futuristic-card p-3 mb-3 text-danger">Failed to load exercises.</div>}
+        {error && <div className="futuristic-card p-3 mb-3" role="alert">Failed to load exercises. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void mutate()}>Try again</button></div>}
         {!isLoading && !error && items.length === 0 && (
           <div className="futuristic-card p-3 mb-3 text-dim">No exercises found.</div>
         )}
 
         <div className="row g-3">
-          {items.map((ex) => {
+          {!error && items.map((ex) => {
             const id = ex.id;
             const name = ex.exercise_name || "Unnamed";
             const type = ex.type || "Uncategorised";

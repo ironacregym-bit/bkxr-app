@@ -1,7 +1,7 @@
 // File: components/gym-create/SingleExerciseEditor.tsx
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import StrengthPrescriptionEditor, { StrengthSpec } from "./StrengthPrescriptionEditor";
 import ExerciseSelect from "./ExerciseSelect";
 import type { ExerciseRow } from "./GymCreateWorkout.constants";
@@ -35,6 +35,7 @@ export default function SingleExerciseEditor({
   /** Optional: tracked strength exercise names so the basis exercise uses a dropdown */
   basisOptions?: string[];
 }) {
+  const fieldId = useId();
   return (
     <div
       className="p-3"
@@ -56,8 +57,9 @@ export default function SingleExerciseEditor({
         </div>
 
         <div className="col-6 col-md-2">
-          <label className="form-label">Sets</label>
+          <label htmlFor={`${fieldId}-sets`} className="form-label">Sets</label>
           <input
+            id={`${fieldId}-sets`}
             className="form-control"
             type="number"
             min={1}
@@ -71,8 +73,9 @@ export default function SingleExerciseEditor({
         </div>
 
         <div className="col-6 col-md-3">
-          <label className="form-label">Reps</label>
+          <label htmlFor={`${fieldId}-reps`} className="form-label">Reps</label>
           <input
+            id={`${fieldId}-reps`}
             className="form-control"
             placeholder="e.g. 5 or 5-3-1 or 4-4-4"
             value={value.reps ?? ""}
@@ -82,8 +85,9 @@ export default function SingleExerciseEditor({
 
         {!value.strength ? (
           <div className="col-8 col-md-2">
-            <label className="form-label">Weight (kg)</label>
+            <label htmlFor={`${fieldId}-weight`} className="form-label">Weight (kg)</label>
             <input
+              id={`${fieldId}-weight`}
               className="form-control"
               type="number"
               min={0}
@@ -121,8 +125,9 @@ export default function SingleExerciseEditor({
       </div>
 
       <div className="mt-2">
-        <label className="form-label">Notes / instructions</label>
+        <label htmlFor={`${fieldId}-notes`} className="form-label">Notes / instructions</label>
         <textarea
+          id={`${fieldId}-notes`}
           className="form-control"
           rows={2}
           value={value.notes ?? ""}

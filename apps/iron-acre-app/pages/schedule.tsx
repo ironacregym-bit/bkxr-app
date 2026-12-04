@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import { useSession } from "next-auth/react";
 import BottomNav from "../components/BottomNav";
+import PageIntro, { introActionClass } from "../components/iron-acre/PageIntro";
 import { toMillis } from "../lib/time";
 
 const fetcher = (u: string) => fetch(u).then((r) => r.json());
@@ -546,25 +547,9 @@ export default function SchedulePage() {
   return (
     <>
       <main className="container py-2 iron-acre-home ia-home-main" style={{ color: "#fff" }}>
-        <section className="ia-tile ia-tile-pad mb-3">
-          <div className="d-flex justify-content-between align-items-start gap-2">
-            <div style={{ minWidth: 0 }}>
-              <div className="ia-kicker">
-                <i className="fas fa-calendar-alt" />
-                schedule
-              </div>
-              <div className="ia-page-title">Book sessions</div>
-              <div className="ia-page-subtitle">
-                Browse the timetable, pick a day and book your next class.
-              </div>
-            </div>
-
-            <Link href="/iron-acre" className="ia-btn ia-btn-outline ia-btn-icon-left">
-              <i className="fas fa-chevron-left" />
-              Back
-            </Link>
-          </div>
-        </section>
+        <PageIntro eyebrow="Your schedule" title="Book sessions" description="Browse the timetable, pick a day and book your next class."
+          actions={<Link href="/iron-acre" className={introActionClass}><i className="fas fa-chevron-left" aria-hidden="true" /> Home</Link>}
+        />
 
         <section className="ia-tile ia-tile-pad mb-3">
           <div className="d-flex justify-content-between align-items-center gap-2 mb-2">

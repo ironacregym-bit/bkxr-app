@@ -1,6 +1,6 @@
 // File: components/gymworkout/ExerciseSingleCard.tsx
 
-import React, { useMemo, useState } from "react";
+import React, { useId, useMemo, useState } from "react";
 import type { CompletionSet, UISingleItem } from "./types";
 import RestTimer from "./RestTimer";
 import SetGrid from "./SetGrid";
@@ -92,6 +92,7 @@ export default function ExerciseSingleCard({
 
   const title = media?.exercise_name || item.exercise_name || item.exercise_id;
   const [note, setNote] = useState<string>("");
+  const noteId = useId();
 
   const thumbUrl = media?.gif_url ? fixGifUrl(media.gif_url) : undefined;
   const hasMedia = Boolean(thumbUrl || media?.video_url);
@@ -139,11 +140,13 @@ export default function ExerciseSingleCard({
       </div>
 
       <div className="gx-ex-notes">
+        <label className="text-dim small" htmlFor={noteId}>Temporary notes (not saved)</label>
         <input
+          id={noteId}
           className="gx-notes-input"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Add notes here..."
+          placeholder="Notes for this session"
         />
       </div>
 

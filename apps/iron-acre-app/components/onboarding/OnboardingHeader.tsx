@@ -1,5 +1,6 @@
 import type { StepKey } from "./onboardingTypes";
 import { STEPS, stepIndex } from "./onboardingUtils";
+import PageIntro from "../iron-acre/PageIntro";
 
 export default function OnboardingHeader({
   step,
@@ -13,30 +14,20 @@ export default function OnboardingHeader({
   const progressPct = ((stepIndex(step) + 1) / STEPS.length) * 100;
 
   return (
-    <header className="container py-2" style={{ color: "#fff" }}>
-      <section className="ia-tile ia-tile-pad">
-        <div className="d-flex justify-content-between align-items-start gap-2">
-          <div style={{ minWidth: 0 }}>
-            <div className="ia-kicker">
-              <i className="fas fa-sliders-h" />
-              onboarding
-            </div>
-
-            <div className="ia-page-title">Let’s tailor Iron Acre to you</div>
-
-            <div className="ia-page-subtitle">
-              Step {stepIndex(step) + 1} of {STEPS.length}. Complete your setup so we can personalise training, nutrition and access.
-            </div>
-          </div>
-
-          <div className="d-flex flex-column align-items-end gap-2">
+    <div className="container py-2" style={{ color: "#fff" }}>
+      <PageIntro eyebrow="Getting started" title="Let’s tailor Iron Acre to you"
+        description={`Step ${stepIndex(step) + 1} of ${STEPS.length}. Complete your setup so we can personalise training, nutrition and access.`}
+        actions={<>
             {dirty ? <span className="ia-badge">Unsaved</span> : null}
             {!dirty && savedMsg ? <span className="ia-inline-note-success">{savedMsg}</span> : null}
-          </div>
-        </div>
-
+          </>}>
         <div
           className="mt-3"
+          role="progressbar"
+          aria-label="Onboarding progress"
+          aria-valuemin={0}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={stepIndex(step) + 1}
           style={{
             height: 8,
             borderRadius: 999,
@@ -48,11 +39,11 @@ export default function OnboardingHeader({
             style={{
               width: `${progressPct}%`,
               height: "100%",
-              background: "linear-gradient(90deg, var(--ia-neon), var(--ia-neon2))",
+              background: "#f17829",
             }}
           />
         </div>
-      </section>
-    </header>
+      </PageIntro>
+    </div>
   );
 }

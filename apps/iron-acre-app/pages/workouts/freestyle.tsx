@@ -7,6 +7,7 @@ import { useRouter } from "next/router";
 import { useSession, signIn } from "next-auth/react";
 import Link from "next/link";
 import BottomNav from "../../components/BottomNav";
+import PageIntro, { introActionClass } from "../../components/iron-acre/PageIntro";
 
 const ACTIVITIES = ["Strength training", "Cardio", "Boxing", "Kickboxing", "Mobility"] as const;
 
@@ -65,29 +66,15 @@ export default function FreestyleLogPage() {
         className="container py-3"
         style={{ paddingBottom: 90, color: "#fff", borderRadius: 12, minHeight: "100vh" }}
       >
-        <div className="d-flex align-items-center justify-content-between mb-3">
-          <div>
-            <h1 className="h4 mb-0" style={{ fontWeight: 700 }}>
-              Log a freestyle session
-            </h1>
-            <small className="text-dim">Quickly capture the essentials</small>
-          </div>
-          <Link
-            href="/workout"
-            className="btn btn-bxkr-outline btn-sm"
-            style={{ borderRadius: 24 }}
-            aria-label="Back to Train"
-          >
-            ← Back
-          </Link>
-        </div>
+        <PageIntro eyebrow="Your training" title="Log a freestyle session" description="Quickly capture the essentials."
+          actions={<Link href="/workout" className={introActionClass}>Back to Train</Link>} />
 
         <div className="futuristic-card p-3">
           <div className="row g-3">
             {/* Activity chips */}
             <div className="col-12">
               <label className="form-label small text-dim">Activity</label>
-              <div className="d-flex flex-wrap gap-2" role="tablist" aria-label="Activity type">
+              <div className="d-flex flex-wrap gap-2" role="group" aria-label="Activity type">
                 {ACTIVITIES.map((a) => (
                   <button
                     key={a}
@@ -99,7 +86,6 @@ export default function FreestyleLogPage() {
                       color: activity === a ? "#FF8A2A" : "#e9eef6",
                     }}
                     aria-pressed={activity === a}
-                    role="tab"
                   >
                     {a}
                   </button>
@@ -109,8 +95,9 @@ export default function FreestyleLogPage() {
 
             {/* Duration / Calories */}
             <div className="col-6">
-              <label className="form-label small text-dim">Duration (min)</label>
+              <label className="form-label small text-dim" htmlFor="freestyle-duration">Duration (min)</label>
               <input
+                id="freestyle-duration"
                 type="number"
                 className="form-control"
                 value={duration}
@@ -122,8 +109,9 @@ export default function FreestyleLogPage() {
             </div>
 
             <div className="col-6">
-              <label className="form-label small text-dim">Calories (kcal)</label>
+              <label className="form-label small text-dim" htmlFor="freestyle-calories">Calories (kcal)</label>
               <input
+                id="freestyle-calories"
                 type="number"
                 className="form-control"
                 value={calories}
@@ -136,8 +124,9 @@ export default function FreestyleLogPage() {
 
             {/* Intensity */}
             <div className="col-12">
-              <label className="form-label small text-dim">Intensity (RPE 1–10)</label>
+              <label className="form-label small text-dim" htmlFor="freestyle-rpe">Intensity (RPE 1–10)</label>
               <input
+                id="freestyle-rpe"
                 type="range"
                 className="form-range"
                 min={1}
@@ -154,8 +143,9 @@ export default function FreestyleLogPage() {
 
             {/* When */}
             <div className="col-12">
-              <label className="form-label small text-dim">When</label>
+              <label className="form-label small text-dim" htmlFor="freestyle-when">When</label>
               <input
+                id="freestyle-when"
                 type="datetime-local"
                 className="form-control"
                 value={whenIso}
@@ -165,8 +155,9 @@ export default function FreestyleLogPage() {
 
             {/* Notes */}
             <div className="col-12">
-              <label className="form-label small text-dim">Notes (optional)</label>
+              <label className="form-label small text-dim" htmlFor="freestyle-notes">Notes (optional)</label>
               <textarea
+                id="freestyle-notes"
                 className="form-control"
                 rows={3}
                 placeholder="How did it go?"
@@ -176,10 +167,10 @@ export default function FreestyleLogPage() {
             </div>
           </div>
 
-          {error && <div className="text-danger mt-3">{error}</div>}
+          {error && <div className="ia-inline-note-error mt-3" role="alert">{error}</div>}
 
           <div className="d-flex justify-content-end mt-3">
-            <button className="btn btn-bxkr" onClick={submit} disabled={saving}>
+            <button type="button" className="ia-btn ia-btn-primary" onClick={submit} disabled={saving}>
               {saving ? "Saving…" : "Save session"}
             </button>
           </div>

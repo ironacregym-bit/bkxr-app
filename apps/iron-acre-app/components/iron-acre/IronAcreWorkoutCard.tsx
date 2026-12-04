@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ArrowRight, CalendarDays, Dumbbell } from "lucide-react";
 
 type WorkoutItem =
   | {
@@ -150,6 +151,11 @@ function dayLabelFromYMD(ymd: string): string {
   return d.toLocaleDateString(undefined, { weekday: "short" });
 }
 
+function formatWeekDate(ymd: string): string {
+  const date = new Date(`${ymd}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? ymd : date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
 function refsFromIds(ids: string[]): SimpleWorkoutRef[] {
   return (ids || []).map((id) => ({ id: String(id) }));
 }
@@ -287,42 +293,32 @@ export default function IronAcreWorkoutCard({
   ).toString();
 
   return (
-    <section className="ia-tile ia-tile-pad mb-3">
-      <div className="d-flex justify-content-between align-items-center mb-2 gap-2">
-        <div
-          className="ia-kicker"
-          style={{
-            whiteSpace: "nowrap",
-            flex: "0 1 auto",
-            minWidth: 0,
-          }}
-        >
-          <i className="fas fa-dumbbell" />
-          TODAY’S WORKOUT
+    <section className="!mb-4 overflow-hidden rounded-3xl border !border-[#d46a22]/30 bg-[#222a20] !p-5 shadow-[0_16px_40px_rgba(0,0,0,0.16)] sm:!p-6">
+      <div className="!mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#ffb47c]">
+          <Dumbbell className="h-4 w-4" aria-hidden="true" />
+          Today&apos;s workout
         </div>
-
-        <button
-          type="button"
-          onClick={() => setShowWeek((v) => !v)}
-          className="ia-btn ia-btn-outline ia-btn-sm"
-          title="Toggle this week"
-        >
-          <i className={`fas fa-chevron-${showWeek ? "up" : "down"}`} />
-          This week
+        <button type="button" onClick={() => setShowWeek((v) => !v)}
+          aria-expanded={showWeek} aria-controls="workout-week"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border !border-white/15 px-4 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300">
+          <CalendarDays className="h-4 w-4" aria-hidden="true" />
+          {showWeek ? "Hide week" : "This week"}
         </button>
       </div>
 
       {!resolvedHasWorkoutToday ? (
         <>
-          <div className="ia-page-title">No workout scheduled today</div>
-          <div className="text-dim small mt-1">
-            Check the “This week” section for upcoming sessions.
-          </div>
+          <h2 className="text-xl font-bold text-white">No workout scheduled today</h2>
+          <p className="mb-0 mt-2 text-sm text-[#bdc8b9]">Take a rest day or explore your training options.</p>
+          <Link href="/workout" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f17829] px-5 text-sm font-bold text-[#1b120c] hover:bg-[#ff9a51]">
+            Explore workouts <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </>
       ) : (
         <>
-          <div className="d-flex justify-content-between align-items-start gap-2">
-            <div className="ia-page-title">{titleText}</div>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h2 className="mb-0 text-2xl font-bold tracking-tight text-white sm:text-3xl">{titleText}</h2>
 
             {done ? (
               <span className="ia-badge ia-badge-neon d-inline-flex align-items-center gap-1">
@@ -332,60 +328,23 @@ export default function IronAcreWorkoutCard({
             ) : null}
           </div>
 
-          <div className="text-dim small mt-1">{subtitleText}</div>
+          <p className="mb-0 mt-2 text-sm leading-6 text-[#bdc8b9]">{subtitleText}</p>
 
-          <div
-            className="d-flex justify-content-between text-center mt-3"
-            style={{
-              gap: 10,
-              background: "rgba(255,255,255,0.04)",
-              borderRadius: 14,
-              padding: "10px 12px",
-              boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.04)",
-            }}
-          >
-            <div style={{ flex: 1 }}>
-              <div style={{ color: "var(--ia-neon)", fontWeight: 700, fontSize: "1.05rem" }}>
-                {exCount || "—"}
-              </div>
-              <div className="text-dim" style={{ fontSize: ".75rem", letterSpacing: 0.6 }}>
-                EXERCISES
-              </div>
-            </div>
-
-            <div style={{ flex: 1 }}>
-              <div style={{ color: "var(--ia-neon2)", fontWeight: 700, fontSize: "1.05rem" }}>
-                {setCount || "—"}
-              </div>
-              <div className="text-dim" style={{ fontSize: ".75rem", letterSpacing: 0.6 }}>
-                SETS
-              </div>
-            </div>
-
-            <div style={{ flex: 1 }}>
-              <div style={{ color: "var(--ia-neon)", fontWeight: 700, fontSize: "1.05rem" }}>
-                {durationMinutes ?? "—"} {durationMinutes != null ? "min" : ""}
-              </div>
-              <div className="text-dim" style={{ fontSize: ".75rem", letterSpacing: 0.6 }}>
-                DURATION
-              </div>
-            </div>
+          <div className="!mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-black/20 !p-3">
+            <div><div className="text-lg font-bold text-white">{exCount || "—"}</div><div className="text-xs text-[#b5c0b1]">Exercises</div></div>
+            <div><div className="text-lg font-bold text-white">{setCount || "—"}</div><div className="text-xs text-[#b5c0b1]">Approx. sets</div></div>
+            <div><div className="text-lg font-bold text-white">{durationMinutes != null ? `${durationMinutes} min` : "—"}</div><div className="text-xs text-[#b5c0b1]">Logged time</div></div>
           </div>
 
           <div className="mt-3">
-            <Link
-              href={startHref}
-              className="ia-btn ia-btn-primary w-100"
-              style={{
-                pointerEvents: resolvedWorkoutId ? "auto" : "none",
-                opacity: resolvedWorkoutId ? 1 : 0.6,
-              }}
-            >
-              Start <i className="fas fa-play" />
-            </Link>
+            {resolvedWorkoutId ? (
+              <Link href={startHref} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f17829] px-5 text-sm font-bold text-[#1b120c] hover:bg-[#ff9a51] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300">
+                {done ? "View session" : "Start workout"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            ) : <p className="text-sm text-[#bdc8b9]">Workout details are unavailable.</p>}
 
             <div className="text-dim small mt-2">
-              Week {weekStartYMD} → {weekEndYMD}
+              {weekStartYMD && weekEndYMD ? `Week of ${formatWeekDate(weekStartYMD)} – ${formatWeekDate(weekEndYMD)}` : "This week"}
               {weeklyTotals?.completedTasks != null && weeklyTotals?.totalTasks != null ? (
                 <span> • {weeklyTotals.completedTasks}/{weeklyTotals.totalTasks} tasks</span>
               ) : null}
@@ -396,6 +355,7 @@ export default function IronAcreWorkoutCard({
 
       {showWeek ? (
         <div
+          id="workout-week"
           className="mt-3"
           style={{ borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 10 }}
         >

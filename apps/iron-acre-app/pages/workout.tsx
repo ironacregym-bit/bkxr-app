@@ -7,8 +7,12 @@ import { useSession } from "next-auth/react";
 import useSWR from "swr";
 import BottomNav from "../components/BottomNav";
 import TrainWeekCardGrid from "../components/train/TrainWeekCardGrid";
+import PageIntro, { introActionClass } from "../components/iron-acre/PageIntro";
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 
 type SimpleWorkoutRef = {
   id: string;
@@ -232,7 +236,7 @@ export default function WorkoutHubPage() {
     if (status === "loading") return;
 
     if (!session && typeof window !== "undefined") {
-      window.location.replace(`/register?callbackUrl=${encodeURIComponent("/train")}`);
+      window.location.replace(`/register?callbackUrl=${encodeURIComponent("/workout")}`);
     }
   }, [mounted, session, status]);
 
@@ -243,7 +247,7 @@ export default function WorkoutHubPage() {
     return formatYMD(startOfAlignedWeek(new Date()));
   }, []);
 
-  const { data: currentHomeOverview, error: currentHomeErr } = useSWR<HomeOverviewResponse>(
+  const { data: currentHomeOverview, error: currentHomeErr, mutate: retryHome } = useSWR<HomeOverviewResponse>(
     mounted && isAuthed
       ? `/api/iron-acre/home-overview?week=${encodeURIComponent(currentWeekStartYMD)}`
       : null,
@@ -281,7 +285,7 @@ export default function WorkoutHubPage() {
     return formatYMD(getWeekStartForProgramWeek(currentProgram.start_date, effectiveWeekNumber));
   }, [currentProgram, effectiveWeekNumber, currentWeekStartYMD]);
 
-  const { data: selectedProgramsWeekly, error: selectedProgramsErr } =
+  const { data: selectedProgramsWeekly, error: selectedProgramsErr, mutate: retryPrograms } =
     useSWR<ProgramsWeeklyResponse>(
       mounted && isAuthed && currentProgram
         ? `/api/programs/weekly?week=${encodeURIComponent(selectedWeekStartYMD)}`
@@ -293,7 +297,7 @@ export default function WorkoutHubPage() {
       }
     );
 
-  const { data: selectedWeeklyOverview, error: selectedOverviewErr } =
+  const { data: selectedWeeklyOverview, error: selectedOverviewErr, mutate: retryWeeklyOverview } =
     useSWR<WeeklyOverviewResponse>(
       mounted && isAuthed && currentProgram
         ? `/api/weekly/overview?week=${encodeURIComponent(selectedWeekStartYMD)}`
@@ -433,33 +437,19 @@ export default function WorkoutHubPage() {
       </Head>
 
       <main className="container py-2 ia-train-page">
-        <section className="ia-tile ia-tile-pad mb-3">
-          <div className="ia-kicker">
-            <i className="fas fa-dumbbell" />
-            plan
-          </div>
+        <PageIntro eyebrow="Your training" title="Train" description="Your personalised training schedule and current programme."
+          actions={<>
+            <Link href="/workouts/freestyle" className={introActionClass}><i className="fas fa-plus" aria-hidden="true" /> Freestyle</Link>
+            <Link href="/schedule" className={introActionClass}><i className="fas fa-calendar-alt" aria-hidden="true" /> Book a class</Link>
+          </>}
+        />
 
-          <div className="d-flex justify-content-between align-items-start gap-2 mt-1">
-            <div className="ia-train-header-copy">
-              <div className="ia-page-title">Train</div>
-              <div className="ia-page-subtitle">
-                Your personalised training schedule and current programme.
-              </div>
-            </div>
-
-            <div className="d-flex gap-2">
-              <Link href="/workouts/freestyle" className="ia-btn ia-btn-muted">
-                <i className="fas fa-plus" />
-              </Link>
-
-              <Link href="/schedule" className="ia-btn ia-btn-muted">
-                <i className="fas fa-calendar-alt" />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {thisWeekLoading ? (
+        {currentHomeErr || !isAuthed ? (
+          <section className="ia-tile ia-tile-pad mb-3" role="alert">
+            Unable to load your training overview.{" "}
+            {isAuthed && <button type="button" className="ia-btn ia-btn-muted" onClick={() => void retryHome()}>Try again</button>}
+          </section>
+        ) : thisWeekLoading ? (
           <LoadingCard title="This week" />
         ) : (
           <section className="ia-tile ia-tile-pad mb-3">
@@ -476,7 +466,7 @@ export default function WorkoutHubPage() {
           </section>
         )}
 
-        {!currentProgram ? (
+        {currentHomeErr || !isAuthed || thisWeekLoading ? null : !currentProgram ? (
           <EmptyTrainState />
         ) : (
           <>
@@ -510,14 +500,14 @@ export default function WorkoutHubPage() {
               <div className="row g-2 mt-2">
                 <div className="col-4">
                   <div className="ia-stat-mini">
-                    <div className="ia-stat-mini-value">{selectedWeekStats.completed}</div>
+                    <div className="ia-stat-mini-value">{scheduleLoading || selectedProgramsErr || selectedOverviewErr ? "—" : selectedWeekStats.completed}</div>
                     <div className="ia-stat-mini-label">Completed</div>
                   </div>
                 </div>
 
                 <div className="col-4">
                   <div className="ia-stat-mini">
-                    <div className="ia-stat-mini-value">{selectedWeekStats.remaining}</div>
+                    <div className="ia-stat-mini-value">{scheduleLoading || selectedProgramsErr || selectedOverviewErr ? "—" : selectedWeekStats.remaining}</div>
                     <div className="ia-stat-mini-label">Remaining</div>
                   </div>
                 </div>
@@ -561,7 +551,12 @@ export default function WorkoutHubPage() {
               </section>
             ) : null}
 
-            {scheduleLoading ? (
+            {selectedProgramsErr || selectedOverviewErr ? (
+              <section className="ia-tile ia-tile-pad mb-3" role="alert">
+                Unable to load the programme schedule.{" "}
+                <button type="button" className="ia-btn ia-btn-muted" onClick={() => { void retryPrograms(); void retryWeeklyOverview(); }}>Try again</button>
+              </section>
+            ) : scheduleLoading ? (
               <LoadingCard title="Week schedule" />
             ) : (
               <section className="ia-tile ia-tile-pad mb-3">

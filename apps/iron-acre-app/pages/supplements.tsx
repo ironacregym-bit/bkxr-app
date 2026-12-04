@@ -3,8 +3,13 @@
 
 import useSWR from "swr";
 import BottomNav from "../components/BottomNav";
+import Link from "next/link";
+import PageIntro, { introActionClass } from "../components/iron-acre/PageIntro";
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 
 type Supplement = {
   id: string;
@@ -18,25 +23,17 @@ type Supplement = {
 };
 
 export default function SupplementsPage() {
-  const { data, error, isLoading } = useSWR("/api/supplements/list", fetcher);
+  const { data, error, isLoading, mutate } = useSWR("/api/supplements/list", fetcher);
   const items: Supplement[] = data?.supplements ?? [];
 
   return (
     <>
       <main className="container py-3" style={{ paddingBottom: "90px", color: "#fff" }}>
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h2 className="mb-0" style={{ fontWeight: 700 }}>Supplements</h2>
-          {/* optional future filter/search controls can go here */}
-        </div>
-
-        <div className="futuristic-card p-3 mb-3">
-          <p className="mb-0 text-dim">
-            Hand‑picked supplements I recommend. Tap a card to open the product page in a new tab.
-          </p>
-        </div>
+        <PageIntro eyebrow="Your tools" title="Supplements" description="Explore recommended supplements and their product pages."
+          actions={<Link href="/more" className={introActionClass}>More</Link>} />
 
         {isLoading && <div className="futuristic-card p-3 mb-3">Loading supplements…</div>}
-        {error && <div className="futuristic-card p-3 mb-3 text-danger">Failed to load supplements.</div>}
+        {error && <div className="futuristic-card p-3 mb-3" role="alert">Failed to load supplements. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void mutate()}>Try again</button></div>}
 
         {items.length === 0 && !isLoading && !error && (
           <div className="futuristic-card p-3 mb-3 text-dim">No supplements found.</div>
@@ -44,15 +41,8 @@ export default function SupplementsPage() {
 
         {/* List */}
         <div className="row g-3">
-          {items.map((s) => (
+          {!error && items.map((s) => (
             <div className="col-12" key={s.id}>
-              <a
-                className="text-decoration-none"
-                href={s.link || "#"}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open ${s.name} product page`}
-              >
                 <div className="futuristic-card p-3 d-flex align-items-center justify-content-between">
                   <div className="d-flex align-items-center gap-3">
                     {/* Image (optional) */}
@@ -90,11 +80,13 @@ export default function SupplementsPage() {
                   </div>
 
                   <div className="d-flex align-items-center gap-2">
-                    <span className="bxkr-chip">{s.link ? "View" : "No link"}</span>
-                    <i className="fas fa-external-link-alt" aria-hidden="true" />
+                    {s.link ? (
+                      <a href={s.link} target="_blank" rel="noopener noreferrer" className="ia-btn ia-btn-muted" aria-label={`Open ${s.name} product page`}>
+                        View <i className="fas fa-external-link-alt" aria-hidden="true" />
+                      </a>
+                    ) : <span className="text-dim small">No link</span>}
                   </div>
                 </div>
-              </a>
             </div>
           ))}
         </div>

@@ -7,16 +7,19 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
 import useSWR from "swr";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import BottomNav from "../../components/BottomNav";
+import PageIntro, { introActionClass } from "../../components/iron-acre/PageIntro";
 
 type Item = { id: string; name: string; qty?: number | null; unit?: string | null; done?: boolean };
 type ListMeta = { id: string; name: string; people: number; created_at: string; updated_at: string };
 type ListRecipesRow = { id: string; recipe_id: string; title?: string; people?: number; added_at: string };
 type RecipeOption = { id: string; title: string; meal_type?: string; image?: string | null };
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
-const ACCENT = "#FF8A2A";
+const fetcher = (u: string) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`Request failed (${r.status})`);
+  return r.json();
+});
 
 export default function ShoppingListDetailPage() {
   const router = useRouter();
@@ -26,7 +29,7 @@ export default function ShoppingListDetailPage() {
   const authed = status === "authenticated";
 
   // Lists meta (to read list name)
-  const { data: listsResp, mutate: mutateListMeta } = useSWR<{ lists: ListMeta[] }>(
+  const { data: listsResp, error: listsError, mutate: mutateListMeta } = useSWR<{ lists: ListMeta[] }>(
     authed ? "/api/shopping/lists" : null,
     fetcher,
     { revalidateOnFocus: false, revalidateOnReconnect: false, dedupingInterval: 30_000 }
@@ -37,7 +40,7 @@ export default function ShoppingListDetailPage() {
   );
 
   // Items tied to this list
-  const { data: itemsResp, mutate: mutateItems } = useSWR<{ items: Item[] }>(
+  const { data: itemsResp, error: itemsError, mutate: mutateItems } = useSWR<{ items: Item[] }>(
     authed && listId ? `/api/shopping/list?list_id=${encodeURIComponent(listId)}` : null,
     fetcher,
     { revalidateOnFocus: false, revalidateOnReconnect: false, dedupingInterval: 30_000 }
@@ -45,7 +48,7 @@ export default function ShoppingListDetailPage() {
   const items = itemsResp?.items || [];
 
   // Meals attached to this list
-  const { data: mealsResp, mutate: mutateMeals } = useSWR<{ recipes: ListRecipesRow[] }>(
+  const { data: mealsResp, error: mealsError, mutate: mutateMeals } = useSWR<{ recipes: ListRecipesRow[] }>(
     authed && listId ? `/api/shopping/list-recipes?list_id=${encodeURIComponent(listId)}` : null,
     fetcher,
     { revalidateOnFocus: false, revalidateOnReconnect: false, dedupingInterval: 30_000 }
@@ -59,7 +62,7 @@ export default function ShoppingListDetailPage() {
   const [busy, setBusy] = useState(false);
 
   // keep name in sync when meta changes
-  useMemo(() => {
+  useEffect(() => {
     if (listMeta) {
       setName(listMeta.name);
       setEditingName(false);
@@ -132,7 +135,7 @@ export default function ShoppingListDetailPage() {
   // ----- Add Recipe via simple, filtered UI -----
   const [recipeMealType, setRecipeMealType] = useState<"breakfast" | "lunch" | "dinner" | "snack">("breakfast");
   const [recipeSearch, setRecipeSearch] = useState("");
-  const { data: recipesResp } = useSWR<{ recipes: RecipeOption[] }>(
+  const { data: recipesResp, error: recipesError, mutate: retryRecipes } = useSWR<{ recipes: RecipeOption[] }>(
     authed
       ? `/api/recipes/list?meal_type=${recipeMealType}&q=${encodeURIComponent(recipeSearch)}&limit=50`
       : null,
@@ -172,61 +175,34 @@ export default function ShoppingListDetailPage() {
   return (
     <>
       <Head>
-        <title>Shopping List • BXKR</title>
+        <title>Shopping List • Iron Acre Gym</title>
       </Head>
       <main className="container py-3" style={{ paddingBottom: 80, minHeight: "100vh" }}>
-        {/* Header: back to Nutrition Home */}
-        <div className="d-flex align-items-center justify-content-between mb-3">
-          {/* Inline editable title */}
-          <div className="d-flex align-items-center" style={{ gap: 8 }}>
-            {!editingName ? (
-              <>
-                <h1 className="h5 m-0" style={{ fontWeight: 700 }}>{listMeta?.name || "Shopping List"}</h1>
-                <button
-                  className="btn btn-bxkr-outline btn-sm"
-                  style={{ borderRadius: 24 }}
-                  aria-label="Edit list name"
-                  onClick={() => setEditingName(true)}
-                >
-                  <i className="fas fa-pen" />
-                </button>
-              </>
-            ) : (
-              <>
-                <input
-                  className="form-control"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  aria-label="List name"
-                  style={{ minWidth: 220 }}
-                />
-                <button
-                  className="btn btn-sm"
-                  onClick={saveMeta}
-                  disabled={busy}
-                  aria-label="Save list name"
-                  style={{
-                    borderRadius: 24,
-                    color: "#fff",
-                    background: `linear-gradient(135deg, ${ACCENT}, #ff7f32)`,
-                    boxShadow: `0 0 14px ${ACCENT}66`,
-                    border: "none",
-                    paddingInline: 14,
-                  }}
-                >
-                  <i className="fas fa-check" />
-                </button>
-              </>
-            )}
-          </div>
-
-          <Link href="/nutrition-home" className="btn btn-bxkr-outline btn-sm" style={{ borderRadius: 24 }}>
-            <i className="fas fa-arrow-left" /> Back
-          </Link>
-        </div>
+        <PageIntro eyebrow="Your fuel" title={listMeta?.name || "Shopping list"} description="Add food and recipes to your list."
+          actions={<><Link href="/shopping" className={introActionClass}>All lists</Link><Link href="/nutrition-home" className={introActionClass}>Nutrition</Link></>} />
 
         {msg && <div className="alert alert-info">{msg}</div>}
 
+        {status === "unauthenticated" ? (
+          <div className="futuristic-card p-3">Sign in to view this shopping list.</div>
+        ) : listsError || itemsError || mealsError ? (
+          <div className="futuristic-card p-3" role="alert">Unable to load this shopping list. <button type="button" className="ia-btn ia-btn-muted" onClick={() => { void mutateListMeta(); void mutateItems(); void mutateMeals(); }}>Try again</button></div>
+        ) : !listId || !listsResp || !itemsResp || !mealsResp ? (
+          <div className="futuristic-card p-3" role="status">Loading shopping list…</div>
+        ) : !listMeta ? (
+          <div className="futuristic-card p-3">This shopping list was not found.</div>
+        ) : <>
+        <div className="futuristic-card p-3 mb-3">
+          {!editingName ? (
+            <button type="button" className="ia-btn ia-btn-muted" onClick={() => { setName(listMeta.name); setEditingName(true); }}>Rename list</button>
+          ) : (
+            <div className="d-flex flex-wrap gap-2">
+              <input className="form-control" value={name} onChange={(e) => setName(e.target.value)} aria-label="List name" style={{ flex: "1 1 180px", minWidth: 0 }} />
+              <button type="button" className="ia-btn ia-btn-primary" onClick={saveMeta} disabled={busy || !name.trim()}>Save name</button>
+              <button type="button" className="ia-btn ia-btn-muted" onClick={() => setEditingName(false)} disabled={busy}>Cancel</button>
+            </div>
+          )}
+        </div>
         {/* Tile: Add Recipe to List (filtered + searchable) */}
         <div className="futuristic-card p-3 mb-3">
           <h6 className="mb-2" style={{ fontWeight: 700 }}>Add Recipe</h6>
@@ -236,41 +212,34 @@ export default function ShoppingListDetailPage() {
             {(["breakfast", "lunch", "dinner", "snack"] as const).map((mt) => (
               <button
                 key={mt}
-                className="btn-bxkr-outline btn-sm text-capitalize"
+                type="button"
+                className={`ia-btn ${recipeMealType === mt ? "ia-btn-primary" : "ia-btn-muted"} text-capitalize`}
                 aria-pressed={recipeMealType === mt}
-                onClick={() => setRecipeMealType(mt)}
-                style={{
-                  borderRadius: 24,
-                  ...(recipeMealType === mt
-                    ? {
-                        color: "#fff",
-                        background: `linear-gradient(135deg, ${ACCENT}, #ff7f32)`,
-                        boxShadow: `0 0 14px ${ACCENT}66`,
-                        border: "none",
-                      }
-                    : {}),
-                }}
+                onClick={() => { setRecipeMealType(mt); setSelectedRecipeId(""); }}
               >
                 {mt}
               </button>
             ))}
           </div>
+          {recipesError && <div className="ia-inline-note-error mb-2" role="alert">Unable to load recipes. <button type="button" className="ia-btn ia-btn-muted" onClick={() => void retryRecipes()}>Try again</button></div>}
 
           {/* Search + dropdown + people + add */}
           <div className="d-flex flex-wrap align-items-end" style={{ gap: 8 }}>
             <input
               className="form-control"
+              aria-label="Search recipes"
               placeholder="Search recipe…"
               value={recipeSearch}
-              onChange={(e) => setRecipeSearch(e.target.value)}
-              style={{ minWidth: 220, flex: 1 }}
+              onChange={(e) => { setRecipeSearch(e.target.value); setSelectedRecipeId(""); }}
+              style={{ minWidth: 0, flex: "1 1 200px" }}
             />
             <select
               className="form-select"
               value={selectedRecipeId}
               onChange={(e) => setSelectedRecipeId(e.target.value)}
-              style={{ minWidth: 240 }}
+              style={{ minWidth: 0, flex: "1 1 200px" }}
               aria-label="Select recipe"
+              disabled={!recipesResp || !!recipesError}
             >
               <option value="">Select a recipe…</option>
               {recipeOptions.map((r) => (
@@ -290,17 +259,10 @@ export default function ShoppingListDetailPage() {
               aria-label="People"
             />
             <button
-              className="btn btn-sm"
+              type="button"
+              className="ia-btn ia-btn-primary"
               onClick={addRecipe}
-              disabled={busy || !selectedRecipeId}
-              style={{
-                borderRadius: 24,
-                color: "#fff",
-                background: `linear-gradient(135deg, ${ACCENT}, #ff7f32)`,
-                boxShadow: `0 0 14px ${ACCENT}66`,
-                border: "none",
-                paddingInline: 14,
-              }}
+              disabled={busy || !selectedRecipeId || !!recipesError || !recipeOptions.some((recipe) => recipe.id === selectedRecipeId)}
             >
               Add Recipe
             </button>
@@ -316,13 +278,15 @@ export default function ShoppingListDetailPage() {
           <div className="d-flex flex-wrap align-items-end" style={{ gap: 8 }}>
             <input
               className="form-control"
+              aria-label="Food name"
               placeholder="Food name"
               value={foodName}
               onChange={(e) => setFoodName(e.target.value)}
-              style={{ minWidth: 180, flex: 1 }}
+              style={{ minWidth: 0, flex: "1 1 180px" }}
             />
             <input
               className="form-control"
+              aria-label="Food quantity"
               placeholder="Qty"
               value={foodQty}
               onChange={(e) => setFoodQty(e.target.value)}
@@ -330,23 +294,17 @@ export default function ShoppingListDetailPage() {
             />
             <input
               className="form-control"
+              aria-label="Food unit"
               placeholder="Unit"
               value={foodUnit}
               onChange={(e) => setFoodUnit(e.target.value)}
               style={{ width: 120 }}
             />
             <button
-              className="btn btn-sm"
+              type="button"
+              className="ia-btn ia-btn-primary"
               onClick={addFood}
               disabled={busy || !foodName.trim()}
-              style={{
-                borderRadius: 24,
-                color: "#fff",
-                background: `linear-gradient(135deg, ${ACCENT}, #ff7f32)`,
-                boxShadow: `0 0 14px ${ACCENT}66`,
-                border: "none",
-                paddingInline: 14,
-              }}
             >
               Add Food
             </button>
@@ -406,6 +364,7 @@ export default function ShoppingListDetailPage() {
             </ul>
           )}
         </div>
+        </>}
       </main>
       <BottomNav />
     </>

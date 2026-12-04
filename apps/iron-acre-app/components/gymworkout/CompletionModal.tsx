@@ -1,7 +1,6 @@
 // File: components/gymworkout/CompletionModal.tsx
 
 import React from "react";
-import { GREEN } from "./utils";
 
 type CompletionModalProps = {
   open: boolean;
@@ -52,21 +51,22 @@ export default function CompletionModal({
     <div
       role="dialog"
       aria-modal="true"
+      aria-labelledby="gym-completion-title"
       className="position-fixed top-0 start-0 w-100 h-100"
       style={{ background: "rgba(0,0,0,0.65)", zIndex: 1050 }}
       onClick={(e) => {
-        if ((e.target as HTMLElement).dataset?.scrim === "1") onClose();
+        if (!submitting && (e.target as HTMLElement).dataset?.scrim === "1") onClose();
       }}
       data-scrim="1"
     >
       <div
         className="position-absolute top-50 start-50 translate-middle"
-        style={{ width: "92vw", maxWidth: 520 }}
+        style={{ width: "92vw", maxWidth: 520, maxHeight: "90dvh", overflowY: "auto" }}
       >
         <div className="futuristic-card p-3" onClick={(e) => e.stopPropagation()}>
           {/* Header */}
           <div className="d-flex align-items-center justify-content-between">
-            <h5 className="m-0">
+            <h5 id="gym-completion-title" className="m-0">
               {isEditing ? "Edit workout" : "Complete workout"}
             </h5>
 
@@ -74,6 +74,9 @@ export default function CompletionModal({
               className="btn btn-sm btn-outline-light"
               style={{ borderRadius: 999 }}
               onClick={onClose}
+              type="button"
+              aria-label="Close completion dialog"
+              disabled={submitting}
             >
               ✕
             </button>
@@ -90,8 +93,9 @@ export default function CompletionModal({
           <div className="d-flex flex-column gap-2 mt-3">
             {/* Difficulty */}
             <div>
-              <label className="form-label small text-dim mb-1">Difficulty</label>
+              <label htmlFor="completion-difficulty" className="form-label small text-dim mb-1">Difficulty</label>
               <select
+                id="completion-difficulty"
                 className="form-select"
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
@@ -106,10 +110,11 @@ export default function CompletionModal({
             {/* Calories + Duration row */}
             <div className="d-flex gap-2">
               <div style={{ flex: 1 }}>
-                <label className="form-label small text-dim mb-1">
+                <label htmlFor="completion-calories" className="form-label small text-dim mb-1">
                   Calories
                 </label>
                 <input
+                  id="completion-calories"
                   className="form-control"
                   type="number"
                   inputMode="decimal"
@@ -121,10 +126,11 @@ export default function CompletionModal({
               </div>
 
               <div style={{ flex: 1 }}>
-                <label className="form-label small text-dim mb-1">
+                <label htmlFor="completion-duration" className="form-label small text-dim mb-1">
                   Duration
                 </label>
                 <input
+                  id="completion-duration"
                   className="form-control"
                   type="number"
                   inputMode="decimal"
@@ -138,8 +144,9 @@ export default function CompletionModal({
 
             {/* Notes */}
             <div>
-              <label className="form-label small text-dim mb-1">Notes</label>
+              <label htmlFor="completion-notes" className="form-label small text-dim mb-1">Notes</label>
               <textarea
+                id="completion-notes"
                 className="form-control"
                 rows={2}
                 placeholder="Anything to note…"
@@ -161,15 +168,8 @@ export default function CompletionModal({
             </button>
 
             <button
-              className="btn"
-              style={{
-                borderRadius: 24,
-                background: GREEN,
-                color: "#0b0f14",
-                fontWeight: 700,
-                paddingLeft: 16,
-                paddingRight: 16,
-              }}
+              type="button"
+              className="ia-btn ia-btn-primary"
               onClick={onSave}
               disabled={submitting}
             >
