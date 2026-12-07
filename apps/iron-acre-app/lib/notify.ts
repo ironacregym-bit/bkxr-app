@@ -117,12 +117,15 @@ async function pushInAppViaApi(email: string, payload: InAppPayload) {
 
   await fetch(`${NEXT_BASE}/api/notify/emit`, {
     method: "POST",
+    redirect: "error",
     headers: {
       "Content-Type": "application/json",
       "x-internal-key": process.env.CRON_KEY || "",
     },
     body: JSON.stringify({ email: safeEmail, ...payload }),
-  }).catch(() => null);
+  }).then((response) => {
+    if (!response.ok) console.error("[notify] API delivery failed:", response.status);
+  }).catch((error) => console.error("[notify] API delivery failed:", error));
 }
 
 async function pushInApp(email: string, payload: InAppPayload) {

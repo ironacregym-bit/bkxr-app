@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../auth/[...nextauth]";
+import { completionQuerySchema, matchesSessionEmail } from "../../../lib/completion-query";
 
 /** Safely normalise any Firestore/Date-like value to ISO string */
 function isoFromAny(v: any): string | null {
@@ -14,13 +15,6 @@ function isoFromAny(v: any): string | null {
   } catch {
     return null;
   }
-}
-
-/** Clamp and parse number param */
-function clampInt(n: any, min: number, max: number, fallback: number): number {
-  const v = Number(n);
-  if (!Number.isFinite(v)) return fallback;
-  return Math.min(max, Math.max(min, Math.floor(v)));
 }
 
 /** Build start/end Date for Y-M-D */
@@ -43,27 +37,26 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).end(`Method ${req.method} Not Allowed`);
   }
 
-  const email = typeof req.query.email === "string" ? req.query.email : undefined;
-  const workout_id = typeof req.query.workout_id === "string" ? req.query.workout_id : undefined;
-
-  const from = (req.query.from as string | undefined)?.trim();
-  const to = (req.query.to as string | undefined)?.trim();
-  const user_email_param = (req.query.user_email as string | undefined)?.trim();
-
-  const cursorId = (req.query.cursor as string | undefined)?.trim() || null;
-  const limit = clampInt(req.query.limit, 1, 500, 200);
-
-  const summary = (req.query.summary as string | undefined)?.toLowerCase();
-  const dateYMD = (req.query.date as string | undefined)?.trim();
-  const plannedId = (req.query.planned_workout_id as string | undefined)?.trim();
+  const session = await getServerSession(req, res, authOptions);
+  const email = session?.user?.email?.trim().toLowerCase();
+  if (!email) return res.status(401).json({ error: "Unauthorized" });
+  const parsed = completionQuerySchema.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid completion query" });
+  const { workout_id, from, to, summary, date: dateYMD, planned_workout_id: plannedId, cursor: cursorId } = parsed.data;
+  const limit = parsed.data.limit ?? 200;
+  if (!matchesSessionEmail(parsed.data.email, email) || !matchesSessionEmail(parsed.data.user_email, email)) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+  res.setHeader("Cache-Control", "no-store");
 
   // ---- MODE A: Point-check: "did I complete this workout?"
-  if (email && workout_id && !from && !to && !summary) {
+  if (parsed.data.email && workout_id && !from && !to && !summary) {
     try {
       const compositeId = `${email}_${workout_id}`;
       const legacyDoc = await firestore.collection(COLLECTION).doc(compositeId).get();
 
-      if (legacyDoc.exists) {
+      if (legacyDoc.exists && String(legacyDoc.data()?.user_email || "").trim().toLowerCase() === email &&
+          legacyDoc.data()?.workout_id === workout_id) {
         return res.status(200).json({
           completed: true,
           entry: { id: legacyDoc.id, ...(legacyDoc.data() as any) },
@@ -91,9 +84,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // ---- MODE C: Day summary for Daily Tasks
   if (summary === "day" && dateYMD) {
     try {
-      const session = await getServerSession(req, res, authOptions);
-      if (!session?.user?.email) return res.status(401).json({ error: "Unauthorized" });
-      const effectiveEmail = user_email_param || session.user.email;
+      const effectiveEmail = email;
 
       const range = dayRange(dateYMD);
       if (!range) return res.status(400).json({ error: "Invalid date" });
@@ -198,12 +189,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   // ---- MODE B: Range listing for a user (from/to [+ user_email])
   try {
-    const session = await getServerSession(req, res, authOptions);
-    if (!session?.user?.email) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-
-    const effectiveEmail = user_email_param || session.user.email;
+    const effectiveEmail = email;
 
     let fromDate: Date | null = null;
     let toDate: Date | null = null;
@@ -238,7 +224,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (cursorId) {
       const cursorDoc = await firestore.collection(COLLECTION).doc(cursorId).get();
-      if (cursorDoc.exists) q = q.startAfter(cursorDoc);
+      if (!cursorDoc.exists || String(cursorDoc.data()?.user_email || "").trim().toLowerCase() !== email) {
+        return res.status(400).json({ error: "Invalid cursor" });
+      }
+      q = q.startAfter(cursorDoc);
     }
 
     q = q.limit(limit);
@@ -250,6 +239,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const completedIso = isoFromAny(c.completed_date) || isoFromAny(c.started_at) || isoFromAny(c.created_at);
 
       return {
+        ...c,
         id: c.id,
         user_email: c.user_email || null,
 
@@ -269,8 +259,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         started_at: isoFromAny(c.started_at),
         created_at: isoFromAny(c.created_at),
         updated_at: isoFromAny(c.updated_at),
-
-        ...c,
       };
     });
 

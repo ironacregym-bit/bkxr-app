@@ -37,9 +37,12 @@ async function emitEmail(
 
   await fetch(`${BASE}/api/notify/emit`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    redirect: "error",
+    headers: { "Content-Type": "application/json", "x-internal-key": process.env.CRON_KEY || "" },
     body: JSON.stringify({ event, email, context, force }),
-  }).catch(() => null);
+  }).then((response) => {
+    if (!response.ok) console.error("[billing/webhook] notification failed:", response.status);
+  }).catch((error) => console.error("[billing/webhook] notification failed:", error));
 }
 
 async function notifyAdmins(event: string, context: Record<string, any> = {}) {
@@ -74,14 +77,17 @@ async function emitUpgradeCta(email: string) {
 
   await fetch(`${BASE}/api/notify/emit`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    redirect: "error",
+    headers: { "Content-Type": "application/json", "x-internal-key": process.env.CRON_KEY || "" },
     body: JSON.stringify({
       event: "upgrade_cta",
       email,
       context: { reason: "subscription_status" },
       force: false,
     }),
-  }).catch(() => null);
+  }).then((response) => {
+    if (!response.ok) console.error("[billing/webhook] notification failed:", response.status);
+  }).catch((error) => console.error("[billing/webhook] notification failed:", error));
 }
 
 function currentMonth() {

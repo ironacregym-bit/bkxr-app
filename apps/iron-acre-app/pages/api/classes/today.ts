@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient";
+import { z } from "zod";
 
 function startOfDay(d: Date): Date {
   const x = new Date(d);
@@ -17,11 +18,19 @@ function endOfDay(d: Date): Date {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
   try {
     const session = await getServerSession(req, res, authOptions);
     if (!session?.user?.email) return res.status(401).json({ error: "Unauthorized" });
 
-    const email = (req.query.email as string) || session.user.email;
+    const parsed = z.object({ email: z.string().trim().email().optional() }).strict().safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid query" });
+    const email = session.user.email.trim().toLowerCase();
+    if (parsed.data.email && parsed.data.email.toLowerCase() !== email) return res.status(403).json({ error: "Forbidden" });
+    res.setHeader("Cache-Control", "no-store");
 
     // Pull recent bookings for this user (cheap), then join sessions and filter to today
     const bookingsSnap = await firestore

@@ -58,9 +58,10 @@ const BASE =
 async function emitCongrats(email: string, checkinIso: string) {
   if (!BASE) return;
   try {
-    await fetch(`${BASE}/api/notify/emit`, {
+    const response = await fetch(`${BASE}/api/notify/emit`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      redirect: "error",
+      headers: { "Content-Type": "application/json", "x-internal-key": process.env.CRON_KEY || "" },
       body: JSON.stringify({
         event: "friday_checkin_congrats",
         email,
@@ -68,8 +69,9 @@ async function emitCongrats(email: string, checkinIso: string) {
         force: false,
       }),
     });
-  } catch {
-    // non-fatal
+    if (!response.ok) console.error("[checkins/weekly] notification failed:", response.status);
+  } catch (error) {
+    console.error("[checkins/weekly] notification failed:", error);
   }
 }
 

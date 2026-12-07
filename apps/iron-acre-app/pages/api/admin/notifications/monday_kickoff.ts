@@ -11,7 +11,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  if (CRON_KEY && req.headers["x-cron-key"] !== CRON_KEY) {
+  if (!CRON_KEY?.trim() || req.headers["x-cron-key"] !== CRON_KEY) {
     return res.status(403).json({ error: "Forbidden" });
   }
 
@@ -24,9 +24,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const email = doc.id;
       if (!email) continue;
       try {
-        await fetch(`${BASE}/api/notify/emit`, {
+        const response = await fetch(`${BASE}/api/notify/emit`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          redirect: "error",
+          headers: { "Content-Type": "application/json", "x-internal-key": CRON_KEY },
           body: JSON.stringify({
             event: "monday_kickoff",
             email,
@@ -34,6 +35,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             force: false
           }),
         });
+        if (!response.ok) throw new Error(`Notification failed (${response.status})`);
         success++;
       } catch {
         failed++;

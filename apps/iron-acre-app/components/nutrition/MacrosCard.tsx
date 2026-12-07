@@ -68,10 +68,9 @@ export default function MacrosCard({
 }) {
   return (
     <section className="ia-tile ia-tile-pad mb-3">
-      <div className="ia-kicker mb-2">Today’s progress</div>
+      <div className="ia-kicker mb-2">Daily progress</div>
 
-      {/* Single row: calories ring + mini rings on same row */}
-      <div className="d-flex align-items-center" style={{ gap: 14 }}>
+      <div className="ia-nutrition-progress">
         <div style={{ width: 120, height: 120, position: "relative", flex: "0 0 auto" }}>
           <CircularProgressbar
             value={clampPct(progress.calories)}
@@ -98,12 +97,12 @@ export default function MacrosCard({
               {fmt0(totals.calories)}
             </div>
             <div className="text-dim" style={{ fontSize: 11, marginTop: 2 }}>
-              / {fmt0(goals.calories)} cal
+              / {fmt0(goals.calories)} kcal
             </div>
           </div>
         </div>
 
-        <div className="d-flex flex-column" style={{ gap: 10, minWidth: 0 }}>
+        <div className="ia-nutrition-macros">
           <MiniRing
             label="Protein"
             color={COLORS.protein}

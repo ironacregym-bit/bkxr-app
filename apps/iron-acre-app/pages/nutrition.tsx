@@ -23,11 +23,15 @@ import { NUTRITION_COLORS as COLORS } from "../components/nutrition/nutritionThe
 import AIImportButton from "../components/nutrition/AIImportButton";
 import AIImportModal from "../components/nutrition/AIImportModal";
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = async (url: string) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Request failed (${response.status})`);
+  return response.json();
+};
 const meals = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
 
 function ymd(d: Date) {
-  return d.toISOString().slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function dayMinus(d: Date, days: number) {
@@ -116,7 +120,7 @@ type SaveMealModalState = {
 };
 
 export default function NutritionPage() {
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const router = useRouter();
 
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -125,12 +129,14 @@ export default function NutritionPage() {
     const q = router.query.date;
     if (!q) return;
 
-    const parsed = new Date(String(q));
-    if (!isNaN(parsed.getTime())) setSelectedDate(parsed);
+    if (typeof q !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(q)) return;
+    const [year, month, day] = q.split("-").map(Number);
+    const parsed = new Date(year, month - 1, day);
+    if (ymd(parsed) === q) setSelectedDate(parsed);
   }, [router.query.date]);
 
   const formattedDate = useMemo(() => ymd(selectedDate), [selectedDate]);
-  const todayKey = useMemo(() => ymd(new Date()), []);
+  const todayKey = ymd(new Date());
   const canGoNext = formattedDate < todayKey;
 
   const goPrevDay = () => setSelectedDate((d) => dayMinus(d, 1));
@@ -144,7 +150,10 @@ export default function NutritionPage() {
     ? `/api/nutrition/logs?date=${formattedDate}`
     : null;
 
-  const { data: logsData } = useSWR<LogsResponse>(swrKey, fetcher);
+  const { data: logsData, error: logsError, isLoading: logsLoading, mutate: reloadLogs } = useSWR<LogsResponse>(swrKey, fetcher);
+  const invalidLogs = Boolean(logsData && !Array.isArray(logsData.entries));
+  const [diaryError, setDiaryError] = useState("");
+  const savingEntry = useRef(false);
 
   const savedMealsKey = session?.user?.email
     ? "/api/nutrition/saved-meals?limit=10"
@@ -152,6 +161,7 @@ export default function NutritionPage() {
 
   const {
     data: savedMealsData,
+    error: savedMealsError,
     mutate: mutateSavedMeals,
     isLoading: savedMealsLoading,
   } = useSWR<SavedMealsResponse>(savedMealsKey, fetcher, {
@@ -163,7 +173,7 @@ export default function NutritionPage() {
     return Array.isArray(savedMealsData?.meals) ? savedMealsData.meals : [];
   }, [savedMealsData]);
 
-  const { data: profile } = useSWR<UserProfile>(
+  const { data: profile, error: profileError } = useSWR<UserProfile>(
     session?.user?.email
       ? `/api/profile?email=${encodeURIComponent(session.user.email as string)}`
       : null,
@@ -183,7 +193,7 @@ export default function NutritionPage() {
   };
 
   const totals: MacroTotals = useMemo(() => {
-    const entries = logsData?.entries || [];
+    const entries = Array.isArray(logsData?.entries) ? logsData.entries : [];
 
     return entries.reduce(
       (acc: MacroTotals, e: NutritionEntry) => {
@@ -443,11 +453,11 @@ export default function NutritionPage() {
       fatPerServing: null,
     };
   
-    await addEntry(
+    const saved = await addEntry(
       "Snack",
       food
     );
-  
+    if (!saved) return;
     setAiImportOpen(false);
     setAiImportResult(null);
   }
@@ -455,7 +465,13 @@ export default function NutritionPage() {
 
   
   const addEntry = async (meal: string, food: Food) => {
-    if (!session?.user?.email) return signIn("google");
+    if (!session?.user?.email) {
+      void signIn("google");
+      return false;
+    }
+    if (savingEntry.current) return false;
+    savingEntry.current = true;
+    setDiaryError("");
 
     const payload: any = {
       date: formattedDate,
@@ -491,10 +507,13 @@ export default function NutritionPage() {
       });
 
       if (!res.ok) throw new Error("Failed to save");
-    } catch {
-      // Revalidate below.
+    } catch (error) {
+      console.error("[nutrition/add-entry]", error);
+      setDiaryError("Could not save this food. Check your connection and try again.");
+      return false;
     } finally {
-      if (swrKey) mutate(swrKey);
+      savingEntry.current = false;
+      if (swrKey) void mutate(swrKey);
     }
 
     setSelectedFood(null);
@@ -502,6 +521,7 @@ export default function NutritionPage() {
     setResults([]);
     setUsingServing("per100");
     setSheetMeal(null);
+    return true;
   };
 
   async function addSavedMealToLog(targetMeal: string, savedMeal: SavedMeal) {
@@ -576,7 +596,7 @@ export default function NutritionPage() {
       setSheetMeal(null);
     } catch (err: any) {
       console.error("[nutrition/add-saved-meal]", err?.message || err);
-      alert("Failed to add saved meal. Please try again.");
+      alert("Some foods may have been added before the meal failed. Check your diary before retrying.");
 
       if (swrKey) mutate(swrKey);
     } finally {
@@ -624,7 +644,7 @@ export default function NutritionPage() {
       };
     }
 
-    const entries = (logsData?.entries || []).filter(
+    const entries = (Array.isArray(logsData?.entries) ? logsData.entries : []).filter(
       (entry) => entry.meal === saveMealModal.meal
     );
 
@@ -756,12 +776,17 @@ export default function NutritionPage() {
   }
   const removeEntry = async (id: string) => {
     if (!confirm("Remove this entry?")) return;
-
-    await fetch(`/api/nutrition/logs?id=${encodeURIComponent(id)}&date=${formattedDate}`, {
-      method: "DELETE",
-    });
-
-    if (swrKey) mutate(swrKey);
+    setDiaryError("");
+    try {
+      const response = await fetch(`/api/nutrition/logs?id=${encodeURIComponent(id)}&date=${formattedDate}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error(`Delete failed (${response.status})`);
+      if (swrKey) await mutate(swrKey);
+    } catch (error) {
+      console.error("[nutrition/remove-entry]", error);
+      setDiaryError("Could not remove this food. Please try again.");
+    }
   };
 
   return (
@@ -769,7 +794,7 @@ export default function NutritionPage() {
       <GlobalNumericFocus />
 
       <main className="container py-3 ia-nutrition-page">
-        <PageIntro eyebrow="Your fuel" title="Food diary" description={formattedDate}>
+        <PageIntro eyebrow="Your fuel" title="Food diary" description={mounted ? formattedDate : ""}>
           <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" className="ia-btn ia-btn-muted" onClick={goPrevDay}>
             ← Previous
@@ -798,6 +823,21 @@ export default function NutritionPage() {
           </div>
         </PageIntro>
 
+        {diaryError && !sheetMeal && <div role="alert" className="ia-inline-note-error mb-3">{diaryError}</div>}
+        {profileError && <div role="alert" className="ia-inline-note-error mb-3">Could not load your nutrition targets. Default targets are shown.</div>}
+        {logsError || invalidLogs ? (
+          <div className="ia-tile ia-tile-pad mb-3" role="alert">
+            <p>Could not load your food diary. Please try again.</p>
+            <button type="button" className="ia-btn ia-btn-outline" onClick={() => void reloadLogs()}>Retry</button>
+          </div>
+        ) : logsLoading || (swrKey && !logsData) ? (
+          <div className="ia-tile ia-tile-pad mb-3" role="status">Loading your food diary…</div>
+        ) : sessionStatus === "loading" ? (
+          <div className="ia-tile ia-tile-pad mb-3" role="status">Loading your food diary…</div>
+        ) : !swrKey ? (
+          <div className="ia-tile ia-tile-pad mb-3">Sign in to view your food diary.</div>
+        ) : (
+          <>
         <MacrosCard totals={totals} goals={goals} progress={progress} />
         <div
           className="d-flex justify-content-end mb-3"
@@ -827,6 +867,8 @@ export default function NutritionPage() {
           }}
           onRemoveEntry={removeEntry}
         />
+          </>
+        )}
       </main>
 
       <AddFoodSheet
@@ -837,6 +879,8 @@ export default function NutritionPage() {
         results={results}
         loading={loadingSearch}
         searchError={searchError}
+        diaryError={diaryError}
+        savedMealsError={Boolean(savedMealsError)}
         favourites={favourites}
         savedMeals={savedMeals}
         loadingSavedMeals={savedMealsLoading}
@@ -854,6 +898,7 @@ export default function NutritionPage() {
         }}
         onClose={() => {
           cancelSearch();
+          setDiaryError("");
           setSheetMeal(null);
           setSelectedFood(null);
           setQuery("");

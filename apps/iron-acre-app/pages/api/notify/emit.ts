@@ -7,10 +7,15 @@ import { renderTemplateStrings } from "../../../lib/notifications/render";
 import { writeUserNotification } from "../../../lib/notifications/store";
 import { sendPushIfOptedIn } from "../../../lib/notifications/push";
 import { sendEmailIfOptedIn } from "../../../lib/notifications/email";
+import { isTrustedAdmin } from "../../../lib/trusted-admin";
+import { z } from "zod";
 
-const SYSTEM_EVENTS = new Set([
-  "class_booking_confirmed",
-]);
+const requestSchema = z.object({
+  event: z.string().trim().min(1).max(100).regex(/^[A-Za-z0-9_-]+$/),
+  email: z.string().email().max(254).optional(),
+  context: z.record(z.string().max(200), z.unknown()).optional().default({}),
+  force: z.boolean().optional().default(false),
+}).strict();
 
 function onboardingComplete(user: any): boolean {
   const h = Number(user?.height_cm);
@@ -39,23 +44,22 @@ function escapeHtml(s: string) {
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") return res.status(405).end("Method Not Allowed");
 
-  const b = req.body || {};
-  const event = String(b.event || "").trim();
-  const context = b.context || {};
-  const userEmail = String(b.email || "").trim().toLowerCase();
-  const force = !!b.force;
-
-  // ✅ Only require auth for NON system events
-  if (!SYSTEM_EVENTS.has(event)) {
+  const expected = process.env.CRON_KEY;
+  const internal = Boolean(expected?.trim() && req.headers["x-internal-key"] === expected);
+  let actorEmail: string | undefined;
+  if (!internal) {
     const session = await getServerSession(req, res, authOptions);
     if (!session?.user?.email) {
       return res.status(401).json({ error: "Unauthorized" });
     }
+    if (!isTrustedAdmin(session.user.email)) return res.status(403).json({ error: "Forbidden" });
+    actorEmail = session.user.email;
   }
-
-  if (!event || !userEmail) {
-    return res.status(400).json({ error: "Missing event or email" });
-  }
+  const parsed = requestSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid notification request" });
+  const { event, context, force } = parsed.data;
+  const userEmail = (parsed.data.email || actorEmail || "").trim().toLowerCase();
+  if (!userEmail) return res.status(400).json({ error: "Notification recipient required" });
 
   try {
     const userSnap = await firestore.collection("users").doc(userEmail).get();

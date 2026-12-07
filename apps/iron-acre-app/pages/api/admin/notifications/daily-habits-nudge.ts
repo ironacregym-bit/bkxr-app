@@ -8,7 +8,7 @@ function todayIso(d=new Date()){return d.toISOString().slice(0,10);}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (!["GET","POST"].includes(req.method||"")){ res.setHeader("Allow","GET, POST"); return res.status(405).json({error:"Method not allowed"}); }
-  if (CRON_KEY && req.headers["x-cron-key"] !== CRON_KEY) return res.status(403).json({ error: "Forbidden" });
+  if (!CRON_KEY?.trim() || req.headers["x-cron-key"] !== CRON_KEY) return res.status(403).json({ error: "Forbidden" });
 
   const usersSnap=await firestore.collection("users").select().get();
   const today=todayIso(); let targeted=0, emitted=0;
@@ -25,11 +25,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (habitsDone && nutritionLogged) continue;
 
     targeted++;
-    await fetch(`${BASE}/api/notify/emit`,{
+    const response = await fetch(`${BASE}/api/notify/emit`,{
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      redirect:"error",
+      headers:{"Content-Type":"application/json","x-internal-key":CRON_KEY},
       body:JSON.stringify({ event:"daily_habits_nudge", email, context:{ date: today, habitsDone, nutritionLogged }, force:false })
-    }).catch(()=>null);
+    });
+    if (!response.ok) return res.status(502).json({error:"Notification delivery failed",targeted,emitted});
     emitted++;
   }
   return res.status(200).json({ ok:true, targeted, emitted });

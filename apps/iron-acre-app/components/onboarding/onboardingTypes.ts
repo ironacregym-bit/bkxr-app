@@ -75,6 +75,9 @@ export type UsersDoc = {
 
   gym_id?: string | null;
   gym_name?: string | null;
+  requested_user_type?: UserType;
+  requested_gym_id?: string | null;
+  requested_gym_name?: string | null;
 
   billing_plan?: BillingPlan;
   payment_method_type?: PaymentMethodType;

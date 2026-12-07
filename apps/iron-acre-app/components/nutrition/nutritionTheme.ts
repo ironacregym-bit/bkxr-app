@@ -2,10 +2,10 @@
 
 export const NUTRITION_COLORS = {
   // Matches the reference “Kitchen” feel: teal calories, then distinct macro accents.
-  calories: "#2EE6D6", // teal
-  protein: "#7CFF6B",  // neon green
-  carbs: "#6C7CFF",    // indigo/blue
-  fat: "#FF4FA3",      // pink
+  calories: "#f17829",
+  protein: "#ffad75",
+  carbs: "#f4ce90",
+  fat: "#e89a85",
 };
 
-export const NUTRITION_ACCENT = "#2EE6D6"; // used for primary accents in the Nutrition UX
+export const NUTRITION_ACCENT = "#f17829";

@@ -8,7 +8,7 @@ function startOfIsoWeek(d=new Date()){const dt=new Date(Date.UTC(d.getUTCFullYea
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (!["GET","POST"].includes(req.method || "")) { res.setHeader("Allow","GET, POST"); return res.status(405).json({ error: "Method not allowed" }); }
-  if (CRON_KEY && req.headers["x-cron-key"] !== CRON_KEY) return res.status(403).json({ error: "Forbidden" });
+  if (!CRON_KEY?.trim() || req.headers["x-cron-key"] !== CRON_KEY) return res.status(403).json({ error: "Forbidden" });
 
   const usersSnap = await firestore.collection("users").select().get();
   const weekStart = startOfIsoWeek(); const weekStartMs = weekStart.getTime();
@@ -26,11 +26,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (checkedThisWeek) continue;
 
     targeted++;
-    await fetch(`${BASE}/api/notify/emit`, {
+    const response = await fetch(`${BASE}/api/notify/emit`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      redirect: "error",
+      headers: { "Content-Type": "application/json", "x-internal-key": CRON_KEY },
       body: JSON.stringify({ event: "friday_checkin_reminder", email, context: { week_start_iso: weekStart.toISOString() }, force: false }),
-    }).catch(() => null);
+    });
+    if (!response.ok) return res.status(502).json({ error: "Notification delivery failed", targeted, emitted });
     emitted++;
   }
   return res.status(200).json({ ok: true, targeted, emitted });

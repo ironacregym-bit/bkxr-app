@@ -508,10 +508,11 @@ export default function AIWorkoutCoachPage() {
           <section className="ia-tile ia-tile-pad mb-3">
             <div className="d-flex align-items-center mb-4">
               <div
-                className="spinner-border text-success me-3"
+                className="spinner-border me-3"
                 style={{
                   width: 50,
                   height: 50,
+                  color: "var(--ia-btn-primary-bg)",
                 }}
               />
         

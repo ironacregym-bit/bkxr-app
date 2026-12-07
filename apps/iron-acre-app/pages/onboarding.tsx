@@ -210,15 +210,15 @@ export default function OnboardingPage() {
         prev.job_type ??
         getJobTypeFromActivityFactor(Number(data?.activity_factor ?? 1.2)),
 
-      user_type: data?.user_type ?? prev.user_type ?? null,
+      user_type: data?.requested_user_type ?? data?.user_type ?? prev.user_type ?? null,
       membership_status: data?.membership_status ?? prev.membership_status ?? null,
 
       program_id: data?.program_id ?? prev.program_id ?? null,
       program_name: data?.program_name ?? prev.program_name ?? null,
       program_start_mode: data?.program_start_mode ?? prev.program_start_mode ?? "next_monday",
 
-      gym_id: data?.gym_id ?? prev.gym_id ?? null,
-      gym_name: data?.gym_name ?? prev.gym_name ?? null,
+      gym_id: data?.requested_gym_id ?? data?.gym_id ?? prev.gym_id ?? null,
+      gym_name: data?.requested_gym_name ?? data?.gym_name ?? prev.gym_name ?? null,
 
       billing_plan: data?.billing_plan ?? prev.billing_plan ?? null,
       payment_method_type: data?.payment_method_type ?? prev.payment_method_type ?? null,

@@ -119,8 +119,7 @@ export default function ProgrammeAccessStep({
         <div className="mb-3">
           <div className="ia-card-title-compact">When should this programme start?</div>
           <div className="text-dim small mt-1">
-            Default is next Monday so Week 1 starts cleanly. You can start today if you want
-            immediate access.
+            Tell your coach your preferred start. A coach must assign your programme.
           </div>
         </div>
 
@@ -155,7 +154,8 @@ export default function ProgrammeAccessStep({
         <div className="mb-3">
           <div className="ia-card-title-compact">How will you use Iron Acre?</div>
           <div className="text-dim small mt-1">
-            Gym locations are pulled from Firestore.
+            This is a preference, not membership approval. Request access from the More page;
+            staff must approve your membership.
           </div>
         </div>
 

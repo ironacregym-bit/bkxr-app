@@ -2,17 +2,29 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient"; // Firestore client
+import { z } from "zod";
+
+const requestSchema = z.object({
+  email: z.string().email(),
+  name: z.string().max(120).optional().default(""),
+  image: z.string().max(2048).optional().default(""),
+}).strict();
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ ok: false, error: "METHOD_NOT_ALLOWED" });
+  }
   const session = await getServerSession(req, res, authOptions);
   if (!session?.user?.email) {
     return res.status(401).json({ ok: false, error: "UNAUTHENTICATED" });
   }
 
-  const { email, name = "", image = "" } = req.body || {};
-  if (!email || typeof email !== "string") {
-    return res.status(400).json({ ok: false, error: "INVALID_EMAIL" });
-  }
+  const parsed = requestSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ ok: false, error: "INVALID_INPUT" });
+  const email = session.user.email.trim().toLowerCase();
+  if (parsed.data.email.trim().toLowerCase() !== email) return res.status(403).json({ ok: false, error: "FORBIDDEN" });
+  const { name, image } = parsed.data;
 
   try {
     const docRef = firestore.collection("users").doc(email);
@@ -50,8 +62,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     console.error("USER_UPSERT_FAILED:", e.message);
     return res.status(500).json({
       ok: false,
-      error: "USER_UPSERT_FAILED",
-      detail: e?.message
+      error: "USER_UPSERT_FAILED"
     });
   }
 }

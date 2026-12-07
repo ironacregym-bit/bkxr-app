@@ -17,9 +17,12 @@ async function emitEmail(event: string, email: string, context: Record<string, a
   if (!BASE || !email) return;
   await fetch(`${BASE}/api/notify/emit`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    redirect: "error",
+    headers: { "Content-Type": "application/json", "x-internal-key": process.env.CRON_KEY || "" },
     body: JSON.stringify({ event, email, context, force }),
-  }).catch(() => null);
+  }).then((response) => {
+    if (!response.ok) console.error("[payout/request-connect] notification failed:", response.status);
+  }).catch((error) => console.error("[payout/request-connect] notification failed:", error));
 }
 async function notifyAdmins(event: string, context: Record<string, any> = {}) {
   const list = (process.env.NOTIFY_ADMIN_EMAILS || "")

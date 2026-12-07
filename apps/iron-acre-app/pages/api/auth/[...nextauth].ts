@@ -7,6 +7,7 @@ import { FirestoreAdapter } from "@next-auth/firebase-adapter";
 import { cert } from "firebase-admin/app";
 import firestore from "../../../lib/firestoreClient";
 import { generateUniqueReferralCode } from "../../../lib/referrals/generateCode";
+import { isTrustedAdmin } from "../../../lib/trusted-admin";
 
 /* -------------------------------------------------------
    Helpers
@@ -96,14 +97,17 @@ export const authOptions: NextAuthOptions = {
   },
 
   callbacks: {
-    async signIn() {
+    async signIn({ account, profile }) {
+      if (account?.provider === "google") {
+        return (profile as { email_verified?: unknown } | undefined)?.email_verified === true;
+      }
       return true;
     },
 
-    async jwt({ token, account, user }) {
-      if (account) {
-        (token as any).accessToken = (account as any).access_token;
-      }
+    async jwt({ token, user }) {
+      delete token.accessToken;
+      (token as any).role = "user";
+      (token as any).permissions = ["iron-acre"];
 
       if (!token.email && user?.email) {
         token.email = user.email;
@@ -113,12 +117,9 @@ export const authOptions: NextAuthOptions = {
         const snap = await firestore.collection("users").doc(token.email).get();
         const data = snap.exists ? snap.data() ?? {} : {};
       
-        (token as any).role = (data.role as string) || "user";
+        (token as any).role = isTrustedAdmin(token.email) ? "admin" : "user";
         (token as any).gym_id = (data.gym_id as string) || null;
       
-        (token as any).permissions = Array.isArray(data.permissions)
-          ? data.permissions
-          : ["iron-acre"];
       }
 
       return token;
@@ -138,9 +139,6 @@ export const authOptions: NextAuthOptions = {
        (session.user as any).permissions =
          ((token as any).permissions as string[]) || ["iron-acre"];
      }
-   
-     (session as any).accessToken =
-       (token as any).accessToken as string;
    
      return session;
    },

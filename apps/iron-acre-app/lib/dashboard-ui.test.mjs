@@ -62,6 +62,26 @@ const ShoppingDetailPage = (await loadComponent("../pages/shopping/[id].tsx", {
   "../../components/BottomNav": { __esModule: true, default: () => null },
   "../../components/iron-acre/PageIntro": { __esModule: true, default: PageIntro, introActionClass: "intro-action" },
 })).default;
+let nutritionResponses = {};
+let nutritionFetcher;
+const NutritionPage = (await loadComponent("../pages/nutrition.tsx", {
+  "next-auth/react": { useSession: () => ({ status: "authenticated", data: { user: { email: "member@example.test" } } }), signIn: () => {} },
+  "next/router": { useRouter: () => ({ query: {} }) },
+  "swr": { __esModule: true, default: (key, fetcher) => {
+    if (key?.startsWith("/api/nutrition/logs")) { nutritionFetcher = fetcher; return nutritionResponses.logs; }
+    return key?.startsWith("/api/profile") ? nutritionResponses.profile : nutritionResponses.savedMeals;
+  }, mutate: () => {} },
+  "../components/BottomNav": { __esModule: true, default: () => null },
+  "../components/GlobalNumericFocus": { __esModule: true, default: () => null },
+  "../components/iron-acre/PageIntro": { __esModule: true, default: PageIntro },
+  "../components/nutrition/MacrosCard": { __esModule: true, default: () => React.createElement("div", null, "Macro progress") },
+  "../components/nutrition/NutritionMealsCard": { __esModule: true, default: () => React.createElement("div", null, "Meals") },
+  "../components/nutrition/AddFoodSheet": { __esModule: true, default: () => null },
+  "../components/nutrition/BarcodeScannerClient": { __esModule: true, default: () => null },
+  "../components/nutrition/nutritionTheme": { NUTRITION_COLORS: {} },
+  "../components/nutrition/AIImportButton": { __esModule: true, default: () => null },
+  "../components/nutrition/AIImportModal": { __esModule: true, default: () => null },
+})).default;
 const base = {
   title: "Strength day", workout: null, workoutId: "", done: false,
   dateKey: "2026-12-04", weekDays: [], weekStartYMD: "2026-11-30",
@@ -96,6 +116,31 @@ test("nutrition card distinguishes an empty diary from logged entries", () => {
   assert.match(logged, /Open diary/);
 });
 
+test("food diary distinguishes loading and failure from an empty diary", async () => {
+  nutritionResponses = { logs: { isLoading: true, mutate() {} }, profile: {}, savedMeals: {} };
+  let html = renderToStaticMarkup(React.createElement(NutritionPage));
+  assert.match(html, /Loading your food diary/);
+  assert.doesNotMatch(html, /Macro progress|Meals/);
+  nutritionResponses.logs = { error: new Error("failed"), mutate() {} };
+  html = renderToStaticMarkup(React.createElement(NutritionPage));
+  assert.match(html, /Could not load your food diary/);
+  assert.doesNotMatch(html, /Macro progress|Meals/);
+  nutritionResponses.logs = { data: { entries: {} }, mutate() {} };
+  html = renderToStaticMarkup(React.createElement(NutritionPage));
+  assert.match(html, /Could not load your food diary/);
+  nutritionResponses.logs = { data: { entries: [] }, mutate() {} };
+  html = renderToStaticMarkup(React.createElement(NutritionPage));
+  assert.match(html, /Macro progress/);
+  assert.match(html, /Meals/);
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => ({ ok: false, status: 500, json: async () => ({}) });
+    await assert.rejects(() => nutritionFetcher("/api/nutrition/logs"), /500/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("exercise search keeps a selected exercise even when it does not match", () => {
   const exercises = [
     { id: "squat", exercise_name: "Squat", type: "Strength" },
@@ -116,19 +161,10 @@ test("more menu links to the real check-in page and exposes admin to gym staff",
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(MorePage)), /href="\/admin"/);
 });
 
-test("coach chat does not link to an unconfigured phone number", () => {
-  const original = process.env.NEXT_PUBLIC_TRAINER_PHONE;
-  delete process.env.NEXT_PUBLIC_TRAINER_PHONE;
-  try {
-    const unavailable = renderToStaticMarkup(React.createElement(MorePage));
-    assert.match(unavailable, /Coach chat is not configured/);
-    assert.doesNotMatch(unavailable, /wa\.me/);
-    process.env.NEXT_PUBLIC_TRAINER_PHONE = "441234567890";
-    assert.match(renderToStaticMarkup(React.createElement(MorePage)), /https:\/\/wa\.me\/441234567890\?text=Hi%20Coach/);
-  } finally {
-    if (original === undefined) delete process.env.NEXT_PUBLIC_TRAINER_PHONE;
-    else process.env.NEXT_PUBLIC_TRAINER_PHONE = original;
-  }
+test("more menu links to the private coach chat", () => {
+  const html = renderToStaticMarkup(React.createElement(MorePage));
+  assert.match(html, /href="\/coach-chat"/);
+  assert.doesNotMatch(html, /wa\.me/);
 });
 
 test("recipe results distinguish loading, failures and empty results", () => {

@@ -385,20 +385,20 @@ export default function IronAcreHeader({
                 justifyContent: "center",
                 borderRadius: 999,
                 border: bellHasUnread
-                  ? "1px solid rgba(22, 219, 170, 0.34)"
+                  ? "1px solid rgba(241, 120, 41, 0.34)"
                   : notificationsOpen
-                  ? "1px solid rgba(22, 219, 170, 0.24)"
+                  ? "1px solid rgba(241, 120, 41, 0.24)"
                   : "1px solid rgba(255,255,255,0.10)",
                 background: bellHasUnread
-                  ? "rgba(22, 219, 170, 0.12)"
+                  ? "rgba(241, 120, 41, 0.12)"
                   : notificationsOpen
-                  ? "rgba(22, 219, 170, 0.08)"
+                  ? "rgba(241, 120, 41, 0.08)"
                   : "rgba(255,255,255,0.05)",
-                color: bellHasUnread || notificationsOpen ? "#16dbaa" : "#fff",
+                color: bellHasUnread || notificationsOpen ? "#f17829" : "#fff",
                 boxShadow: bellHasUnread
-                  ? "0 0 18px rgba(22, 219, 170, 0.18)"
+                  ? "0 0 18px rgba(241, 120, 41, 0.18)"
                   : notificationsOpen
-                  ? "0 0 12px rgba(22, 219, 170, 0.12)"
+                  ? "0 0 12px rgba(241, 120, 41, 0.12)"
                   : "none",
                 transition: "all 0.2s ease",
                 position: "relative",
@@ -420,14 +420,14 @@ export default function IronAcreHeader({
                     height: 20,
                     padding: "0 6px",
                     borderRadius: 999,
-                    background: "#16dbaa",
-                    color: "#062820",
+                    background: "#f17829",
+                    color: "#1b120c",
                     fontSize: 11,
                     fontWeight: 800,
                     lineHeight: "20px",
                     textAlign: "center",
                     boxShadow:
-                      "0 0 0 2px rgba(10,14,20,0.95), 0 0 12px rgba(22, 219, 170, 0.28)",
+                      "0 0 0 2px rgba(10,14,20,0.95), 0 0 12px rgba(241, 120, 41, 0.28)",
                   }}
                 >
                   {unreadCount > 9 ? "9+" : unreadCount}
@@ -456,13 +456,13 @@ export default function IronAcreHeader({
                 justifyContent: "center",
                 borderRadius: 999,
                 border: profileOpen
-                  ? "1px solid rgba(22, 219, 170, 0.28)"
+                  ? "1px solid rgba(241, 120, 41, 0.28)"
                   : "1px solid rgba(255,255,255,0.10)",
                 background: profileOpen
-                  ? "rgba(22, 219, 170, 0.08)"
+                  ? "rgba(241, 120, 41, 0.08)"
                   : "rgba(255,255,255,0.05)",
-                color: profileOpen ? "#16dbaa" : "#fff",
-                boxShadow: profileOpen ? "0 0 12px rgba(22, 219, 170, 0.12)" : "none",
+                color: profileOpen ? "#f17829" : "#fff",
+                boxShadow: profileOpen ? "0 0 12px rgba(241, 120, 41, 0.12)" : "none",
                 transition: "all 0.2s ease",
                 fontSize: 13,
                 fontWeight: 800,
@@ -555,7 +555,7 @@ export default function IronAcreHeader({
                 fontWeight: 700,
               }}
             >
-              <i className="fas fa-user" style={{ color: "#16dbaa", width: 16 }} />
+              <i className="fas fa-user" style={{ color: "#f17829", width: 16 }} />
               Profile
             </Link>
           
@@ -573,7 +573,7 @@ export default function IronAcreHeader({
                 fontWeight: 700,
               }}
             >
-              <i className="fas fa-rotate-right" style={{ color: "#16dbaa", width: 16 }} />
+              <i className="fas fa-rotate-right" style={{ color: "#f17829", width: 16 }} />
               Redo onboarding
             </Link>
           
@@ -695,17 +695,17 @@ export default function IronAcreHeader({
         @keyframes iaBellPulse {
           0% {
             transform: scale(1);
-            box-shadow: 0 0 0 rgba(22, 219, 170, 0);
+            box-shadow: 0 0 0 rgba(241, 120, 41, 0);
           }
 
           50% {
             transform: scale(1.04);
-            box-shadow: 0 0 22px rgba(22, 219, 170, 0.22);
+            box-shadow: 0 0 22px rgba(241, 120, 41, 0.22);
           }
 
           100% {
             transform: scale(1);
-            box-shadow: 0 0 0 rgba(22, 219, 170, 0);
+            box-shadow: 0 0 0 rgba(241, 120, 41, 0);
           }
         }
       `}</style>

@@ -4,6 +4,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient";
+import { personalQuerySchema } from "../../../lib/personal-query";
+import { isTrustedAdmin } from "../../../lib/trusted-admin";
 
 type Row = {
   date: string;            // ISO
@@ -24,12 +26,6 @@ function num(v: any): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function clampInt(n: any, min: number, max: number, fallback: number): number {
-  const v = Number(n);
-  if (!Number.isFinite(v)) return fallback;
-  return Math.min(max, Math.max(min, Math.floor(v)));
-}
-
 /** Try to pull YYYY-MM-DD from an id like "email__2025-12-12" */
 function ymdFromDocId(id: string): string | null {
   const m = id.match(/__([0-9]{4}-[0-9]{2}-[0-9]{2})$/);
@@ -37,14 +33,21 @@ function ymdFromDocId(id: string): string | null {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
   try {
     const session = await getServerSession(req, res, authOptions);
     if (!session?.user?.email) return res.status(401).json({ error: "Unauthorized" });
 
-    const email = ((req.query.email as string) || session.user.email).trim();
-    const limit = clampInt(req.query.limit, 1, 1000, 180);
-    const from = (req.query.from as string | undefined)?.trim();
-    const to   = (req.query.to as string | undefined)?.trim();
+    const parsed = personalQuerySchema(1000).safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid query" });
+    const actor = session.user.email.trim().toLowerCase();
+    const email = parsed.data.email?.toLowerCase() || actor;
+    if (email !== actor && !isTrustedAdmin(actor)) return res.status(403).json({ error: "Forbidden" });
+    const limit = parsed.data.limit ?? 180;
+    const { from, to } = parsed.data;
 
     // Base query: filter by user; avoid orderBy on non-existent fields
     let q = firestore
@@ -107,7 +110,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     filtered.sort((a, b) => b.date.localeCompare(a.date));
     const results = filtered.slice(0, limit);
 
-    res.setHeader("Cache-Control", "private, max-age=30, stale-while-revalidate=60");
+    res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({ results });
   } catch (err: any) {
     console.error("[checkins/series] error:", err?.message || err);

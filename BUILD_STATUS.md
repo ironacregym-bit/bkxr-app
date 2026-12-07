@@ -78,7 +78,7 @@
 - [x] All workspaces updated to the patched Next.js 14.2.35 release, and
   monorepo output tracing configured under the Next.js 14 experimental options.
 - [x] Iron Acre shared food-catalogue JSON import and curated 500-food CoFID
-  2021 starter file; import is restricted to persisted administrators and
+  2021 starter file; import is restricted to allowlisted administrators and
   must be run manually. Search merges local and Open Food Facts results,
   avoids writing external results on each search, and excludes incomplete
   nutrient data. Nutrition-log creation avoids a redundant Firestore read.
@@ -102,9 +102,47 @@
   only on user action, existing indexed subscriptions are reused, and
   subscription registration is transactional and account-bound. Legacy
   devices need a one-time re-enablement. Signing out disconnects the device.
+- [x] Food diary progress, loading indicators and notification accents use
+  warm-orange styling. Diary loading, saving and removal failures are surfaced;
+  selected diary dates use the device's local calendar.
+- [x] Profile updates, user upserts and completion history are restricted to
+  the signed-in user; profile writes reject role and membership fields.
+- [x] Separate Iron Acre community membership requests, allowlisted staff review,
+  private shared coach inbox, and opt-in monthly leaderboard/rewards added.
+  The new features have focused tests but have not been verified against live
+  Firestore or a real push subscription.
+- [x] The new `IRON_ACRE_ADMIN_EMAILS` server allowlist controls session
+  administrator roles and food imports; verified Google email claims are
+  required and provider access tokens are not exposed in sessions. Legacy
+  staff role values no longer grant admin access.
+- [x] Legacy agent endpoints, workout generation/publication and the selected
+  workout/exercise creation endpoints now require an allowlisted admin.
+  Workout drafts are schema-validated and publication is transactional.
+  Scheduled tasks reject requests when `CRON_KEY` is missing. Notification
+  emission requires a trusted administrator or the internal key.
+- [x] Selected personal-data APIs validate requests and bind reads to the
+  session; nutrition diary paths are validated and class checkout redirects
+  use the configured origin.
 
 ## Outstanding
 
+- [ ] Urgently audit and remediate live gym authorization, existing role and
+  membership records, and affected data. Other legacy membership and role paths
+  have not been secured by the endpoint changes above.
+- [ ] Complete the gym API-by-API audit and tenant migration; email-scoped
+  legacy records do not provide tenant isolation. Establish external, webhook
+  and cron consumers before removing any apparently unused endpoints.
+- [ ] Design and verify guest booking capabilities and checkout ownership;
+  knowing a pending booking ID currently permits checkout creation.
+- [ ] Configure `IRON_ACRE_ADMIN_EMAILS`, `CRON_KEY` and `NEXTAUTH_URL` before
+  release; verify administrators, notifications and push. Inventory existing
+  Firestore indexes, merge and deploy required new indexes, then test the
+  community flow against the deployed services.
+- [ ] Audit and migrate legacy gym memberships, class entitlements and
+  programme assignments. Community approval does not grant those privileges.
+  Audit and migrate legacy workout history before including it in rewards.
+  Leaderboard snapshots can be stale until members refresh; scoring is
+  self-reported and reads all matching new completion records.
 - [ ] Complete the Iron Acre mobile-first redesign of the remaining bespoke
   member and admin workflows, validate existing functionality and measure
   Firestore performance against a deployed environment.

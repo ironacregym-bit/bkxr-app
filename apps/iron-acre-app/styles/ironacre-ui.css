@@ -580,14 +580,14 @@ a {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(22, 219, 170, 0.10);
-  border: 1px solid rgba(22, 219, 170, 0.24);
-  box-shadow: 0 0 22px rgba(22, 219, 170, 0.12);
+  background: rgba(241, 120, 41, 0.10);
+  border: 1px solid rgba(241, 120, 41, 0.24);
+  box-shadow: 0 0 22px rgba(241, 120, 41, 0.12);
 }
 
 .ia-home-loading-icon i {
   font-size: 20px;
-  color: #16dbaa;
+  color: #f17829;
 }
 
 .ia-section-loading {
@@ -699,18 +699,18 @@ a {
 }
 
 .ia-header-bell[data-unread="true"] {
-  border-color: rgba(22, 219, 170, 0.34);
-  background: rgba(22, 219, 170, 0.12);
-  color: #16dbaa;
-  box-shadow: 0 0 16px rgba(22, 219, 170, 0.16);
+  border-color: rgba(241, 120, 41, 0.34);
+  background: rgba(241, 120, 41, 0.12);
+  color: #f17829;
+  box-shadow: 0 0 16px rgba(241, 120, 41, 0.16);
   animation: iaBellPulse 1.8s ease-in-out infinite;
 }
 
 .ia-header-bell[data-active="true"] {
-  border-color: rgba(22, 219, 170, 0.24);
-  background: rgba(22, 219, 170, 0.08);
-  color: #16dbaa;
-  box-shadow: 0 0 10px rgba(22, 219, 170, 0.10);
+  border-color: rgba(241, 120, 41, 0.24);
+  background: rgba(241, 120, 41, 0.08);
+  color: #f17829;
+  box-shadow: 0 0 10px rgba(241, 120, 41, 0.10);
   animation: none;
 }
 
@@ -722,13 +722,13 @@ a {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #16dbaa;
-  color: #062820;
+  background: #f17829;
+  color: #1b120c;
   font-size: 10px;
   font-weight: 800;
   line-height: 18px;
   text-align: center;
-  box-shadow: 0 0 0 2px rgba(10, 14, 20, 0.95), 0 0 10px rgba(22, 219, 170, 0.24);
+  box-shadow: 0 0 0 2px rgba(10, 14, 20, 0.95), 0 0 10px rgba(241, 120, 41, 0.24);
 }
 
 .ia-header-notifications-dropdown {
@@ -748,15 +748,15 @@ a {
 @keyframes iaBellPulse {
   0% {
     transform: scale(1);
-    box-shadow: 0 0 0 rgba(22, 219, 170, 0);
+    box-shadow: 0 0 0 rgba(241, 120, 41, 0);
   }
   50% {
     transform: scale(1.04);
-    box-shadow: 0 0 20px rgba(22, 219, 170, 0.20);
+    box-shadow: 0 0 20px rgba(241, 120, 41, 0.20);
   }
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 rgba(22, 219, 170, 0);
+    box-shadow: 0 0 0 rgba(241, 120, 41, 0);
   }
 }
 
@@ -855,7 +855,7 @@ a {
   margin-top: 4px !important;
 }
 
-/* Generic BXKR button hover corrected to green scheme */
+/* Generic BXKR button hover */
 .btn-bxkr-outline:hover,
 .btn-bxkr-outline:focus {
   background: rgba(255, 255, 255, 0.08) !important;
@@ -866,8 +866,8 @@ a {
 }
 
 .nav-icon:hover {
-  background: rgba(22, 219, 170, 0.12) !important;
-  box-shadow: 0 0 15px rgba(22, 219, 170, 0.20) !important;
+  background: rgba(241, 120, 41, 0.12) !important;
+  box-shadow: 0 0 15px rgba(241, 120, 41, 0.20) !important;
   transform: scale(1.05);
 }
 
@@ -928,7 +928,7 @@ a {
   height: 18px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.25);
-  border-top-color: #16dbaa;
+  border-top-color: #f17829;
   animation: ia-spin 0.8s linear infinite;
   margin-left: 8px;
 }
@@ -1568,6 +1568,26 @@ a {
   padding-bottom: 96px;
 }
 
+.ia-nutrition-progress {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.ia-nutrition-macros {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (min-width: 560px) {
+  .ia-nutrition-macros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1;
+  }
+}
+
 .ia-nutrition-header-copy {
   min-width: 0;
 }
@@ -1903,7 +1923,7 @@ a {
 
 .ia-train-week-card:hover {
   transform: translateY(-1px);
-  border-color: rgba(35, 255, 150, 0.22);
+  border-color: rgba(241, 120, 41, 0.22);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.04),
     0 10px 26px rgba(0, 0, 0, 0.22);
@@ -1932,14 +1952,14 @@ a {
 }
 
 .ia-train-week-day-pill-today {
-  background: rgba(35, 255, 150, 0.11);
-  border-color: rgba(35, 255, 150, 0.26);
-  color: var(--ia-neon, #23ff96);
+  background: rgba(241, 120, 41, 0.11);
+  border-color: rgba(241, 120, 41, 0.26);
+  color: var(--ia-neon, #f17829);
 }
 
 .ia-train-week-day-pill-done {
-  background: rgba(35, 255, 150, 0.09);
-  border-color: rgba(35, 255, 150, 0.18);
+  background: rgba(241, 120, 41, 0.09);
+  border-color: rgba(241, 120, 41, 0.18);
 }
 
 .ia-train-week-status {
@@ -1962,9 +1982,9 @@ a {
 }
 
 .ia-train-week-status-done {
-  background: rgba(35, 255, 150, 0.11);
-  border-color: rgba(35, 255, 150, 0.24);
-  color: var(--ia-neon, #23ff96);
+  background: rgba(241, 120, 41, 0.11);
+  border-color: rgba(241, 120, 41, 0.24);
+  color: var(--ia-neon, #f17829);
 }
 
 .ia-train-week-title {
@@ -1992,9 +2012,9 @@ a {
   border-radius: 999px 999px 0 0;
   background: linear-gradient(
     90deg,
-    rgba(35, 255, 150, 0.95) 0%,
-    rgba(35, 255, 150, 0.28) 60%,
-    rgba(35, 255, 150, 0.03) 100%
+    rgba(241, 120, 41, 0.95) 0%,
+    rgba(241, 120, 41, 0.28) 60%,
+    rgba(241, 120, 41, 0.03) 100%
   );
   opacity: 0.92;
 }
@@ -2002,17 +2022,17 @@ a {
 .ia-train-week-card-done .ia-train-week-accent {
   background: linear-gradient(
     90deg,
-    rgba(35, 255, 150, 0.8) 0%,
-    rgba(35, 255, 150, 0.18) 55%,
-    rgba(35, 255, 150, 0.02) 100%
+    rgba(241, 120, 41, 0.8) 0%,
+    rgba(241, 120, 41, 0.18) 55%,
+    rgba(241, 120, 41, 0.02) 100%
   );
 }
 
 .ia-train-week-card-today {
-  border-color: rgba(35, 255, 150, 0.22);
+  border-color: rgba(241, 120, 41, 0.22);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.03),
-    0 0 0 1px rgba(35, 255, 150, 0.05);
+    0 0 0 1px rgba(241, 120, 41, 0.05);
 }
 /* ─────────────────────────
    Notifications dropdown/feed
@@ -2056,8 +2076,8 @@ a {
 .ia-notifications-count {
   min-width: 30px;
   justify-content: center;
-  background: rgba(22, 219, 170, 0.12);
-  border: 1px solid rgba(22, 219, 170, 0.28);
+  background: rgba(241, 120, 41, 0.12);
+  border: 1px solid rgba(241, 120, 41, 0.28);
   color: #d9fff5;
 }
 
@@ -2066,8 +2086,8 @@ a {
 }
 
 .ia-notifications-push-enabled {
-  background: rgba(22, 219, 170, 0.12);
-  border: 1px solid rgba(22, 219, 170, 0.28);
+  background: rgba(241, 120, 41, 0.12);
+  border: 1px solid rgba(241, 120, 41, 0.28);
   color: #d9fff5;
 }
 
@@ -2093,8 +2113,8 @@ a {
   margin-bottom: 12px;
   border-radius: 18px;
   padding: 14px;
-  background: rgba(22, 219, 170, 0.08);
-  border: 1px solid rgba(22, 219, 170, 0.18);
+  background: rgba(241, 120, 41, 0.08);
+  border: 1px solid rgba(241, 120, 41, 0.18);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
 }
 
@@ -2182,7 +2202,7 @@ a {
 
 .ia-notification-card-unread {
   background: linear-gradient(180deg, rgba(14, 44, 36, 0.82) 0%, rgba(10, 28, 24, 0.88) 100%);
-  border: 1px solid rgba(22, 219, 170, 0.24);
+  border: 1px solid rgba(241, 120, 41, 0.24);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.02) inset,
     0 8px 22px rgba(0, 0, 0, 0.18);
@@ -2196,8 +2216,8 @@ a {
 
 .ia-notification-link:hover .ia-notification-card,
 .ia-notification-card:hover {
-  border-color: rgba(22, 219, 170, 0.24);
-  background: rgba(22, 219, 170, 0.06);
+  border-color: rgba(241, 120, 41, 0.24);
+  background: rgba(241, 120, 41, 0.06);
 }
 
 .ia-notification-dismiss {
@@ -2253,8 +2273,8 @@ a {
 }
 
 .ia-notification-dot-unread {
-  background: #16dbaa;
-  box-shadow: 0 0 0 4px rgba(22, 219, 170, 0.12);
+  background: #f17829;
+  box-shadow: 0 0 0 4px rgba(241, 120, 41, 0.12);
 }
 
 .ia-notification-dot-read {

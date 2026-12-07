@@ -12,6 +12,9 @@ import { buildPrompt } from "../../../lib/agents/buildPrompt";
 import { getAgentModel } from "../../../lib/agents/getAgentModel";
 
 import { saveDraft } from "../../../lib/ai/saveDraft";
+import { requireTrustedAdmin } from "../../../lib/require-trusted-admin";
+import { agentWorkoutSchema } from "../../../lib/agent-workout-schema";
+import { z } from "zod";
 
 import {
   logExecution,
@@ -63,6 +66,21 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+  if (!await requireTrustedAdmin(req, res)) return;
+  const parsed = z.object({
+    classType: z.string().trim().min(1).max(200),
+    classSize: z.number().int().min(1).max(500),
+    duration: z.number().int().min(1).max(600),
+    format: z.string().max(1000),
+    focus: z.string().max(1000),
+    equipmentNotes: z.string().max(4000),
+    requirements: z.string().max(4000),
+  }).strict().safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid workout generation request" });
   const startedAt = new Date();
 
   const executionId =
@@ -79,16 +97,10 @@ export default async function handler(
     format,
     focus,
     requirements,
-  } = req.body || {};
+  } = parsed.data;
 
 
   
-  if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed",
-    });
-  }
-
   try {
     if (!process.env.GEMINI_API_KEY) {
       return res.status(500).json({
@@ -339,16 +351,19 @@ export default async function handler(
           "Invalid JSON returned by model",
       });
 
-      console.error(
-        "[INVALID JSON RESPONSE]",
-        text
-      );
+      console.error("[INVALID JSON RESPONSE]", error);
 
       return res.status(500).json({
         error:
           "Agent returned invalid JSON. Update prompt and try again.",
       });
     }
+
+    const validatedWorkout = agentWorkoutSchema.safeParse(workout);
+    if (!validatedWorkout.success) {
+      return res.status(502).json({ error: "Agent returned an invalid workout. Please try again." });
+    }
+    workout = validatedWorkout.data;
 
     /**
      * Save Draft

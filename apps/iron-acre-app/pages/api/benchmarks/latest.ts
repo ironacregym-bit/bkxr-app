@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient";
+import { personalQuerySchema } from "../../../lib/personal-query";
 
 type Row = { name: string; value: number | null; unit: string | null; date: string };
 
@@ -30,12 +31,20 @@ const PART_LABEL: Record<string, string> = {
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
   try {
     const session = await getServerSession(req, res, authOptions);
     if (!session?.user?.email) return res.status(401).json({ error: "Unauthorized" });
 
-    const email = (req.query.email as string) || session.user.email;
-    const limit = Math.min(Number(req.query.limit || 10), 25);
+    const parsed = personalQuerySchema(25).safeParse(req.query);
+    if (!parsed.success || parsed.data.from || parsed.data.to) return res.status(400).json({ error: "Invalid query" });
+    const email = session.user.email.trim().toLowerCase();
+    if (parsed.data.email && parsed.data.email.toLowerCase() !== email) return res.status(403).json({ error: "Forbidden" });
+    const limit = parsed.data.limit ?? 10;
+    res.setHeader("Cache-Control", "no-store");
 
     // Latest completions marked as benchmark for this user
     const snap = await firestore

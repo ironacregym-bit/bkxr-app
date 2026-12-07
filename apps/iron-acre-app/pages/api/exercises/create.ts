@@ -3,6 +3,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
 import { Timestamp } from "@google-cloud/firestore";
+import { requireTrustedAdmin } from "../../../lib/require-trusted-admin";
+import { z } from "zod";
 
 /**
  * POST /api/exercises/create[?upsert=true]
@@ -31,6 +33,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  if (!await requireTrustedAdmin(req, res)) return;
+  const parsed = z.object({
+    exercise_id: z.string().trim().min(1).max(200).refine((value) => !value.includes("/")).optional(),
+    exercise_name: z.string().trim().min(1).max(200).refine((value) => !value.includes("/")),
+    type: z.string().max(200).optional(),
+    equipment: z.string().max(200).optional(),
+    video_url: z.string().max(2048).optional(),
+    met_value: z.number().finite().nullable().optional(),
+    description: z.string().max(10000).optional(),
+  }).strict().safeParse(req.body);
+  const query = z.object({ upsert: z.enum(["true", "false"]).optional() }).strict().safeParse(req.query);
+  if (!parsed.success || !query.success) return res.status(400).json({ error: "Invalid exercise" });
   try {
     const {
       exercise_id,
@@ -40,7 +54,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       video_url,
       met_value, // number | null
       description,
-    } = req.body || {};
+    } = parsed.data;
 
     // Basic validation
     if (!exercise_name || typeof exercise_name !== "string") {

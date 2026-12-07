@@ -8,7 +8,10 @@
     "typecheck": "tsc --noEmit",
     "test:food-catalog": "node --test lib/food-catalog.test.mjs lib/food-import.test.mjs",
     "test:dashboard-ui": "node --test lib/dashboard-ui.test.mjs",
-    "test:push": "node --test lib/push-notifications.test.mjs"
+    "test:member-endpoints": "node --test lib/member-endpoints.test.mjs",
+    "test:security-boundaries": "node --test lib/security-boundaries.test.mjs",
+    "test:push": "node --test lib/push-notifications.test.mjs",
+    "test:community": "node --test lib/community.test.mjs"
   },
   "dependencies": {
     "@pt/email-engine": "*",
@@ -16,7 +19,6 @@
     "@google-cloud/firestore": "^7.7.0",
     "@google/genai": "^1.13.0",
     "@next-auth/firebase-adapter": "2.0.1",
-    "@sparticuz/chromium": "^143.0.4",
     "@zxing/browser": "^0.1.4",
     "ai": "^5.0.70",
     "chart.js": "^4.4.1",
@@ -28,7 +30,6 @@
     "next": "14.2.35",
     "next-auth": "^4.24.7",
     "nodemailer": "^7.0.1",
-    "playwright-core": "^1.42.1",
     "react": "18.3.1",
     "react-circular-progressbar": "^2.1.0",
     "react-chartjs-2": "^5.2.0",

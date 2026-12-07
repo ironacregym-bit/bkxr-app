@@ -12,11 +12,12 @@ import firestore from "../../../../lib/firestoreClient";
  *  - Push is sent if user opted in
  */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  // Optional: Restrict to Vercel cron (you can add a secret if needed)
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method Not Allowed" });
   }
+  const expected = process.env.CRON_KEY?.trim();
+  if (!expected || req.headers["x-cron-key"] !== expected) return res.status(403).json({ error: "Forbidden" });
 
   try {
     // Minimal user scan. You can narrow by active flag if you have one.
@@ -27,16 +28,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     let failed = 0;
 
     // We use the same host for the API call. On Vercel, absolute URL is safer.
-    const base = process.env.NEXT_PUBLIC_BASE_URL || process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "";
+    const base = process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
+    if (!base) return res.status(503).json({ error: "Notification origin is not configured" });
 
     // Emit in small batches to avoid overwhelming function runtime (simple sequential here)
     for (const email of users) {
       try {
-        await fetch(`${base}/api/notify/emit`, {
+        const response = await fetch(`${base}/api/notify/emit`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          redirect: "error",
+          headers: { "Content-Type": "application/json", "x-internal-key": expected },
           // We pass email to target each user explicitly
           body: JSON.stringify({
             event: "monday_kickoff",
@@ -47,6 +48,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             force: false, // rules can add throttle if you ever want it
           }),
         });
+        if (!response.ok) throw new Error(`Notification failed (${response.status})`);
         success++;
       } catch (e) {
         failed++;

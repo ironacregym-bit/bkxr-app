@@ -19,19 +19,8 @@ function resolveUid(session: any) {
   return user?.id || user?.uid || user?.email || null;
 }
 
-function baseFromReq(req: NextApiRequest) {
-  const proto =
-    (req.headers["x-forwarded-proto"] as string) ||
-    (req.headers["x-forwarded-protocol"] as string) ||
-    "https";
-
-  const host =
-    (req.headers["x-forwarded-host"] as string) ||
-    (req.headers.host as string) ||
-    "";
-
-  if (!host) return "";
-  return `${proto}://${host}`;
+function notificationOrigin() {
+  return process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
 }
 
 async function emitEmail(
@@ -41,14 +30,17 @@ async function emitEmail(
   context: Record<string, any> = {},
   force = false
 ) {
-  const BASE = baseFromReq(req);
+  const BASE = notificationOrigin();
   if (!BASE || !email) return;
 
   await fetch(`${BASE}/api/notify/emit`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    redirect: "error",
+    headers: { "Content-Type": "application/json", "x-internal-key": process.env.CRON_KEY || "" },
     body: JSON.stringify({ event, email, context, force }),
-  }).catch(() => null);
+  }).then((response) => {
+    if (!response.ok) console.error("[bookings/create] notification failed:", response.status);
+  }).catch((error) => console.error("[bookings/create] notification failed:", error));
 }
 
 function asDate(value: any): Date | null {

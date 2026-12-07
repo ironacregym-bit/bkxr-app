@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient";
+import { completionQuerySchema, matchesSessionEmail } from "../../../lib/completion-query";
 
 /** Safely normalise any Firestore/Date-like value to ISO string */
 function isoFromAny(v: any): string | null {
@@ -21,13 +22,6 @@ function isoFromAny(v: any): string | null {
   }
 }
 
-/** Clamp and parse number param */
-function clampInt(n: any, min: number, max: number, fallback: number): number {
-  const v = Number(n);
-  if (!Number.isFinite(v)) return fallback;
-  return Math.min(max, Math.max(min, Math.floor(v)));
-}
-
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
@@ -38,11 +32,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const session = await getServerSession(req, res, authOptions);
     if (!session?.user?.email) return res.status(401).json({ error: "Unauthorized" });
 
-    const from = (req.query.from as string | undefined)?.trim();
-    const to = (req.query.to as string | undefined)?.trim();
-    const userEmail = ((req.query.user_email as string | undefined)?.trim()) || session.user.email;
-    const limit = clampInt(req.query.limit, 1, 500, 200);
-    const cursorId = (req.query.cursor as string | undefined)?.trim() || null;
+    const email = session.user.email.trim().toLowerCase();
+    const parsed = completionQuerySchema.safeParse(req.query);
+    if (!parsed.success || parsed.data.summary || parsed.data.workout_id || parsed.data.date || parsed.data.planned_workout_id) {
+      return res.status(400).json({ error: "Invalid completion query" });
+    }
+    if (!matchesSessionEmail(parsed.data.email, email) || !matchesSessionEmail(parsed.data.user_email, email)) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+    const { from, to, cursor: cursorId } = parsed.data;
+    const limit = parsed.data.limit ?? 200;
+    const userEmail = email;
+    res.setHeader("Cache-Control", "no-store");
 
     // Build date range (inclusive)
     let fromDate: Date | null = null;
@@ -81,9 +82,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Cursor pagination
     if (cursorId) {
       const cursorDoc = await firestore.collection("workoutCompletions").doc(cursorId).get();
-      if (cursorDoc.exists) {
-        q = q.startAfter(cursorDoc);
+      if (!cursorDoc.exists || String(cursorDoc.data()?.user_email || "").trim().toLowerCase() !== email) {
+        return res.status(400).json({ error: "Invalid cursor" });
       }
+      q = q.startAfter(cursorDoc);
     }
 
     q = q.limit(limit);
@@ -99,6 +101,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         isoFromAny(c.created_at);
 
       return {
+        ...c,
         id: c.id,
         user_email: c.user_email || null,
         is_freestyle: c.is_freestyle === true || String(c.is_freestyle).toLowerCase() === "true",
@@ -119,8 +122,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         created_at: isoFromAny(c.created_at),    // ISO
         updated_at: isoFromAny(c.updated_at),    // ISO
 
-        // passthrough for forward-compat
-        ...c,
       };
     });
 

@@ -32,9 +32,8 @@ export default async function handler(
   const cronKey =
     req.headers["x-cron-key"];
 
-  if (
-    cronKey !== process.env.CRON_KEY
-  ) {
+  const expected = process.env.CRON_KEY?.trim();
+  if (!expected || cronKey !== expected) {
     return res.status(401).json({
       error: "Unauthorised",
     });

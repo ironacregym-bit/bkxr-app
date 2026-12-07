@@ -63,8 +63,8 @@ setup.
 ## Iron Acre food catalogue
 
 The gym app's `foods` collection is a deliberately shared, global catalogue,
-not a tenant-owned collection. Only a signed-in user whose current
-`users/{email}` record has the `admin` role can import JSON into it. Imports
+not a tenant-owned collection. Only a signed-in administrator listed in
+`IRON_ACRE_ADMIN_EMAILS` can import JSON into it. Imports
 are validated and limited to 500 foods in one atomic batch, with deterministic
 `catalog-` document IDs that do not overwrite existing barcode documents.
 Reimporting the same codes replaces those catalogue entries; it does not
@@ -101,12 +101,84 @@ and More have refreshed page introductions, and the shared legacy tiles and
 primary buttons use the same palette. More links to the existing check-in
 route and shows the admin entry to gym staff. Shared legacy cards and buttons
 and gym workout exercise panels have also been aligned with the palette.
+The food diary uses warm-orange progress accents and reports failed diary
+loads and writes instead of treating them as empty or successful. Diary dates
+are selected using the device's local calendar date.
 Check-in, onboarding, exercise library, freestyle, recipes, shopping lists,
 supplements, public booking, and admin members, workouts, sessions, programs
 and recipes have updated interfaces. These screens use Tailwind and existing
 shadcn-style primitives alongside legacy components. Many individual member
 and admin workflows still have bespoke layouts and have not been fully
 redesigned or visually verified. This UI work does not add offline support.
+
+The profile and legacy profile-update APIs accept only validated, member-editable
+fields for the authenticated account. User upserts and completion-history reads
+are also bound to the session identity. Legacy join-by-code and self-join
+endpoints now return 410; onboarding stores gym selection as a preference and
+does not assign a programme. Existing role and membership records may have been
+modified through earlier insecure routes. Audit the live application's
+authorization, roles and data urgently; other legacy routes remain unaudited.
+
+Selected completion, benchmark, check-in and class reads now validate inputs
+and bind the requested user to the session; trusted administrators can also
+read member check-in series. Nutrition diary date and entry IDs are validated
+before use in Firestore paths. These legacy collections are still keyed or
+filtered by email, not tenant-scoped, and need an explicit migration. Booking
+checkout return URLs use the server-configured `NEXTAUTH_URL`, but guest
+checkout still lacks a verified booking capability or ownership check.
+Do not treat these changes as a complete API security audit.
+
+For administrator bootstrap, set `IRON_ACRE_ADMIN_EMAILS` to a comma-separated
+list of trusted sign-in email addresses in the server deployment environment.
+The list is empty by default; an empty or missing value denies administrator
+access. Session roles no longer trust legacy `users.role` or `permissions`,
+and legacy `gym` roles do not grant staff access. Google sign-in requires a
+verified email claim; email-link sign-in remains available where configured.
+Provider access tokens are not returned in sessions. Configure and verify the
+allowlist before deploying or existing staff will lose administrative access.
+The allowlist is the bootstrap for staff access. The new community features use
+the server-fixed `iron-acre` tenant and separate `community_memberships` records:
+signed-in users request access and allowlisted admins approve or revoke it.
+Existing `users` membership fields are not imported as proof of approval.
+Community approval does **not** establish or change legacy gym billing, class
+entitlements, gym assignments or programme assignments; those need a separate
+audited membership migration.
+
+Approved members can exchange messages with the shared coaching inbox.
+Membership is rechecked server-side, including inside the send transaction;
+messages carry the tenant ID and never expose sender email to the recipient.
+Message creation and generic in-app notifications are atomic; push is
+best-effort and requires existing subscription configuration. The inbox polls
+every 15 seconds. There is no message retention policy or delivery retry queue.
+
+Rewards count distinct London-calendar workout days in tenant-tagged records,
+with current and best streaks and a six-month history. Legacy untagged history
+is deliberately excluded until audited. The leaderboard publishes only an
+opted-in display name and monthly aggregate under a random identifier, not
+private workout records. Leaving or revocation deletes the published entry.
+Scores are self-reported, not anti-cheat verified; leaderboard snapshots refresh
+when the member opens Rewards or explicitly refreshes, so rankings can be stale.
+Scoring currently reads the member's matching completion history each time and
+has not been load-tested.
+
+Deployments must provision the indexes described in `firestore.indexes.json`
+before using chat or rewards. Inventory and merge any existing live indexes
+before deploying index configuration, to avoid removing unmanaged indexes.
+The new paths and indexes have not yet been verified against live Firestore.
+
+The legacy AI-agent endpoints and workout generation/publication endpoints
+require an allowlisted administrator. Generated workout structures are validated
+before saving and again on publication; publication requires an explicit
+administrator action and is transactional. This does not certify the clinical
+or exercise safety of model output: the coach must review it. Scheduled task
+endpoints deny requests when `CRON_KEY` is unset or blank. Notification event
+emission requires an allowlisted administrator or the internal `CRON_KEY`.
+Internal notification callers use the configured server origin and do not
+follow redirects; set `NEXTAUTH_URL` and `CRON_KEY` on the server and verify
+notification delivery after deployment. Existing notification and membership
+data still require an authorization and tenant-isolation audit. The legacy
+`USE_NOTIFY_API=1` option sends an incompatible payload and is not supported
+until its integration is corrected; use the default direct notification path.
 
 The workout viewer waits for the selected-day completion lookup before allowing
 set entry or saving, and surfaces lookup failures for retry. This is a

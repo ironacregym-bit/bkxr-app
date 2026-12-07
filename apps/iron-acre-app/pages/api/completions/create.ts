@@ -6,6 +6,7 @@ import { Timestamp } from "@google-cloud/firestore";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import { processStrengthFromCompletion } from "../../../lib/strength/processStrengthFromCompletion";
+import { COMMUNITY_TENANT_ID } from "../../../lib/community-membership";
 
 // ---------- Types ----------
 type GymCompletionSet = {
@@ -118,6 +119,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const now = new Date();
+    if (body.completed_at != null && !Number.isFinite(new Date(body.completed_at).getTime())) {
+      return res.status(400).json({ error: "Invalid completion date" });
+    }
     const completedDateTS =
       body.completed_at != null ? Timestamp.fromDate(new Date(body.completed_at)) : Timestamp.fromDate(now);
 
@@ -174,6 +178,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         (calories_burned != null || duration_minutes != null || rpe != null || notes || weight_completed_with != null))
     ) {
       const payload: Record<string, any> = {
+        tenantId: COMMUNITY_TENANT_ID,
         id: docId,
         workout_id,
         user_email,
@@ -241,6 +246,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
 
       const payload: any = {
+        tenantId: COMMUNITY_TENANT_ID,
         id: docId,
         workout_id,
         user_email,

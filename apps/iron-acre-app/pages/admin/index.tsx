@@ -104,6 +104,20 @@ export default function AdminDashboard() {
       subtitle: "Create one-off sessions, recurring timetable rows and manage the live calendar.",
       items: [
         {
+          title: "Membership requests",
+          subtitle: "Approve or remove community access",
+          icon: "fa-id-card",
+          link: "/admin/community-memberships",
+          tone: "amber",
+        },
+        {
+          title: "Coach inbox",
+          subtitle: "Reply to member messages",
+          icon: "fa-comment",
+          link: "/admin/coach-inbox",
+          tone: "amber",
+        },
+        {
           title: "Sessions",
           subtitle: "View, edit, cancel or delete sessions",
           icon: "fas fa-calendar-alt",

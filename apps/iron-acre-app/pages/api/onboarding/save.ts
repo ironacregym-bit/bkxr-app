@@ -2,7 +2,6 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient";
-import { assignProgramToMember } from "../../../lib/programAssignments";
 
 type ApiResponse =
   | {
@@ -271,10 +270,10 @@ export default async function handler(
     addStringFieldIfPresent(body, payload, "program_start_mode");
     addStringFieldIfPresent(body, payload, "workout_type");
 
-    addStringFieldIfPresent(body, payload, "user_type");
-    addStringFieldIfPresent(body, payload, "membership_status");
-    addStringFieldIfPresent(body, payload, "gym_id");
-    addStringFieldIfPresent(body, payload, "gym_name");
+    // Onboarding choices are preferences, not proof of gym membership.
+    if (hasOwn(body, "user_type")) payload.requested_user_type = normaliseUserType(body.user_type);
+    if (hasOwn(body, "gym_id")) payload.requested_gym_id = cleanNullableString(body.gym_id);
+    if (hasOwn(body, "gym_name")) payload.requested_gym_name = cleanNullableString(body.gym_name);
 
     addStringFieldIfPresent(body, payload, "billing_plan");
     addStringFieldIfPresent(body, payload, "payment_method_type");
@@ -305,9 +304,6 @@ export default async function handler(
     addObjectFieldIfPresent(body, payload, "equipment");
     addObjectFieldIfPresent(body, payload, "preferences");
 
-    addStringFieldIfPresent(body, payload, "parq_status");
-    addStringFieldIfPresent(body, payload, "parq_completed_at");
-
     addStringFieldIfPresent(body, payload, "onboarding_started_at");
     addBooleanFieldIfPresent(body, payload, "onboarding_complete");
 
@@ -321,75 +317,15 @@ export default async function handler(
       payload.onboarding_completed_at = nowIso;
     }
 
-    if (hasOwn(body, "user_type") && !hasOwn(body, "membership_status")) {
-      const userType = normaliseUserType(body.user_type);
-
-      if (userType === "gym") {
-        payload.membership_status = "gym_member";
-      }
-
-      if (userType === "online") {
-        payload.membership_status = "online_user";
-      }
-    }
-
     const writeKeys = Object.keys(payload);
 
     await usersRef.set(payload, {
       merge: true,
     });
 
-    let programAssignmentResult: any = null;
-
-    const shouldAssignProgram =
-      body.onboarding_complete === true &&
-      hasOwn(body, "program_id") &&
-      typeof body.program_id === "string" &&
-      body.program_id.trim().length > 0;
-
-    if (shouldAssignProgram) {
-      const selectedProgramId = String(body.program_id || "").trim();
-
-      const selectedGymId =
-        typeof body.gym_id === "string" && body.gym_id.trim()
-          ? body.gym_id.trim()
-          : "g1";
-
-      const selectedProgramStartMode = normaliseProgramStartMode(body.program_start_mode);
-
-      try {
-        programAssignmentResult = await assignProgramToMember({
-          userEmail,
-          gymId: selectedGymId,
-          programId: selectedProgramId,
-          startMode: selectedProgramStartMode,
-          note:
-            selectedProgramStartMode === "today"
-              ? "Assigned automatically from onboarding — start today"
-              : "Assigned automatically from onboarding — start next Monday",
-          createdBy: userEmail,
-          sendNotification: false,
-          skipIfAlreadyActive: true,
-        });
-      } catch (assignmentErr: any) {
-        console.error(
-          "[onboarding/save] program assignment error:",
-          assignmentErr?.message || assignmentErr
-        );
-
-        return res.status(500).json({
-          error: "Onboarding saved, but failed to assign program",
-          details: assignmentErr?.message || "Unknown assignment error",
-        });
-      }
-    }
-
     if (process.env.NODE_ENV !== "production") {
       console.log("[onboarding/save] users doc:", userEmail, "keys:", writeKeys);
 
-      if (programAssignmentResult) {
-        console.log("[onboarding/save] program assignment:", programAssignmentResult);
-      }
     }
 
     return res.status(200).json({
@@ -397,7 +333,7 @@ export default async function handler(
       user_email: userEmail,
       wrote: writeKeys.length,
       keys: writeKeys,
-      program_assignment: programAssignmentResult,
+      program_assignment: null,
     });
   } catch (err: any) {
     console.error("[onboarding/save] error:", err?.message || err);

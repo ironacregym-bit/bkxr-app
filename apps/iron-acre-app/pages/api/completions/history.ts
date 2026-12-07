@@ -1,5 +1,16 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
+import { getServerSession } from "next-auth";
+import { authOptions } from "../auth/[...nextauth]";
+import { z } from "zod";
+
+const querySchema = z.object({
+  email: z.string().email().optional(),
+  range: z.enum(["week", "month", "all"]).optional(),
+  limit: z.coerce.number().int().min(1).max(50).optional(),
+  workout_id: z.string().trim().min(1).max(200).optional(),
+  type: z.enum(["gym", "bxkr", "all"]).optional(),
+}).strict();
 
 type CompletionSet = { exercise_id: string; set: number; weight: number | null; reps: number | null };
 
@@ -137,20 +148,20 @@ function sumKbEmomReps(kb: KbResult[] | null): number | null {
 
 /* ----- Handler ----- */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const { email, range, limit, workout_id, type } = req.query as {
-    email?: string;
-    range?: "week" | "month" | "all";
-    limit?: string;
-    workout_id?: string;
-    type?: "gym" | "bxkr" | "all";
-  };
-
-  if (!email || typeof email !== "string") {
-    return res.status(400).json({ error: "Email required" });
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed" });
   }
-
-  const n = Math.min(Math.max(Number(limit || 5), 1), 50);
-  const kind = (type || "all").toLowerCase() as "gym" | "bxkr" | "all";
+  const session = await getServerSession(req, res, authOptions);
+  const email = session?.user?.email?.trim().toLowerCase();
+  if (!email) return res.status(401).json({ error: "Not signed in" });
+  const parsed = querySchema.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid query" });
+  const { range, limit, workout_id, type } = parsed.data;
+  if (parsed.data.email && parsed.data.email.trim().toLowerCase() !== email) return res.status(403).json({ error: "Forbidden" });
+  res.setHeader("Cache-Control", "no-store");
+  const n = limit ?? 5;
+  const kind = type ?? "all";
 
   try {
     let q: FirebaseFirestore.Query = firestore
@@ -295,9 +306,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Final limit
     const history = typed.slice(0, n);
-
-    // Cache hints
-    res.setHeader("Cache-Control", "private, max-age=15, stale-while-revalidate=30");
 
     // Keep your original keys for backward compatibility
     return res.status(200).json({ results: history, history });

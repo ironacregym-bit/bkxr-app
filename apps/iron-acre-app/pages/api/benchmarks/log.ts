@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient";
+import { COMMUNITY_TENANT_ID } from "../../../lib/community-membership";
 
 type PartName = "engine" | "power" | "core" | "ladder" | "load";
 type Style = "AMRAP" | "EMOM" | "LADDER" | string;
@@ -43,7 +44,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const body = req.body as Payload;
   if (!body) return res.status(400).json({ error: "Missing payload" });
 
-  const userEmail = session.user.email;
+  const userEmail = session.user.email.trim().toLowerCase();
   const { workout_id, completion_id } = body;
 
   // Minimal validation: at least one part has either rounds or weight
@@ -111,6 +112,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (body.notes) updateData.notes = String(body.notes);
 
   // Allow optional explicit date fields
+  if (body.completed_date && !Number.isFinite(new Date(body.completed_date).getTime())) return res.status(400).json({ error: "Invalid completion date" });
   if (body.completed_date) updateData.completed_date = new Date(body.completed_date);
   else updateData.completed_date = now;
 
@@ -124,7 +126,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (!snap.exists) return res.status(404).json({ error: "completion_id not found" });
       // Guard user ownership
       const prev = snap.data() as any;
-      if (prev.user_email && prev.user_email !== userEmail) {
+      if (String(prev.user_email || "").trim().toLowerCase() !== userEmail ||
+          (prev.tenantId && prev.tenantId !== COMMUNITY_TENANT_ID)) {
         return res.status(403).json({ error: "Forbidden" });
       }
       await ref.set(updateData, { merge: true });
@@ -137,6 +140,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const ref = firestore.collection("workoutCompletions").doc();
     await ref.set({
+      tenantId: COMMUNITY_TENANT_ID,
       user_email: userEmail,
       workout_id: String(workout_id),
       ...updateData,

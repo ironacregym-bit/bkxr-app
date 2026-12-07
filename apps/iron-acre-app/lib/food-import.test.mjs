@@ -4,6 +4,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { catalogImportSchema, foodSearchTerms } from "./food-catalog.ts";
+import { isTrustedAdmin } from "./trusted-admin.ts";
+
+process.env.IRON_ACRE_ADMIN_EMAILS = "admin@example.test";
 
 const source = await readFile(new URL("../pages/api/foods/import.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
@@ -36,6 +39,7 @@ function setup(session, role) {
     if (name === "../auth/[...nextauth]") return { authOptions: {} };
     if (name === "../../../lib/firestoreClient") return { __esModule: true, default: firestore };
     if (name === "../../../lib/food-catalog") return { catalogImportSchema, foodSearchTerms };
+    if (name === "../../../lib/trusted-admin") return { isTrustedAdmin };
     return realRequire(name);
   };
   new Function("require", "module", "exports", compiled)(fakeRequire, module, module.exports);
@@ -52,10 +56,10 @@ function setup(session, role) {
   return { send, documents, commits: () => commits };
 }
 
-test("import requires authentication and the persisted administrator role", async () => {
+test("import requires authentication and an allowlisted administrator", async () => {
   assert.equal((await setup(null, "admin").send({ foods: [food] })).code, 401);
   assert.equal((await setup({ user: { email: "member@example.test", role: "admin" } }, "gym").send({ foods: [food] })).code, 403);
-  assert.equal((await setup({ user: { email: "member@example.test" } }, null).send({ foods: [food] })).code, 403);
+  assert.equal((await setup({ user: { email: "member@example.test" } }, "admin").send({ foods: [food] })).code, 403);
 });
 
 test("invalid imports do not write; repeating an import uses the same catalogue ID", async () => {

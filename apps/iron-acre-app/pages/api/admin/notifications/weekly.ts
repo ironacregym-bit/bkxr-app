@@ -7,7 +7,7 @@ import { notifyWeeklyNudge } from "../../../../lib/notify";
 const CRON_KEY = process.env.CRON_KEY;
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (CRON_KEY && req.headers["x-cron-key"] !== CRON_KEY) return res.status(403).json({ error: "Forbidden" });
+  if (!CRON_KEY?.trim() || req.headers["x-cron-key"] !== CRON_KEY) return res.status(403).json({ error: "Forbidden" });
   if (req.method !== "GET" && req.method !== "POST") {
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Method not allowed" });

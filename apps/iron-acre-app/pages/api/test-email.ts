@@ -1,10 +1,16 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { sendMail } from "../../lib/email";
+import { requireTrustedAdmin } from "../../lib/require-trusted-admin";
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+  if (!await requireTrustedAdmin(req, res)) return;
   try {
     await sendMail({
       to: "YOUR_EMAIL@gmail.com",
@@ -27,7 +33,7 @@ export default async function handler(
 
     return res.status(500).json({
       success: false,
-      error: err?.message || "Unknown error",
+      error: "Email test failed",
     });
   }
 }

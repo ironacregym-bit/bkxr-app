@@ -6,6 +6,9 @@ import PageIntro from "../components/iron-acre/PageIntro";
 
 const menuItems = [
   { href: "/profile", label: "Profile", description: "Your details and settings", icon: "fa-user" },
+  { href: "/membership", label: "Membership", description: "Request or check community access", icon: "fa-id-card" },
+  { href: "/coach-chat", label: "Coach chat", description: "Message your coaching team", icon: "fa-comment" },
+  { href: "/rewards", label: "Rewards", description: "Your streak and leaderboard", icon: "fa-fire" },
   { href: "/checkin", label: "Check-ins", description: "Record and review your check-ins", icon: "fa-clipboard-check" },
   { href: "/supplements", label: "Supplements", description: "Manage your supplements", icon: "fa-capsules" },
   { href: "/progress", label: "Progress data & photos", description: "See how far you've come", icon: "fa-chart-line" },
@@ -18,7 +21,6 @@ const itemClass = "flex min-h-[72px] items-center gap-4 rounded-2xl border !bord
 export default function MorePage() {
   const { data: session } = useSession();
   const role = (session?.user as { role?: string } | undefined)?.role;
-  const trainerPhone = process.env.NEXT_PUBLIC_TRAINER_PHONE;
   const name = session?.user?.name || "Your profile";
 
   return (
@@ -57,18 +59,6 @@ export default function MorePage() {
                 <i className="fas fa-chevron-right text-[#b5c0b1]" aria-hidden="true" />
               </Link>
             ))}
-            {trainerPhone ? (
-              <a href={`https://wa.me/${trainerPhone}?text=Hi%20Coach`} target="_blank" rel="noreferrer" className={itemClass}>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/5 text-[#ffb47c]"><i className="fas fa-comment" aria-hidden="true" /></span>
-                <span className="flex-1"><span className="block font-semibold">Chat</span><span className="block text-sm text-[#b5c0b1]">Message your coach</span></span>
-                <i className="fas fa-arrow-up-right-from-square text-[#b5c0b1]" aria-hidden="true" />
-              </a>
-            ) : (
-              <div className={`${itemClass} opacity-70`}>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/5 text-[#ffb47c]"><i className="fas fa-comment" aria-hidden="true" /></span>
-                <span><span className="block font-semibold">Chat</span><span className="block text-sm text-[#b5c0b1]">Coach chat is not configured</span></span>
-              </div>
-            )}
             {(role === "admin" || role === "gym") && (
               <Link href="/admin" className={itemClass}>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/5 text-[#ffb47c]"><i className="fas fa-sliders" aria-hidden="true" /></span>

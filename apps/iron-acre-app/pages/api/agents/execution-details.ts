@@ -5,6 +5,8 @@ import type {
 
 import firestore
   from "../../../lib/firestoreClient";
+import { requireTrustedAdmin } from "../../../lib/require-trusted-admin";
+import { z } from "zod";
 
 /**
  * =====================================================
@@ -21,9 +23,16 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+  if (!await requireTrustedAdmin(req, res)) return;
+  const parsed = z.object({ executionId: z.string().trim().min(1).max(200) }).strict().safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid execution ID" });
   try {
     const { executionId } =
-      req.query;
+      parsed.data;
 
     if (!executionId) {
       return res.status(400).json({

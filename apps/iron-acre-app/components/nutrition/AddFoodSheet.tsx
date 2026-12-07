@@ -69,6 +69,8 @@ export default function AddFoodSheet({
   results,
   loading,
   searchError,
+  diaryError,
+  savedMealsError,
   favourites,
   savedMeals = [],
   loadingSavedMeals = false,
@@ -94,6 +96,8 @@ export default function AddFoodSheet({
   results: Food[];
   loading: boolean;
   searchError: string;
+  diaryError: string;
+  savedMealsError: boolean;
   favourites: Food[];
 
   savedMeals?: SavedMeal[];
@@ -286,6 +290,9 @@ export default function AddFoodSheet({
               ✕
             </button>
           </div>
+
+          {diaryError && <div className="ia-inline-note-error mb-3" role="alert">{diaryError}</div>}
+          {savedMealsError && <div className="ia-inline-note-error mb-3" role="alert">Could not load saved meals. Refresh the page to try again.</div>}
 
           {selectedFood ? (
             <>

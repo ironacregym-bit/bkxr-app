@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient";
+import { COMMUNITY_TENANT_ID } from "../../../lib/community-membership";
 
 type Payload = {
   activity_type?: string;
@@ -36,12 +37,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         : Number(body.weight_completed_with);
     const rpe = body.rpe != null ? Number(body.rpe) : null;
     const whenIso = body.when ? new Date(body.when) : new Date();
+    if (!Number.isFinite(whenIso.getTime())) return res.status(400).json({ error: "Invalid completion date" });
     const notes = typeof body.notes === "string" ? body.notes : null;
 
     const now = new Date();
 
     const doc = {
-      user_email: session.user.email,
+      tenantId: COMMUNITY_TENANT_ID,
+      user_email: session.user.email.trim().toLowerCase(),
 
       // Freestyle marker
       is_freestyle: true,

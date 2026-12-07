@@ -5,6 +5,7 @@ import { Timestamp, FieldValue } from "@google-cloud/firestore";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import { processStrengthFromCompletion } from "../../../lib/strength/processStrengthFromCompletion";
+import { COMMUNITY_TENANT_ID } from "../../../lib/community-membership";
 
 type GymCompletionSet = {
   exercise_id: string;
@@ -69,7 +70,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const existing = snap.data() as any;
-    if (String(existing?.user_email || "").toLowerCase() !== user_email) {
+    if (String(existing?.user_email || "").toLowerCase() !== user_email ||
+        (existing?.tenantId && existing.tenantId !== COMMUNITY_TENANT_ID)) {
       return res.status(403).json({ error: "Forbidden" });
     }
 
@@ -120,6 +122,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const now = new Date();
+    if (body.completed_at != null && !Number.isFinite(new Date(body.completed_at).getTime())) {
+      return res.status(400).json({ error: "Invalid completion date" });
+    }
     const completedDateTS =
       body.completed_at != null
         ? Timestamp.fromDate(new Date(body.completed_at))

@@ -2,7 +2,13 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../../lib/firestoreClient";
 
-export default async function handler(_req: NextApiRequest, res: NextApiResponse) {
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== "GET" && req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+  const expected = process.env.CRON_KEY?.trim();
+  if (!expected || req.headers["x-cron-key"] !== expected) return res.status(403).json({ error: "Forbidden" });
   try {
     const usersSnap = await firestore.collection("users").select().get();
     const now = Date.now();

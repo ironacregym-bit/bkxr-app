@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient";
+import { personalQuerySchema } from "../../../lib/personal-query";
 
 type Row = {
   part: string;  // "Engine" | "Power" | "Core" | "Ladder" | "Load" | fallback name
@@ -14,33 +15,36 @@ type Row = {
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
   const session = await getServerSession(req, res, authOptions);
   if (!session?.user?.email) return res.status(401).json({ error: "Unauthorized" });
-
-  const email = (req.query.email as string) || session.user.email;
-  const limit = Math.min(Number(req.query.limit || 500), 1000);
-  const from = req.query.from as string | undefined;
-  const to = req.query.to as string | undefined;
+  const parsed = personalQuerySchema(1000).safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid query" });
+  const email = session.user.email.trim().toLowerCase();
+  if (parsed.data.email && parsed.data.email.toLowerCase() !== email) return res.status(403).json({ error: "Forbidden" });
+  const { from, to } = parsed.data;
+  const limit = parsed.data.limit ?? 500;
+  res.setHeader("Cache-Control", "no-store");
 
   try {
     // Base query: user + date desc
-    let q = firestore
+    let q: FirebaseFirestore.Query = firestore
       .collection("workoutCompletions")
       .where("user_email", "==", email)
-      .orderBy("completed_date", "desc")
-      .limit(limit);
+      .orderBy("completed_date", "desc");
 
     if (from) {
-      q = firestore
-        .collection("workoutCompletions")
-        .where("user_email", "==", email)
-        .where("completed_date", ">=", new Date(from))
-        .where("completed_date", "<=", to ? new Date(to) : new Date())
-        .orderBy("completed_date", "desc")
-        .limit(limit);
+      q = q.where("completed_date", ">=", new Date(`${from}T00:00:00.000Z`));
     }
-
-    const snap = await q.get();
+    if (to) {
+      const end = new Date(`${to}T00:00:00.000Z`);
+      end.setUTCDate(end.getUTCDate() + 1);
+      q = q.where("completed_date", "<", end);
+    }
+    const snap = await q.limit(limit).get();
     const docs = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
 
     const results: Row[] = [];

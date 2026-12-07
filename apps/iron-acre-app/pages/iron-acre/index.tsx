@@ -723,6 +723,10 @@ export default function IronAcreDashboard() {
           dateLabel={dateLabel}
           notificationsContent={<NotificationsBanner />}
         />
+        <Link href="/rewards" className="mb-4 flex items-center justify-between rounded-2xl border border-orange-400/30 bg-[#3a2218] p-4 text-white no-underline">
+          <span><strong>Rewards &amp; streaks</strong><span className="block text-sm text-orange-200">See your monthly progress and leaderboard</span></span>
+          <i className="fas fa-fire text-orange-400" aria-hidden="true" />
+        </Link>
 
         <div className="grid gap-x-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <div>

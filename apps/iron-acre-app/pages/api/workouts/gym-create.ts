@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
 import { Timestamp } from "@google-cloud/firestore";
+import { requireTrustedAdmin } from "../../../lib/require-trusted-admin";
+import { z } from "zod";
 
 type StrengthSpec = {
   basis_exercise?: string | null;
@@ -141,6 +143,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  if (!await requireTrustedAdmin(req, res)) return;
+  const parsed = z.object({
+    visibility: z.enum(["global", "private"]),
+    workout_name: z.string().trim().min(1).max(200),
+    main: z.object({ name: z.string().max(200), order: z.number(), items: z.array(z.unknown()).max(200) }).passthrough(),
+  }).passthrough().safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid workout" });
   const p = req.body as GymCreatePayload;
 
   if (!p.workout_name || !p.visibility) {
