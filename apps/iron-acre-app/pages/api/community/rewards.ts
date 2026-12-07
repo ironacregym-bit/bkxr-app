@@ -56,9 +56,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const ref = memberRef(email);
     const snap = await ref.get();
     const member = snap.data();
-    if (!snap.exists || member?.tenantId !== COMMUNITY_TENANT_ID ||
-        member?.email !== email || member?.status !== "approved") {
-      return res.status(403).json({ error: "Approved membership required" });
+    if (snap.exists && (member?.tenantId !== COMMUNITY_TENANT_ID || member?.email !== email)) {
+      return res.status(403).json({ error: "Membership identity mismatch" });
     }
 
     if (req.method === "GET") {
@@ -79,7 +78,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           : [];
       }).sort((a, b) => b.monthlyPoints - a.monthlyPoints || a.displayName.localeCompare(b.displayName));
       res.setHeader("Cache-Control", "no-store");
-      return res.status(200).json({ score, optedIn: member.leaderboardOptIn === true, displayName: member.displayName ?? "", entries });
+      return res.status(200).json({ score, optedIn: member?.leaderboardOptIn === true, displayName: member?.displayName ?? "", entries });
     }
 
     if (!parsed?.success) return res.status(400).json({ error: "Invalid rewards request" });
@@ -88,27 +87,26 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const result = await firestore.runTransaction(async (tx) => {
       const currentSnap = await tx.get(ref);
       const current = currentSnap.data();
-      if (!currentSnap.exists || current?.tenantId !== COMMUNITY_TENANT_ID ||
-          current?.email !== email || current?.status !== "approved") return "forbidden";
+      if (currentSnap.exists && (current?.tenantId !== COMMUNITY_TENANT_ID || current?.email !== email)) return "forbidden";
       if (action.action === "leave") {
-        if (typeof current.leaderboardId === "string") {
+        if (typeof current?.leaderboardId === "string") {
           tx.delete(firestore.collection("community_leaderboard").doc(current.leaderboardId));
         }
-        tx.update(ref, { leaderboardOptIn: false, displayName: null, leaderboardId: null });
+        if (currentSnap.exists) tx.update(ref, { leaderboardOptIn: false, displayName: null, leaderboardId: null });
         return "ok";
       }
-      if (action.action === "refresh" && current.leaderboardOptIn !== true) return "not_joined";
-      const name = action.action === "join" ? action.displayName : current.displayName;
+      if (action.action === "refresh" && current?.leaderboardOptIn !== true) return "not_joined";
+      const name = action.action === "join" ? action.displayName : current?.displayName;
       if (typeof name !== "string" || !name.trim()) return "not_joined";
-      const boardId = typeof current.leaderboardId === "string" ? current.leaderboardId : randomUUID();
-      tx.update(ref, { leaderboardOptIn: true, displayName: name, leaderboardId: boardId });
+      const boardId = typeof current?.leaderboardId === "string" ? current.leaderboardId : randomUUID();
+      tx.set(ref, { tenantId: COMMUNITY_TENANT_ID, email, leaderboardOptIn: true, displayName: name, leaderboardId: boardId }, { merge: true });
       tx.set(firestore.collection("community_leaderboard").doc(boardId), {
         tenantId: "global", displayName: name, month: score!.month,
         monthlyPoints: score!.monthlyPoints, updatedAt: new Date().toISOString(),
       });
       return "ok";
     });
-    if (result === "forbidden") return res.status(403).json({ error: "Approved membership required" });
+    if (result === "forbidden") return res.status(403).json({ error: "Membership identity mismatch" });
     if (result === "not_joined") return res.status(409).json({ error: "Join the leaderboard first" });
     return res.status(200).json({ ok: true });
   } catch (error) {

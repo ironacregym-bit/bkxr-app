@@ -82,11 +82,39 @@ const NutritionPage = (await loadComponent("../pages/nutrition.tsx", {
   "../components/nutrition/AIImportButton": { __esModule: true, default: () => null },
   "../components/nutrition/AIImportModal": { __esModule: true, default: () => null },
 })).default;
+let rewardsSession;
+let rewardsResponse;
+let rewardsKey;
+const RewardsPage = (await loadComponent("../pages/rewards.tsx", {
+  "next/head": { __esModule: true, default: ({ children }) => children },
+  "next-auth/react": { useSession: () => rewardsSession, signIn: () => {} },
+  "swr": { __esModule: true, default: (key) => { rewardsKey = key; return rewardsResponse; } },
+  "../components/BottomNav": { __esModule: true, default: () => null },
+  "../components/iron-acre/PageIntro": { __esModule: true, default: PageIntro },
+})).default;
 const base = {
   title: "Strength day", workout: null, workoutId: "", done: false,
   dateKey: "2026-12-04", weekDays: [], weekStartYMD: "2026-11-30",
   weekEndYMD: "2026-12-06", hasWorkoutToday: false,
 };
+
+test("rewards layout is visible signed out while personal data stays sign-in protected", () => {
+  rewardsSession = { status: "unauthenticated", data: null };
+  rewardsResponse = { data: undefined, mutate: () => {} };
+  const signedOut = renderToStaticMarkup(React.createElement(RewardsPage));
+  assert.equal(rewardsKey, null);
+  assert.match(signedOut, /Day streak/);
+  assert.match(signedOut, /Monthly performance/);
+  assert.match(signedOut, /Monthly leaderboard/);
+  assert.match(signedOut, /Sign in to see your own scores/);
+  assert.doesNotMatch(signedOut, /No scores shared this month yet/);
+  rewardsSession = { status: "authenticated", data: { user: { email: "member@example.test" } } };
+  rewardsResponse = { data: { score: { points: 2, monthlyPoints: 2, streak: 2, bestStreak: 2, monthlyHistory: [] }, optedIn: false, entries: [] }, mutate: () => {} };
+  const signedIn = renderToStaticMarkup(React.createElement(RewardsPage));
+  assert.deepEqual(rewardsKey, ["/api/community/rewards", "member@example.test"]);
+  assert.match(signedIn, /Join leaderboard/);
+  assert.doesNotMatch(signedIn, /Check membership/);
+});
 
 test("rest days offer a real workout destination rather than a disabled link", () => {
   const html = renderToStaticMarkup(React.createElement(WorkoutCard, base));

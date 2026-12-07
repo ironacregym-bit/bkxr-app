@@ -25,9 +25,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const snap = await firestore.collection("community_memberships")
         .where("tenantId", "==", COMMUNITY_TENANT_ID).get();
       res.setHeader("Cache-Control", "no-store");
-      return res.status(200).json({ members: snap.docs.map((doc) => {
+      return res.status(200).json({ members: snap.docs.flatMap((doc) => {
         const data = doc.data();
-        return { id: doc.id, email: data.email, status: data.status, requestedAt: data.requestedAt };
+        return ["pending", "approved", "rejected"].includes(data.status)
+          ? [{ id: doc.id, email: data.email, status: data.status, requestedAt: data.requestedAt }]
+          : [];
       }) });
     }
     const parsed = decisionSchema.safeParse(req.body);
@@ -37,17 +39,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const snap = await tx.get(ref);
       const data = snap.data();
       if (!snap.exists || data?.tenantId !== COMMUNITY_TENANT_ID ||
-          typeof data.email !== "string" || memberId(data.email) !== snap.id) return false;
+          typeof data.email !== "string" || memberId(data.email) !== snap.id ||
+          !["pending", "approved", "rejected"].includes(data.status)) return false;
       tx.update(ref, {
         status: parsed.data.status,
         reviewedAt: new Date().toISOString(),
         reviewedBy: admin,
         updatedAt: new Date().toISOString(),
-        ...(parsed.data.status === "rejected" ? { leaderboardOptIn: false, leaderboardId: null, displayName: null } : {}),
       });
-      if (parsed.data.status === "rejected" && typeof data.leaderboardId === "string") {
-        tx.delete(firestore.collection("community_leaderboard").doc(data.leaderboardId));
-      }
       return true;
     });
     if (!result) return res.status(404).json({ error: "Membership not found" });

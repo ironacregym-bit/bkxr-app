@@ -177,7 +177,7 @@ test("chat isolates approved members and notifies the shared coaching inbox", as
   }
 });
 
-test("leaderboard shares only opted-in summaries and removes them on leave or rejection", async () => {
+test("rewards are available to signed-in users independently of community approval", async () => {
   const old = process.env.IRON_ACRE_ADMIN_EMAILS;
   process.env.IRON_ACRE_ADMIN_EMAILS = "coach@example.test";
   try {
@@ -185,9 +185,11 @@ test("leaderboard shares only opted-in summaries and removes them on leave or re
     const rewards = await h.load("../pages/api/community/rewards.ts");
     const admin = await h.load("../pages/api/admin/community-memberships.ts");
     const id = hash("member@example.test");
-    h.docs.set(`community_memberships/${id}`, { tenantId: "iron-acre", email: "member@example.test", status: "approved" });
     h.docs.set("workoutCompletions/a", { tenantId: "iron-acre", user_email: "member@example.test", completed_date: new Date() });
     h.docs.set("workoutCompletions/b", { tenantId: "other", user_email: "member@example.test", completed_date: new Date() });
+    h.docs.set("workoutCompletions/c", { tenantId: "iron-acre", user_email: "other@example.test", completed_date: new Date("2020-01-01") });
+    assert.equal((await h.send(rewards, "GET")).code, 401);
+    assert.equal((await h.send(rewards, "POST", { action: "join", displayName: "Alex" })).code, 401);
     h.signIn("member@example.test");
     assert.equal((await h.send(rewards, "GET")).body.score.points, 1);
     assert.equal((await h.send(rewards, "POST", { action: "join", displayName: "Alex" })).code, 200);
@@ -196,13 +198,28 @@ test("leaderboard shares only opted-in summaries and removes them on leave or re
     assert.equal("email" in h.docs.get(boardPath), false);
     assert.equal((await h.send(rewards, "POST", { action: "leave" })).code, 200);
     assert.equal(h.docs.has(boardPath), false);
-    await h.send(rewards, "POST", { action: "join", displayName: "Alex" });
+    assert.equal((await h.send(rewards, "POST", { action: "join", displayName: "Alex" })).code, 200);
     const newPath = [...h.docs.keys()].find((key) => key.startsWith("community_leaderboard/"));
     h.signIn("coach@example.test");
-    assert.equal((await h.send(admin, "POST", { memberId: id, status: "rejected" })).code, 200);
-    assert.equal(h.docs.has(newPath), false);
+    assert.deepEqual((await h.send(admin, "GET")).body.members, []);
+    assert.equal((await h.send(admin, "POST", { memberId: id, status: "approved" })).code, 404);
     h.signIn("member@example.test");
+    const membership = await h.load("../pages/api/community/membership.ts");
+    assert.equal((await h.send(membership, "POST", {})).body.status, "pending");
+    assert.equal((await h.send(rewards, "GET")).code, 200);
+    h.signIn("coach@example.test");
+    assert.equal((await h.send(admin, "POST", { memberId: id, status: "rejected" })).code, 200);
+    assert.equal(h.docs.has(newPath), true);
+    h.signIn("member@example.test");
+    const result = await h.send(rewards, "GET");
+    assert.equal(result.code, 200);
+    assert.equal(result.body.optedIn, true);
+    assert.equal(result.body.entries[0].displayName, "Alex");
+    assert.equal((await h.send(rewards, "POST", { action: "leave" })).code, 200);
+    assert.equal(h.docs.has(newPath), false);
+    h.docs.get(`community_memberships/${id}`).tenantId = "other";
     assert.equal((await h.send(rewards, "GET")).code, 403);
+    assert.equal((await h.send(rewards, "POST", { action: "join", displayName: "Alex" })).code, 403);
   } finally {
     if (old === undefined) delete process.env.IRON_ACRE_ADMIN_EMAILS; else process.env.IRON_ACRE_ADMIN_EMAILS = old;
   }

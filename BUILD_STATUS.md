@@ -109,6 +109,8 @@
   the signed-in user; profile writes reject role and membership fields.
 - [x] Separate Iron Acre community membership requests, allowlisted staff review,
   private shared coach inbox, and opt-in monthly leaderboard/rewards added.
+  The Rewards layout is public; personal scores and the leaderboard require
+  sign-in but not community approval. Coach chat still requires approval.
   The new features have focused tests but have not been verified against live
   Firestore or a real push subscription.
 - [x] The new `IRON_ACRE_ADMIN_EMAILS` server allowlist controls session

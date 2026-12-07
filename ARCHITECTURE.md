@@ -151,11 +151,16 @@ Message creation and generic in-app notifications are atomic; push is
 best-effort and requires existing subscription configuration. The inbox polls
 every 15 seconds. There is no message retention policy or delivery retry queue.
 
-Rewards count distinct London-calendar workout days in tenant-tagged records,
-with current and best streaks and a six-month history. Legacy untagged history
-is deliberately excluded until audited. The leaderboard publishes only an
-opted-in display name and monthly aggregate under a random identifier, not
-private workout records. Leaving or revocation deletes the published entry.
+The Rewards layout is visible without signing in; access to personal scores and
+the leaderboard requires a session, but not community approval. Rewards count
+distinct London-calendar workout days in tenant-tagged records, with current
+and best streaks and a six-month history. Legacy untagged history is deliberately
+excluded until audited. The leaderboard publishes only an opted-in display name
+and monthly aggregate to signed-in users under a random identifier, not private
+workout records. Leaving deletes the published entry; coach-chat approval and
+rejection do not change leaderboard participation. A rewards-only preference
+record can exist without a community membership request and is not shown in
+the staff membership queue.
 Scores are self-reported, not anti-cheat verified; leaderboard snapshots refresh
 when the member opens Rewards or explicitly refreshes, so rankings can be stale.
 Scoring currently reads the member's matching completion history each time and
