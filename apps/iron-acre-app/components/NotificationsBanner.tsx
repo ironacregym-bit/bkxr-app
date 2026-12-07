@@ -64,7 +64,7 @@ export default function NotificationsBanner() {
     return items.filter((item) => !item.read_at).length;
   }, [items]);
 
-  const { supported, subscribed, permission, busy, error: pushError } =
+  const { supported, firestoreHasCurrentDevice, permission } =
     usePushNotifications();
 
   const [workingId, setWorkingId] = useState<string | null>(null);
@@ -188,7 +188,7 @@ export default function NotificationsBanner() {
           ) : null}
 
           {supported ? (
-            subscribed ? (
+            firestoreHasCurrentDevice ? (
               <div className="ia-badge ia-notifications-push ia-notifications-push-enabled">
                 Push enabled
               </div>
@@ -218,7 +218,7 @@ export default function NotificationsBanner() {
         </div>
       ) : null}
 
-      {supported && !subscribed ? (
+      {supported && !firestoreHasCurrentDevice ? (
         <div className="ia-notifications-push-card">
           <div className="ia-notifications-push-title">Turn on push notifications</div>
 
@@ -232,12 +232,8 @@ export default function NotificationsBanner() {
             </div>
           ) : null}
 
-          {!!pushError ? (
-            <div className="ia-notifications-error-copy">{pushError}</div>
-          ) : null}
-
           <PushSubscribeButton className="ia-btn ia-btn-primary ia-notifications-push-button">
-            {busy ? "Enabling..." : "Enable push notifications"}
+            Enable push notifications
           </PushSubscribeButton>
         </div>
       ) : null}

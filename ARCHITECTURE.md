@@ -117,6 +117,29 @@ day boundaries. Exercise-card notes are temporary and are not saved.
 Shopping-list details distinguish loading, missing lists and request failures
 from an empty list.
 
+Push setup uses a single shared client state and requests browser permission
+only after a member chooses to enable it. Existing browser subscriptions are
+checked against the signed-in user's server record; matching devices are not
+re-registered on every visit. Endpoint ownership is indexed by a hash and
+registration is transactional, so an indexed endpoint cannot be claimed by a
+different account. Legacy, unindexed browser subscriptions must be re-enabled
+once and are replaced rather than silently assigned to another account. Signing
+out disconnects this browser's subscription; another sign-in can enable it
+again automatically when saved consent and browser support allow it, otherwise
+the member can retry without another browser permission prompt if permission
+remains granted. The legacy subscription document retains at most ten devices.
+Invalid push endpoints are pruned without overwriting concurrent changes.
+
+The install and notification prompts do not overlap. Install dismissal is
+remembered for 14 days; notification dismissal is remembered for that member
+on the device, with manual re-enablement in the notification panel. iPhone and
+iPad users must add the app to their home screen and open it there for web
+push. Push requires HTTPS, configured VAPID keys and browser permission.
+Installation does not provide offline viewing or logging. Existing legacy
+subscriptions on devices that have not yet returned are not automatically
+migrated, and delivery and device-specific Safari behaviour require live
+verification.
+
 ## EnAIble foundation (Phase 1)
 
 - **Frontend:** Next.js 16 Pages Router, React 19, TypeScript, Tailwind CSS and

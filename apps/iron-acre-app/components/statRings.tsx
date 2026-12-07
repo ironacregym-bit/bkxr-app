@@ -20,6 +20,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { getSession } from "next-auth/react";
+import { disconnectPushForSignOut } from "./PushNotificationsProvider";
 import type { GetServerSideProps, GetServerSidePropsContext } from "next";
 
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
@@ -362,7 +363,11 @@ export default function Home() {
           </div>
           <div>
             {status === "authenticated" ? (
-              <button className="btn btn-link text-light p-0" onClick={() => signOut()}>
+              <button className="btn btn-link text-light p-0" onClick={async () => {
+                try { await disconnectPushForSignOut(); }
+                catch (error) { console.error("[sign out] Could not disconnect notifications", error); alert("Could not disconnect notifications from this device. Please try again."); return; }
+                await signOut();
+              }}>
                 Sign out
               </button>
             ) : (

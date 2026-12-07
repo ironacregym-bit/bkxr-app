@@ -11,6 +11,7 @@ import {
   type CSSProperties,
 } from "react";
 import useSWR from "swr";
+import { disconnectPushForSignOut } from "../PushNotificationsProvider";
 
 type IronAcreHeaderProps = {
   userName: string;
@@ -288,6 +289,8 @@ export default function IronAcreHeader({
   }
 
   async function handleSignOut() {
+    try { await disconnectPushForSignOut(); }
+    catch (error) { console.error("[sign out] Could not disconnect notifications", error); alert("Could not disconnect notifications from this device. Please try again."); return; }
     await signOut({ callbackUrl: "/register" });
   }
 

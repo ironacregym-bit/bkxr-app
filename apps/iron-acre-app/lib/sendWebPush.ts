@@ -2,6 +2,7 @@
 // lib/sendWebPush.ts
 import firestore from "./firestoreClient";
 import { webpush } from "./webPush";
+import { pruneExpiredSubscriptions } from "./notifications/prune";
 
 export type PushPayload = {
   title: string;
@@ -24,14 +25,13 @@ export async function sendToUser(email: string, payload: PushPayload): Promise<S
 
   let sent = 0;
   let failed = 0;
-  const stillValid: any[] = [];
+  const expired: any[] = [];
   const prunedTails: string[] = [];
 
   for (const sub of subs) {
     try {
       await webpush.sendNotification(sub, JSON.stringify(payload));
       sent++;
-      stillValid.push(sub);
     } catch (err: any) {
       failed++;
 
@@ -47,25 +47,14 @@ export async function sendToUser(email: string, payload: PushPayload): Promise<S
         message: err?.message,
       });
 
-      // Prune clearly invalid subscriptions: any 4xx (401/403/404/410/etc.)
-      const isClientError = !Number.isNaN(status) && status >= 400 && status < 500;
-      if (isClientError) {
+      if (status === 404 || status === 410) {
         prunedTails.push(endpointTail);
-        // do not push sub back to stillValid
-      } else {
-        // Keep transient server errors (5xx or unknown) so future sends can retry
-        stillValid.push(sub);
+        expired.push(sub);
       }
     }
   }
 
-  // Write back pruned list if any failures occurred
-  if (failed > 0) {
-    await firestore
-      .collection("web_push_subscriptions")
-      .doc(email)
-      .set({ subs: stillValid }, { merge: true });
-  }
+  await pruneExpiredSubscriptions(email, expired);
 
   return prunedTails.length > 0
     ? { ok: true, sent, failed, pruned: prunedTails }

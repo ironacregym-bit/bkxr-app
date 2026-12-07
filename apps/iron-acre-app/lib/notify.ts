@@ -1,6 +1,7 @@
 // lib/notify.ts
 import firestore from "./firestoreClient";
 import { webpush } from "./webPush";
+import { pruneExpiredSubscriptions } from "./notifications/prune";
 
 type InAppPayload = {
   title: string;
@@ -142,47 +143,24 @@ async function sendWebPushToUser(email: string, push: PushPayload) {
   const uniqueSubs = dedupeSubscriptions(rawSubs);
 
   if (!uniqueSubs.length) {
-    // If the stored list only contains junk/duplicates, clean it up.
-    if (doc.exists && rawSubs.length > 0) {
-      await docRef.set(
-        { email: safeEmail, subs: [], updated_at: new Date() },
-        { merge: true }
-      );
-    }
     return;
   }
 
   const payload = makePayloadString(push);
-  const keep: WebPushSubscriptionLike[] = [];
+  const expired: WebPushSubscriptionLike[] = [];
 
   for (const sub of uniqueSubs) {
     try {
       await webpush.sendNotification(sub as any, payload);
-      keep.push(sub);
     } catch (err: any) {
       const status = Number(err?.statusCode || 0);
 
       // prune invalid subscriptions
-      if (status !== 404 && status !== 410) {
-        keep.push(sub);
-      }
+      if (status === 404 || status === 410) expired.push(sub);
     }
   }
 
-  const shouldWriteBack =
-    rawSubs.length !== keep.length ||
-    rawSubs.length !== uniqueSubs.length;
-
-  if (shouldWriteBack) {
-    await docRef.set(
-      {
-        email: safeEmail,
-        subs: keep,
-        updated_at: new Date(),
-      },
-      { merge: true }
-    );
-  }
+  await pruneExpiredSubscriptions(safeEmail, expired);
 }
 
 export async function notifyInAppAndPush(

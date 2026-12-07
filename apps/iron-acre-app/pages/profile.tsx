@@ -7,6 +7,7 @@ import { signOut, useSession } from "next-auth/react";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import BottomNav from "../components/BottomNav";
+import { disconnectPushForSignOut } from "../components/PushNotificationsProvider";
 
 type Profile = {
   DOB: string;
@@ -286,6 +287,8 @@ export default function ProfilePage() {
   }
 
   async function handleSignOut() {
+    try { await disconnectPushForSignOut(); }
+    catch (error) { console.error("[sign out] Could not disconnect notifications", error); alert("Could not disconnect notifications from this device. Please try again."); return; }
     await signOut({ callbackUrl: "/register" });
   }
 

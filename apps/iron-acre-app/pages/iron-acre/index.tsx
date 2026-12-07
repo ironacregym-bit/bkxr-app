@@ -6,14 +6,12 @@ import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import BottomNav from "../../components/BottomNav";
-import PushSubscribeButton from "../../components/PushSubscribeButton";
 import NotificationsBanner from "../../components/NotificationsBanner";
 import IronAcreHeader from "../../components/iron-acre/IronAcreHeader";
 import IronAcreWorkoutCard from "../../components/iron-acre/IronAcreWorkoutCard";
 import IronAcreNutritionCard from "../../components/iron-acre/IronAcreNutritionCard";
 import IronAcreStrengthSummary from "../../components/iron-acre/IronAcreStrengthSummary";
 import IronAcreClassesList from "../../components/iron-acre/IronAcreClassesList";
-import AddToHomeScreen from "../../components/AddToHomeScreen";
 
 const fetcher = async (url: string) => {
   const response = await fetch(url);
@@ -815,12 +813,6 @@ export default function IronAcreDashboard() {
         </div>
       </main>
 
-      <PushSubscribeButton
-        variant="toast"
-        title="Turn on Iron Acre notifications"
-        message="Get class reminders, weekly booking alerts, gym updates and important notices straight to your device."
-      />
-      <AddToHomeScreen />
       <BottomNav />
     </>
   );

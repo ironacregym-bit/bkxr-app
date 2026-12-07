@@ -98,6 +98,10 @@
 - [x] Workout logging waits for the existing-session lookup before entry and
   saving; failures can be retried. Shopping-list details distinguish loading,
   failure, missing and empty lists and wrap their controls on small screens.
+- [x] Consolidated push setup and install prompts: permission is requested
+  only on user action, existing indexed subscriptions are reused, and
+  subscription registration is transactional and account-bound. Legacy
+  devices need a one-time re-enablement. Signing out disconnects the device.
 
 ## Outstanding
 
@@ -112,6 +116,9 @@
   date, and concurrent submissions can create duplicates.
 - [ ] Configure and verify `app.ironacregym.co.uk`, HTTPS and the appropriate
   NextAuth/OAuth settings. Verify the catalogue import with deployed Firestore.
+- [ ] Verify push delivery and installation on real iOS and Android devices
+  with production VAPID keys and HTTPS. Migrating old subscriptions requires
+  members to return and re-enable them; installation is not offline support.
 - [x] Install dependencies and validate tests, type checking and production
   builds for the selected apps.
 - [ ] Configure EnAIble's Google OAuth client, GCP Firestore service account,
