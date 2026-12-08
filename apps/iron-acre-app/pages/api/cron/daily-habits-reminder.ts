@@ -217,7 +217,7 @@ export default async function handler(
 
           const title = "Daily habits reminder";
           const message = `Log today’s habits for ${programName} and keep your momentum moving. Tap to open Iron Acre and tick them off.`;
-          const href = "/iron-acre";
+          const href = "/";
 
           return notifyInAppAndPush(
             email,

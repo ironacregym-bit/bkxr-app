@@ -244,7 +244,7 @@ export default async function handler(
 
           const title = "New week of training is ready";
           const message = `Your next week of ${programName} is ready. Tap to open Iron Acre, view your training, and get started strong.`;
-          const href = "/iron-acre";
+          const href = "/";
 
           return notifyInAppAndPush(
             email,

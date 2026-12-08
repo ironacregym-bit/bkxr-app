@@ -208,6 +208,12 @@ when the member opens Rewards or explicitly refreshes, so rankings can be stale.
 Scoring currently reads the member's matching completion history each time and
 has not been load-tested.
 
+The Iron Acre dashboard lives at `/`; the former `/iron-acre` dashboard URL
+redirects to it, while nested routes such as `/iron-acre/strength` remain.
+Signed-out visitors to the home page are directed to registration.
+The obsolete `/admin/users` page redirects to `/admin/members`, and the former
+duplicate `/api/recipe/list` endpoint redirects to `/api/recipes/list`.
+Unreferenced diagnostic email and Gemini endpoints have been removed.
 The home dashboard links to rewards with the user's current streak and monthly
 workout-day count. Progress supports custom date ranges and saved selections
 from the tracked strength catalogue. Strength charts show recorded daily

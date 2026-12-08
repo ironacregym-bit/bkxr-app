@@ -37,7 +37,7 @@ export default function BottomNav() {
 
           const isActive =
             pathname === targetHref ||
-            (isHome && (pathname === "/" || pathname === "/iron-acre")) ||
+            (isHome && pathname === "/") ||
             (item.href === "/more" && pathname.startsWith("/more")) ||
             (item.href === "/progress" && pathname.startsWith("/progress")) ||
             (isTrain &&

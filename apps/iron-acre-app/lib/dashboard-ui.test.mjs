@@ -102,6 +102,76 @@ const base = {
   weekEndYMD: "2026-12-06", hasWorkoutToday: false,
 };
 
+test("root renders the Iron Acre dashboard and keeps signed-out visitors on the registration flow", async () => {
+  let session = { status: "authenticated", data: { user: { email: "member@example.test", name: "Alex" } } };
+  let effects = [];
+  let stateIndex = 0;
+  const requests = [];
+  const redirects = [];
+  const hooks = {
+    useState(initial) { return [stateIndex++ === 0 ? true : initial, () => {}]; },
+    useMemo(fn) { return fn(); },
+    useEffect(fn) { effects.push(fn); },
+  };
+  const profile = { sex: "male", DOB: "1990-01-01", height_cm: 180, weight_kg: 80, goal_primary: "gain", activity_factor: 1.5 };
+  const Home = (await loadComponent("../pages/index.tsx", {
+    react: hooks,
+    "next/head": { __esModule: true, default: ({ children }) => children },
+    "next/router": { useRouter: () => ({ replace: (url) => redirects.push(url) }) },
+    "next-auth/react": { useSession: () => session },
+    swr: { __esModule: true, default: (key) => {
+      requests.push(key);
+      let data;
+      if (key?.startsWith("/api/iron-acre/home-overview")) data = { days: [], nutritionToday: {} };
+      else if (key?.startsWith("/api/profile?")) data = profile;
+      else if (key === "/api/gyms/list") data = { gyms: [] };
+      else if (key === "/api/strength/profile/get") data = { profile: {} };
+      return { data, mutate: () => {} };
+    } },
+    "../components/BottomNav": { __esModule: true, default: () => null },
+    "../components/NotificationsBanner": { __esModule: true, default: () => null },
+    "../components/iron-acre/IronAcreHeader": { __esModule: true, default: () => React.createElement("div", null, "Dashboard header") },
+    "../components/iron-acre/IronAcreWorkoutCard": { __esModule: true, default: () => React.createElement("div", null, "Workout card") },
+    "../components/iron-acre/IronAcreNutritionCard": { __esModule: true, default: () => React.createElement("div", null, "Nutrition card") },
+    "../components/iron-acre/IronAcreStrengthSummary": { __esModule: true, default: () => null },
+    "../components/iron-acre/IronAcreClassesList": { __esModule: true, default: () => null },
+    "../components/iron-acre/RewardsStreakCard": { __esModule: true, default: () => React.createElement("div", null, "Rewards streak") },
+  })).default;
+  let html = renderToStaticMarkup(React.createElement(Home));
+  effects.forEach((effect) => effect());
+  assert.match(html, /Dashboard header/);
+  assert.match(html, /Workout card/);
+  assert.match(html, /Nutrition card/);
+  assert.match(html, /Rewards streak/);
+  assert.deepEqual(redirects, []);
+
+  session = { status: "unauthenticated", data: null };
+  effects = [];
+  stateIndex = 0;
+  requests.length = 0;
+  html = renderToStaticMarkup(React.createElement(Home));
+  effects.forEach((effect) => effect());
+  assert.equal(html, "");
+  assert.deepEqual(redirects, ["/register"]);
+  assert.ok(requests.every((key) => key === null));
+});
+
+test("the old dashboard URL redirects to the root without redirecting nested routes", async () => {
+  const config = require("../next.config.js");
+  const redirects = await config.redirects();
+  assert.ok(redirects.some((route) =>
+    route.source === "/iron-acre" && route.destination === "/" && route.permanent === false));
+  assert.ok(!redirects.some((route) => route.source.startsWith("/iron-acre/")));
+});
+
+test("legacy users and duplicate recipe URLs point to their supported replacements", async () => {
+  const redirects = await require("../next.config.js").redirects();
+  assert.ok(redirects.some((route) =>
+    route.source === "/admin/users" && route.destination === "/admin/members" && route.permanent === false));
+  assert.ok(redirects.some((route) =>
+    route.source === "/api/recipe/list" && route.destination === "/api/recipes/list" && route.permanent === false));
+});
+
 test("daily habits show saving, preserve edits on failure, and confirm successful saves", async () => {
   const slots = [];
   let index = 0;

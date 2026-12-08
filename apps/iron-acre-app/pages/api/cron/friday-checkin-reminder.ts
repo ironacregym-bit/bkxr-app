@@ -229,7 +229,7 @@ export default async function handler(
 
           const title = "Friday check-in";
           const message = `Time to complete your weekly check-in for ${programName}. Tap to open Iron Acre and submit it before the weekend.`;
-          const href = "/iron-acre";
+          const href = "/";
 
           return notifyInAppAndPush(
             email,

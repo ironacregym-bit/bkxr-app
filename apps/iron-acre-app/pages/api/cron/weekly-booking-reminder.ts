@@ -174,7 +174,7 @@ export default async function handler(
     const weekRangeText = formatWeekRangeText(nextMonday, nextSunday);
     const title = "Bookings now open for next week";
     const message = `Next week’s Iron Acre classes (${weekRangeText}) are ready to book. Tap to view the timetable and reserve your spots.`;
-    const href = "/iron-acre";
+    const href = "/";
 
     let succeeded = 0;
     let failed = 0;

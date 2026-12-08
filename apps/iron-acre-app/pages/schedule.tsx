@@ -531,7 +531,7 @@ export default function SchedulePage() {
     <>
       <main className="container py-2 iron-acre-home ia-home-main" style={{ color: "#fff" }}>
         <PageIntro eyebrow="Your schedule" title="Book sessions" description="Browse the timetable, pick a day and book your next class."
-          actions={<Link href="/iron-acre" className={introActionClass}><i className="fas fa-chevron-left" aria-hidden="true" /> Home</Link>}
+          actions={<Link href="/" className={introActionClass}><i className="fas fa-chevron-left" aria-hidden="true" /> Home</Link>}
         />
 
         <section className="ia-tile ia-tile-pad mb-3">

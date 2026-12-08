@@ -490,7 +490,7 @@ export default function IronAcreStrengthLiftPage() {
         </section>
 
         <div className="mb-2">
-          <Link href="/iron-acre" className="text-dim small" style={{ textDecoration: "none" }}>
+          <Link href="/" className="text-dim small" style={{ textDecoration: "none" }}>
             <i className="fas fa-chevron-left" style={{ marginRight: 6 }} />
             Back to dashboard
           </Link>

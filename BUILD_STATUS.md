@@ -114,6 +114,11 @@
   users without approval; only trusted staff may access another user's chat.
   The new features have focused tests but have not been verified against live
   Firestore or a real push subscription.
+- [x] The Iron Acre dashboard is the root page; the former `/iron-acre` home
+  redirects to it, without changing nested Iron Acre routes.
+- [x] Removed an unlinked broken admin users page, duplicate recipe handler
+  and unreferenced email and Gemini test endpoints. Legacy users and recipe
+  URLs redirect to their supported replacements.
 - [x] Home displays the signed-in member's rewards streak and monthly workout
   days. Progress offers custom dates and saved movement selections; charts
   use recorded values within the chosen range.

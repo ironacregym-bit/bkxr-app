@@ -213,7 +213,7 @@ function EmptyTrainState() {
         assigned.
       </div>
       <div className="mt-3">
-        <Link href="/iron-acre" className="ia-btn ia-btn-muted">
+        <Link href="/" className="ia-btn ia-btn-muted">
           Back to dashboard
         </Link>
       </div>

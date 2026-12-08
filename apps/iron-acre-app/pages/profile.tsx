@@ -299,7 +299,7 @@ export default function ProfilePage() {
       <main className="container py-2 ia-profile-page">
         <section className="ia-profile-hero">
           <div className="ia-profile-topline">
-            <Link href="/iron-acre" className="ia-profile-back">
+            <Link href="/" className="ia-profile-back">
               <i className="fas fa-chevron-left" />
                Dashboard
             </Link>
