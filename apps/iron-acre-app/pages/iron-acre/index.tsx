@@ -12,6 +12,7 @@ import IronAcreWorkoutCard from "../../components/iron-acre/IronAcreWorkoutCard"
 import IronAcreNutritionCard from "../../components/iron-acre/IronAcreNutritionCard";
 import IronAcreStrengthSummary from "../../components/iron-acre/IronAcreStrengthSummary";
 import IronAcreClassesList from "../../components/iron-acre/IronAcreClassesList";
+import RewardsStreakCard from "../../components/iron-acre/RewardsStreakCard";
 
 const fetcher = async (url: string) => {
   const response = await fetch(url);
@@ -342,7 +343,7 @@ function TasksCard({
             }
             badge={`${habitsCompleted}/${habitsTotal}`}
             href="/habit"
-            buttonLabel={habitsDone ? "View" : "Open"}
+            buttonLabel={habitsDone ? "View habits" : "Log habits"}
           />
 
           {showWeeklyCheckIn ? (
@@ -723,10 +724,7 @@ export default function IronAcreDashboard() {
           dateLabel={dateLabel}
           notificationsContent={<NotificationsBanner />}
         />
-        <Link href="/rewards" className="mb-4 flex items-center justify-between rounded-2xl border border-orange-400/30 bg-[#3a2218] p-4 text-white no-underline">
-          <span><strong>Rewards &amp; streaks</strong><span className="block text-sm text-orange-200">See your monthly progress and leaderboard</span></span>
-          <i className="fas fa-fire text-orange-400" aria-hidden="true" />
-        </Link>
+        <RewardsStreakCard email={authedEmail} />
 
         <div className="grid gap-x-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <div>

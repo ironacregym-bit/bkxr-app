@@ -134,9 +134,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const session = await getServerSession(req, res, authOptions).catch(() => null);
+  const session = await getServerSession(req, res, authOptions);
 
-  if (session && !hasRole(session, ["user", "gym", "admin"])) {
+  if (!session?.user?.email) return res.status(401).json({ error: "Authentication required" });
+  if (!hasRole(session, ["user", "gym", "admin"])) {
     return res.status(403).json({ error: "Forbidden" });
   }
 

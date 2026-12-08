@@ -4,6 +4,7 @@ import firestore from "../../../../lib/firestoreClient";
 import { Timestamp } from "@google-cloud/firestore";
 import Stripe from "stripe";
 import { z } from "zod";
+import { requireApiUser } from "../../../../lib/require-api-user";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 
@@ -13,6 +14,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  const email = await requireApiUser(req, res);
+  if (!email) return;
   const parsed = z.object({
     booking_id: z.string().trim().min(1).max(1500).refine((id) => !id.includes("/") && id !== "." && id !== ".."),
   }).strict().safeParse(req.body);
@@ -28,6 +31,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const booking = bookingSnap.data() as any;
+    if (typeof booking?.user_email !== "string" || booking.user_email.trim().toLowerCase() !== email) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
 
     if (String(booking?.status || "") !== "pending_payment") {
       return res.status(400).json({ error: "Booking is not pending payment" });

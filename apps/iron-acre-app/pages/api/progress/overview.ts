@@ -5,6 +5,7 @@ import { FieldPath } from "@google-cloud/firestore";
 import firestore from "../../../lib/firestoreClient";
 import { authOptions } from "../auth/[...nextauth]";
 import { hasRole } from "../../../lib/rbac";
+import { z } from "zod";
 
 type CurrentProgram = {
   assignment_id: string;
@@ -51,6 +52,7 @@ type StrengthCard = {
 
 type Resp = {
   currentProgram: CurrentProgram;
+  availableMovements: { key: string; title: string }[];
   checkins: SimpleCheckin[];
   completionSeries: CompletionSeriesRow[];
   strengthCards: StrengthCard[];
@@ -146,6 +148,7 @@ function getCompletionISO(c: any): string | null {
 }
 
 function safeNum(v: unknown): number | null {
+  if (v == null || (typeof v === "string" && !v.trim())) return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
 }
@@ -204,29 +207,7 @@ function dedupeBestPoints(points: StrengthPoint[]): StrengthPoint[] {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-function toPrOnlySeries(points: StrengthPoint[]): StrengthPoint[] {
-  const sorted = [...points].sort((a, b) => a.date.localeCompare(b.date));
-  const prPoints: StrengthPoint[] = [];
-  let bestSoFar: number | null = null;
-
-  for (const point of sorted) {
-    if (bestSoFar == null) {
-      prPoints.push(point);
-      bestSoFar = point.value;
-      continue;
-    }
-
-    if (point.value > bestSoFar) {
-      prPoints.push(point);
-      bestSoFar = point.value;
-    }
-  }
-
-  return prPoints;
-}
-
 async function getCurrentProgram(userEmail: string): Promise<CurrentProgram> {
-  try {
     const assignmentsSnap = await firestore
       .collection(PROGRAM_ASSIGNMENTS_COLLECTION)
       .where("user_email", "==", userEmail)
@@ -249,15 +230,11 @@ async function getCurrentProgram(userEmail: string): Promise<CurrentProgram> {
         let programName = String(a?.program_name || "Program");
         let weeks = Number(a?.weeks || 0) || 0;
 
-        try {
-          const programDoc = await firestore.collection(PROGRAMS_COLLECTION).doc(programId).get();
-          if (programDoc.exists) {
-            const programData = programDoc.data() as any;
-            programName = String(programData?.name || programName);
-            weeks = Number(programData?.weeks || weeks || 0) || 0;
-          }
-        } catch {
-          // Soft fail
+        const programDoc = await firestore.collection(PROGRAMS_COLLECTION).doc(programId).get();
+        if (programDoc.exists) {
+          const programData = programDoc.data() as any;
+          programName = String(programData?.name || programName);
+          weeks = Number(programData?.weeks || weeks || 0) || 0;
         }
 
         const computedEnd =
@@ -290,13 +267,9 @@ async function getCurrentProgram(userEmail: string): Promise<CurrentProgram> {
     );
 
     return candidates.find((c) => c?.is_active_today) || candidates[0] || null;
-  } catch {
-    return null;
-  }
 }
 
 async function getCheckins(userEmail: string): Promise<SimpleCheckin[]> {
-  try {
     const startKey = `${userEmail}__`;
     const endKey = `${userEmail}__\uf8ff`;
 
@@ -326,52 +299,18 @@ async function getCheckins(userEmail: string): Promise<SimpleCheckin[]> {
       })
       .filter((row) => !!row.date)
       .sort((a, b) => a.date.localeCompare(b.date));
-  } catch {
-    const snap = await firestore.collection(CHECKINS_COLLECTION).get();
-
-    return snap.docs
-      .filter((doc) => doc.id.startsWith(`${userEmail}__`))
-      .map((doc) => {
-        const data = doc.data() as any;
-        const date = doc.id.split("__")[1] || "";
-
-        return {
-          date,
-          weight_kg:
-            typeof data?.weight_kg === "number"
-              ? data.weight_kg
-              : typeof data?.weight === "number"
-                ? data.weight
-                : null,
-          body_fat_pct:
-            typeof data?.body_fat_pct === "number" ? data.body_fat_pct : null,
-          photo_url: data?.photo_url || null,
-        };
-      })
-      .filter((row) => !!row.date)
-      .sort((a, b) => a.date.localeCompare(b.date));
-  }
 }
 
 async function getCompletions(userEmail: string): Promise<any[]> {
-  try {
     const snap = await firestore
       .collection(COMPLETIONS_COLLECTION)
       .where("user_email", "==", userEmail)
       .get();
 
     return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
-  } catch {
-    const snap = await firestore.collection(COMPLETIONS_COLLECTION).get();
-
-    return snap.docs
-      .map((d) => ({ id: d.id, ...(d.data() as any) }))
-      .filter((row: any) => String(row.user_email || "").trim().toLowerCase() === userEmail);
-  }
 }
 
 async function getTrackedStrengthExercises(): Promise<StrengthExerciseMeta[]> {
-  try {
     const snap = await firestore.collection(STRENGTH_EXERCISES_COLLECTION).get();
 
     return snap.docs
@@ -384,9 +323,6 @@ async function getTrackedStrengthExercises(): Promise<StrengthExerciseMeta[]> {
         };
       })
       .filter((row) => row.tracked);
-  } catch {
-    return [];
-  }
 }
 
 async function getStrengthCards(
@@ -396,6 +332,7 @@ async function getStrengthCards(
   trackedExercisesFound: number;
   liftDocsFound: number;
   matchedLiftIds: string[];
+  availableMovements: { key: string; title: string }[];
 }> {
   const trackedExercises = await getTrackedStrengthExercises();
 
@@ -407,21 +344,11 @@ async function getStrengthCards(
     trackedExercises.map((row) => [normalise(row.id), row])
   );
 
-  let liftsSnap;
-  try {
-    liftsSnap = await firestore
+  const liftsSnap = await firestore
       .collection(STRENGTH_PROFILES_COLLECTION)
       .doc(userEmail)
       .collection("lifts")
       .get();
-  } catch {
-    return {
-      cards: [],
-      trackedExercisesFound: trackedExercises.length,
-      liftDocsFound: 0,
-      matchedLiftIds: [],
-    };
-  }
 
   const cards: StrengthCard[] = [];
   const matchedLiftIds: string[] = [];
@@ -441,13 +368,8 @@ async function getStrengthCards(
       tracked.exercise_name ||
       (data?.exercise_name ? String(data.exercise_name) : humaniseKey(doc.id));
 
-    let entryRows: any[] = [];
-    try {
-      const entriesSnap = await doc.ref.collection("entries").get();
-      entryRows = entriesSnap.docs.map((d) => d.data() || {});
-    } catch {
-      entryRows = [];
-    }
+    const entriesSnap = await doc.ref.collection("entries").get();
+    const entryRows = entriesSnap.docs.map((d) => d.data() || {});
 
     const entryPoints = entryRows
       .map((row) => {
@@ -467,7 +389,7 @@ async function getStrengthCards(
       .filter(Boolean) as StrengthPoint[];
 
     const dedupedEntryPoints = dedupeBestPoints(entryPoints);
-    let prPoints = toPrOnlySeries(dedupedEntryPoints);
+    let prPoints = dedupedEntryPoints;
 
     const bestTrue = safeNum(data?.best_true_1rm_kg);
     const bestTrueDate =
@@ -488,15 +410,13 @@ async function getStrengthCards(
       fallbackBestDate &&
       (latestFromPoints == null || fallbackBest > latestFromPoints)
     ) {
-      prPoints = toPrOnlySeries(
-        dedupeBestPoints([
+      prPoints = dedupeBestPoints([
           ...prPoints,
           {
             date: fallbackBestDate,
             value: Number(fallbackBest.toFixed(1)),
           },
-        ])
-      );
+        ]);
     }
 
     const baseline = prPoints.length > 0 ? prPoints[0].value : fallbackBest;
@@ -526,6 +446,7 @@ async function getStrengthCards(
     trackedExercisesFound: trackedExercises.length,
     liftDocsFound: liftsSnap.size,
     matchedLiftIds,
+    availableMovements: trackedExercises.map((item) => ({ key: item.id, title: item.exercise_name })),
   };
 }
 
@@ -533,6 +454,13 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<Resp | { error: string }>
 ) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+  if (!z.object({}).strict().safeParse(req.query).success) {
+    return res.status(400).json({ error: "Invalid progress query" });
+  }
   try {
     const session = await getServerSession(req, res, authOptions);
 
@@ -615,6 +543,7 @@ export default async function handler(
 
     const payload: Resp = {
       currentProgram,
+      availableMovements: strengthResult.availableMovements,
       checkins: allCheckins,
       completionSeries,
       strengthCards: strengthResult.cards,
@@ -635,7 +564,7 @@ export default async function handler(
       },
     };
 
-    res.setHeader("Cache-Control", "private, max-age=30, stale-while-revalidate=60");
+    res.setHeader("Cache-Control", "no-store");
     return res.status(200).json(payload);
   } catch (err: any) {
     console.error("[progress/overview] error:", err?.message || err);

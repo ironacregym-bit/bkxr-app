@@ -68,7 +68,10 @@ export default function OrganizationSettings() {
       </Card>
       {["owner", "administrator"].includes(organization.role) && <Card>
         <CardHeader><CardTitle>Members and access</CardTitle><CardDescription>Invite people and manage non-owner roles.</CardDescription></CardHeader>
-        <CardContent><Link href="/organization-members" className="text-sm font-medium text-primary">Manage members</Link></CardContent>
+        <CardContent className="flex flex-wrap gap-4">
+          <Link href="/organization-members" className="text-sm font-medium text-primary">Manage members</Link>
+          <Link href="/mcp-connect" className="text-sm font-medium text-primary">Connect Copilot</Link>
+        </CardContent>
       </Card>}
       {organization.role === "owner" && <Card><CardHeader><CardTitle>Archive organisation</CardTitle><CardDescription>Blocks organisation access and email API keys; data is retained. Recovery is not yet available in the app. Subscription records must be resolved first.</CardDescription></CardHeader>
         <CardContent><form onSubmit={archive} className="space-y-3">

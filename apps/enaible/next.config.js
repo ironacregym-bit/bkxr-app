@@ -4,7 +4,7 @@ const path = require("path");
 const config = {
   reactStrictMode: true,
   outputFileTracingRoot: path.join(__dirname, "../.."),
-  transpilePackages: ["@pt/firebase", "@pt/email-engine"],
+  transpilePackages: ["@pt/firebase", "@pt/email-engine", "@pt/mcp"],
 };
 
 module.exports = async (phase, context) => {

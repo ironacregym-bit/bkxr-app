@@ -1,6 +1,13 @@
 // pages/api/schedule/upcoming.ts
 import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
+import { z } from "zod";
+
+const querySchema = z.object({
+  location: z.string().trim().min(1).max(200),
+  from: z.string().datetime({ offset: true }),
+  to: z.string().datetime({ offset: true }),
+}).strict();
 
 const ACTIVE_BOOKING_STATUSES = new Set([
   "confirmed",
@@ -35,20 +42,19 @@ async function getClassData(classId: string) {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const { location, from, to } = req.query;
-
-  if (!location || !from || !to) {
-    return res.status(400).json({ error: "Missing location or date range" });
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed" });
   }
-
+  const parsed = querySchema.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid location or date range" });
+  const { location, from, to } = parsed.data;
+  const fromDate = new Date(from);
+  const toDate = new Date(to);
+  if (toDate <= fromDate || toDate.getTime() - fromDate.getTime() > 93 * 86400000) {
+    return res.status(400).json({ error: "Invalid date range" });
+  }
   try {
-    const fromDate = new Date(String(from));
-    const toDate = new Date(String(to));
-
-    if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime())) {
-      return res.status(400).json({ error: "Invalid from/to dates" });
-    }
-
     const sessionsSnap = await firestore
       .collection("session")
       .where("start_time", ">=", fromDate)

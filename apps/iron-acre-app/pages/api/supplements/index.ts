@@ -1,7 +1,12 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
+import { requireApiUser } from "../../../lib/require-api-user";
+import { requireTrustedAdmin } from "../../../lib/require-trusted-admin";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method === "GET") {
+    if (!await requireApiUser(req, res)) return;
+  } else if (!await requireTrustedAdmin(req, res)) return;
   try {
     if (req.method === "GET") {
       const snap = await firestore.collection("supplements").get();

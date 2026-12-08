@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient"; // ✅ your Firestore client
 import { Timestamp } from "@google-cloud/firestore";
 import { requireTrustedAdmin } from "../../../lib/require-trusted-admin";
+import { requireTenantContext } from "../../../lib/tenant-context";
 import { z } from "zod";
 import {
   WorkoutCreatePayload,
@@ -82,8 +83,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: "Method not allowed" });
 
   if (!await requireTrustedAdmin(req, res)) return;
+  const actor = await requireTenantContext(req, res);
+  if (!actor) return;
   const parsed = z.object({
     visibility: z.enum(["global", "private"]),
+    workout_id: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/).optional(),
     workout_name: z.string().trim().min(1).max(200),
     boxing: z.object({ rounds: z.array(z.unknown()).length(5) }).passthrough(),
     kettlebell: z.object({ rounds: z.array(z.unknown()).length(5) }).passthrough(),
@@ -114,9 +118,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const batch = db.batch();
 
     // Workout doc
-    batch.set(
+    batch.create(
       workoutRef,
       {
+        tenantId: actor.tenantId,
         workout_name: payload.workout_name,
         focus: payload.focus ?? null,
         notes: payload.notes ?? null,
@@ -127,8 +132,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         owner_email: payload.visibility === "private" ? payload.owner_email : null,
         created_at: now,
         updated_at: now,
-      },
-      { merge: true }
+      }
     );
 
     const roundsOut: RoundOut[] = [];
@@ -140,6 +144,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const roundRef = workoutRef.collection("rounds").doc();
 
       batch.set(roundRef, {
+        tenantId: actor.tenantId,
         name: boxingRoundName(order, b.name),
         order,
         category: "Boxing",
@@ -153,6 +158,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         const itemRef = roundRef.collection("items").doc();
 
         batch.set(itemRef, {
+          tenantId: actor.tenantId,
           type: "Boxing",
           style: "Combo",
           order: j + 1,
@@ -192,6 +198,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const roundRef = workoutRef.collection("rounds").doc();
 
       batch.set(roundRef, {
+        tenantId: actor.tenantId,
         name: kettlebellRoundName(k + 1, r.name),
         order,
         category: "Kettlebell",
@@ -206,6 +213,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         const itemRef = roundRef.collection("items").doc();
 
         batch.set(itemRef, {
+          tenantId: actor.tenantId,
           type: "Kettlebell",
           style: item.style ?? r.style,
           order: item.order,
@@ -263,6 +271,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     return res.status(200).json(dto);
   } catch (err: any) {
+    if (err?.code === 6 || err?.code === "already-exists") {
+      return res.status(409).json({ error: "Workout already exists" });
+    }
     console.error("workouts/create error", err);
     return res
       .status(500)

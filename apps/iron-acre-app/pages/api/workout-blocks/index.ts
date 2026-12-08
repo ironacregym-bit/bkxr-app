@@ -3,6 +3,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
 import { Timestamp } from "@google-cloud/firestore";
+import { requireApiUser } from "../../../lib/require-api-user";
+import { requireTrustedAdmin } from "../../../lib/require-trusted-admin";
 
 type WorkoutDayName =
   | "Monday"
@@ -613,6 +615,10 @@ async function buildBlockPayload(input: {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  const actor = req.method === "GET"
+    ? await requireApiUser(req, res)
+    : await requireTrustedAdmin(req, res);
+  if (!actor) return;
   const db = firestore;
 
   if (req.method === "GET") {
@@ -649,7 +655,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const focus = cleanString(p.focus, 240) || null;
       const aiPrompt = cleanString(p.ai_prompt, 20000) || null;
       const rawText = cleanString(p.raw_text, 100000);
-      const createdBy = cleanString(p.created_by, 320) || null;
       const weeks = normaliseWeeks(p.weeks);
 
       if (!title) {
@@ -673,7 +678,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         aiPrompt,
         rawText,
         weeks,
-        actorEmail: createdBy,
+        actorEmail: actor,
         mode: "create",
       });
 
@@ -702,7 +707,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const focus = cleanString(p.focus, 240) || null;
       const aiPrompt = cleanString(p.ai_prompt, 20000) || null;
       const rawText = cleanString(p.raw_text, 100000);
-      const updatedBy = cleanString(p.created_by, 320) || null;
       const weeks = normaliseWeeks(p.weeks);
 
       if (!blockId) {
@@ -739,7 +743,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         aiPrompt,
         rawText,
         weeks,
-        actorEmail: updatedBy,
+        actorEmail: actor,
         mode: "update",
       });
 

@@ -1,9 +1,8 @@
 // /pages/api/admin/workouts/list.ts
 import type { NextApiRequest, NextApiResponse } from "next";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../auth/[...nextauth]";
 import firestore from "../../../../lib/firestoreClient";
-import { hasRole } from "../../../../lib/rbac";
+import { requireTenantContext } from "../../../../lib/tenant-context";
+import { z } from "zod";
 
 type WorkoutListItem = {
   workout_id: string;
@@ -26,21 +25,22 @@ function toISO(ts: any): string | null {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const session = await getServerSession(req, res, authOptions);
-
-  if (!session || !hasRole(session, ["admin", "gym"])) {
-    return res.status(403).json({ error: "Forbidden" });
-  }
-
-  const me = (session.user as any)?.email?.toLowerCase?.() || "";
-
-  const rawLimit = Number(req.query.limit || 50);
-  const limit = Math.min(Number.isFinite(rawLimit) ? rawLimit : 50, 100);
-  const cursor = typeof req.query.cursor === "string" ? req.query.cursor : null;
+  if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  const actor = await requireTenantContext(req, res);
+  if (!actor) return;
+  if (!actor.admin) return res.status(403).json({ error: "Administrator access required" });
+  const parsed = z.object({
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+    cursor: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/).optional(),
+  }).strict().safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid workout query" });
+  const limit = parsed.data.limit ?? 50;
+  const cursor = parsed.data.cursor;
 
   try {
     let q: FirebaseFirestore.Query = firestore
       .collection("workouts")
+      .where("tenantId", "==", actor.tenantId)
       .where("workout_type", "==", "gym_custom")
       .orderBy("__name__")
       .limit(limit);
@@ -55,12 +55,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const x = d.data() as any;
       const vis = (x.visibility as string) || "global";
       const owner = (x.owner_email as string) || null;
-
-      // Show if global, or private owned by the current admin/gym
-      const visible =
-        vis === "global" || (vis === "private" && owner && me && owner.toLowerCase() === me);
-
-      if (!visible) continue;
 
       items.push({
         workout_id: d.id,

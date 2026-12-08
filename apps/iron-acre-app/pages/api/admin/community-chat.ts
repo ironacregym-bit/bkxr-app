@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
-import { COMMUNITY_TENANT_ID } from "../../../lib/community-membership";
+import { COMMUNITY_TENANT_ID, memberId } from "../../../lib/community-membership";
 import { requireTrustedAdmin } from "../../../lib/require-trusted-admin";
 import { z } from "zod";
 
@@ -16,7 +16,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .where("tenantId", "==", COMMUNITY_TENANT_ID).get();
     const members = snap.docs.flatMap((doc) => {
       const data = doc.data();
-      return data.status === "approved" && typeof data.email === "string"
+      return typeof data.email === "string" && memberId(data.email) === doc.id
         ? [{ id: doc.id, email: data.email, lastMessageAt: typeof data.lastMessageAt === "string" ? data.lastMessageAt : "" }]
         : [];
     }).sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt));

@@ -1,0 +1,24 @@
+{
+  "inputs": [
+    {
+      "id": "enaibleMcpToken",
+      "type": "promptString",
+      "description": "Short-lived token from EnAIble's Connect Copilot page",
+      "password": true
+    },
+    {
+      "id": "enaibleMcpUrl",
+      "type": "promptString",
+      "description": "EnAIble MCP endpoint (for example https://your-enaible-domain/api/mcp-organisation)"
+    }
+  ],
+  "servers": {
+    "enaible-organisation": {
+      "type": "http",
+      "url": "${input:enaibleMcpUrl}",
+      "headers": {
+        "Authorization": "Bearer ${input:enaibleMcpToken}"
+      }
+    }
+  }
+}

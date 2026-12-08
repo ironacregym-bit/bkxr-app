@@ -4,6 +4,9 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { startOfWeek } from "date-fns";
 import { Timestamp } from "@google-cloud/firestore";
 import firestore from "../../lib/firestoreClient";
+import { requireTenantContext } from "../../lib/tenant-context";
+import { canReadWorkout } from "../../lib/workout-access";
+import { z } from "zod";
 
 /**
  * Legacy 'Exercise' row shape for workoutExercises join.
@@ -82,6 +85,11 @@ function chunk<T>(arr: T[], size = 30): T[][] {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  const actor = await requireTenantContext(req, res);
+  if (!actor) return;
+  if (!z.object({}).strict().safeParse(req.query).success) return res.status(400).json({ error: "Invalid request" });
+  res.setHeader("Cache-Control", "no-store");
   try {
     // Week range (Mon-Sun)
     const monday = startOfWeek(new Date(), { weekStartsOn: 1 });
@@ -94,21 +102,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Workouts scheduled within the week (by 'date' field)
     const workoutsSnap = await firestore
       .collection("workouts")
+      .where("tenantId", "==", actor.tenantId)
       .where("date", ">=", mondayTS)
       .where("date", "<=", sundayTS)
       .get();
 
     // If none, return empty
     if (workoutsSnap.empty) {
-      res.setHeader("Cache-Control", "private, max-age=30, stale-while-revalidate=60");
       return res.status(200).json({ weekStart: monday.toISOString(), workouts: [] });
     }
 
     // Base workout rows (prefer doc.id if workout_id missing)
-    const baseWorkouts: Workout[] = workoutsSnap.docs.map((doc) => {
+    const baseWorkouts: Workout[] = workoutsSnap.docs.filter((doc) => canReadWorkout(doc.data(), actor)).map((doc) => {
       const data = doc.data();
       return {
-        id: data.workout_id || doc.id,
+        id: doc.id,
         workout_name: data.workout_name || "",
         video_url: data.video_url || "",
         notes: data.notes || "",
@@ -127,13 +135,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     for (const w of baseWorkouts) {
       const roundsRef = firestore.collection("workouts").doc(w.id).collection("rounds");
-      const roundsSnap = await roundsRef.orderBy("order").get();
+      const roundsSnap = await roundsRef.where("tenantId", "==", actor.tenantId).orderBy("order").get();
 
       if (!roundsSnap.empty) {
         const roundsOut: RoundOut[] = [];
         for (const rDoc of roundsSnap.docs) {
           const r = rDoc.data() as any;
-          const itemsSnap = await rDoc.ref.collection("items").orderBy("order").get();
+          const itemsSnap = await rDoc.ref.collection("items").where("tenantId", "==", actor.tenantId).orderBy("order").get();
 
           const items: ExerciseItemOut[] = itemsSnap.docs.map((d) => {
             const i = d.data() as any;
@@ -181,7 +189,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const idChunks = chunk(legacyIds, 30);
       const chunkSnaps = await Promise.all(
         idChunks.map((ids) =>
-          firestore.collection("workoutExercises").where("workout_id", "in", ids).get()
+          firestore.collection("workoutExercises").where("tenantId", "==", actor.tenantId).where("workout_id", "in", ids).get()
         )
       );
       for (const snap of chunkSnaps) {
@@ -214,7 +222,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return { ...w, exercises: exs };
     });
 
-    res.setHeader("Cache-Control", "private, max-age=30, stale-while-revalidate=60");
     return res.status(200).json({ weekStart: monday.toISOString(), workouts });
   } catch (err: any) {
     console.error("API /workouts failed:", err?.message || err);

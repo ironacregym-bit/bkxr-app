@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import firestore from "../../../lib/firestoreClient"; // ✅ your Firestore client
 import { adminDb as db } from "../../../lib/firebaseAdmin";
+import { requireTenantContext } from "../../../lib/tenant-context";
+import { canReadWorkout, visibleWorkoutData } from "../../../lib/workout-access";
+import { z } from "zod";
 
 type ApiError = { error: string; where?: string; details?: string };
 
@@ -21,13 +23,14 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<any | ApiError>
 ) {
+  if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  const actor = await requireTenantContext(req, res);
+  if (!actor) return;
+  const parsed = z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/) }).strict().safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid workout ID" });
+  res.setHeader("Cache-Control", "no-store");
   try {
-    const idParam = Array.isArray(req.query.id) ? req.query.id[0] : req.query.id;
-    const workout_id = String(idParam || "").trim();
-
-    if (!workout_id) {
-      return res.status(400).json({ error: "id is required" });
-    }
+    const workout_id = parsed.data.id;
 
     // ✅ WORKOUT DOC
     let doc;
@@ -42,6 +45,7 @@ export default async function handler(
     }
 
     const base = doc.data() || {};
+    if (!canReadWorkout(base, actor)) return res.status(404).json({ error: "Workout not found" });
 
     // ✅ ROUNDS (safe orderBy fallback)
     let roundsSnap;
@@ -50,6 +54,7 @@ export default async function handler(
         .collection("workouts")
         .doc(workout_id)
         .collection("rounds")
+        .where("tenantId", "==", actor.tenantId)
         .orderBy("order", "asc")
         .get();
     } catch (e) {
@@ -60,6 +65,7 @@ export default async function handler(
           .collection("workouts")
           .doc(workout_id)
           .collection("rounds")
+          .where("tenantId", "==", actor.tenantId)
           .get();
       } catch (ee) {
         return fail(res, "get(rounds)", ee);
@@ -82,6 +88,7 @@ export default async function handler(
             .collection("rounds")
             .doc(rDoc.id)
             .collection("items")
+            .where("tenantId", "==", actor.tenantId)
             .orderBy("order", "asc")
             .get();
         } catch (e) {
@@ -94,6 +101,7 @@ export default async function handler(
               .collection("rounds")
               .doc(rDoc.id)
               .collection("items")
+              .where("tenantId", "==", actor.tenantId)
               .get();
           } catch (ee) {
             console.error(`[items fallback failed] round ${rDoc.id}`, ee);
@@ -169,7 +177,7 @@ export default async function handler(
 
     return res.status(200).json({
       workout_id: doc.id,
-      ...base,
+      ...visibleWorkoutData(base, actor),
       warmup,
       main,
       finisher,

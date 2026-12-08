@@ -82,13 +82,22 @@ export async function createInvitation(context: TenantContext, input: z.infer<ty
   return token;
 }
 
-export async function changeMembership(context: TenantContext, action: Exclude<z.infer<typeof membershipActionSchema>, { action: "invite" }>) {
+export async function changeMembership(
+  context: TenantContext,
+  action: Exclude<z.infer<typeof membershipActionSchema>, { action: "invite" }>,
+  expectedTarget?: { email: string | null; role: string },
+) {
   const tenant = tenantRef(context.tenantId);
   await adminDb.runTransaction(async (tx) => {
     const target = action.action === "revoke" ? inviteRef(context.tenantId, action.invitationId) : tenant.collection("members").doc(action.userId);
     const [organization, manager, current] = await Promise.all([tx.get(tenant), tx.get(tenant.collection("members").doc(context.uid)), tx.get(target)]);
     verifyManager(organization, manager, context);
     if (!current.exists || current.get("tenantId") !== context.tenantId) throw new ApiError(404, "Member or invitation not found.");
+    if (expectedTarget && (action.action === "revoke" ||
+        (typeof current.get("email") === "string" ? current.get("email") : null) !== expectedTarget.email ||
+        current.get("role") !== expectedTarget.role)) {
+      throw new ApiError(409, "Member changed since the proposal was created; request a new proposal.");
+    }
     if (action.action === "revoke") {
       const lookup = await tx.get(index().doc(action.invitationId));
       if (!lookup.exists || lookup.get("tenantId") !== context.tenantId) throw new Error("Invalid invitation index.");

@@ -4,6 +4,8 @@ import firestore from "../../../lib/firestoreClient";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import { hasRole } from "../../../lib/rbac";
+import { requireTenantContext } from "../../../lib/tenant-context";
+import { canReadWorkout } from "../../../lib/workout-access";
 
 type SimpleWorkoutRef = {
   id: string;
@@ -117,6 +119,8 @@ export default async function handler(
     if (!hasRole(session, ["user", "gym", "admin"])) {
       return res.status(403).json({ error: "Forbidden" });
     }
+    const actor = await requireTenantContext(req, res);
+    if (!actor) return;
 
     const userEmail = String((session.user as any)?.email || "").trim().toLowerCase();
     if (!userEmail) {
@@ -258,6 +262,7 @@ export default async function handler(
       snaps.forEach((s) => {
         if (!s.exists) return;
         const w = s.data() as any;
+        if (!canReadWorkout(w, actor)) return;
         const name =
           typeof w?.workout_name === "string"
             ? w.workout_name
@@ -272,6 +277,7 @@ export default async function handler(
     const perDayProgram = new Map<string, Map<string, string>>();
 
     for (const p of placements) {
+      if (!nameMap.has(p.workoutId)) continue;
       const existing = perDaySeen.get(p.ymd) || new Map<string, number>();
       const existingProg = perDayProgram.get(p.ymd) || new Map<string, string>();
 
@@ -300,7 +306,7 @@ export default async function handler(
       days[ymd] = arr;
     }
 
-    res.setHeader("Cache-Control", "private, max-age=15, stale-while-revalidate=30");
+    res.setHeader("Cache-Control", "no-store");
 
     return res.status(200).json({
       weekStartYMD,

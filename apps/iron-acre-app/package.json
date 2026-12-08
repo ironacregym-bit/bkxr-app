@@ -9,7 +9,8 @@
     "test:food-catalog": "node --test lib/food-catalog.test.mjs lib/food-import.test.mjs",
     "test:dashboard-ui": "node --test lib/dashboard-ui.test.mjs",
     "test:member-endpoints": "node --test lib/member-endpoints.test.mjs",
-    "test:security-boundaries": "node --test lib/security-boundaries.test.mjs",
+    "test:security-boundaries": "node --test lib/security-boundaries.test.mjs lib/api-access.test.mjs lib/workout-isolation.test.mjs",
+    "test:progress": "node --test lib/progress-overview.test.mjs",
     "test:push": "node --test lib/push-notifications.test.mjs",
     "test:community": "node --test lib/community.test.mjs"
   },

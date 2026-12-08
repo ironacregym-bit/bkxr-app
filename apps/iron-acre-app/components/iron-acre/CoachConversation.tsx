@@ -1,5 +1,6 @@
 import { useState } from "react";
 import useSWR from "swr";
+import { useSession } from "next-auth/react";
 
 type Message = { id: string; sender: "coach" | "member"; text: string; createdAt: string };
 const fetcher = async (url: string) => {
@@ -10,8 +11,10 @@ const fetcher = async (url: string) => {
 };
 
 export default function CoachConversation({ memberId, staff = false }: { memberId?: string; staff?: boolean }) {
+  const { data: session } = useSession();
+  const email = session?.user?.email?.trim().toLowerCase();
   const url = `/api/community/chat${memberId ? `?memberId=${encodeURIComponent(memberId)}` : ""}`;
-  const { data, error, mutate } = useSWR(url, fetcher, { refreshInterval: 15000 });
+  const { data, error, mutate } = useSWR(email ? [url, email] : null, ([path]: [string, string]) => fetcher(path), { refreshInterval: 15000 });
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");

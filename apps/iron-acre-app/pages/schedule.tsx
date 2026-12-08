@@ -427,8 +427,6 @@ export default function SchedulePage() {
   const [showBookModal, setShowBookModal] = useState(false);
   const [activeSession, setActiveSession] = useState<SessionItem | null>(null);
 
-  const [guestName, setGuestName] = useState("");
-  const [guestEmail, setGuestEmail] = useState("");
   const [payOnDay, setPayOnDay] = useState(false);
   const [bookMsg, setBookMsg] = useState<string | null>(null);
   const [bookErr, setBookErr] = useState<string | null>(null);
@@ -439,18 +437,8 @@ export default function SchedulePage() {
     setShowBookModal(true);
     setBookMsg(null);
     setBookErr(null);
-    setGuestName("");
-    setGuestEmail("");
     setPayOnDay(false);
   }
-
-  useEffect(() => {
-    const n = String((authSession?.user as any)?.name || "").trim();
-    const e = String(authSession?.user?.email || "").trim();
-
-    if (e) setGuestEmail(e);
-    if (n) setGuestName(n);
-  }, [authSession]);
 
   async function confirmBooking() {
     if (!activeSession) return;
@@ -460,10 +448,7 @@ export default function SchedulePage() {
     setBookErr(null);
 
     try {
-      if (!isAuthed) {
-        if (!guestName.trim()) throw new Error("Please enter your name.");
-        if (!guestEmail.trim()) throw new Error("Please enter your email.");
-      }
+      if (!isAuthed) throw new Error("Sign in to book a session.");
 
       let method: PaymentMethod;
 
@@ -483,8 +468,6 @@ export default function SchedulePage() {
         body: JSON.stringify({
           session_id: activeSession.id,
           payment_method: method,
-          guest_name: isAuthed ? undefined : guestName.trim(),
-          guest_email: isAuthed ? undefined : guestEmail.trim(),
         }),
       });
 
@@ -851,28 +834,7 @@ export default function SchedulePage() {
             </div>
 
             {!isAuthed ? (
-              <>
-                <div className="mb-2">
-                  <label className="text-dim small mb-1 d-block">Name</label>
-                  <input
-                    className="form-control"
-                    value={guestName}
-                    onChange={(e) => setGuestName(e.target.value)}
-                    disabled={bookingBusy}
-                  />
-                </div>
-
-                <div className="mb-2">
-                  <label className="text-dim small mb-1 d-block">Email</label>
-                  <input
-                    className="form-control"
-                    type="email"
-                    value={guestEmail}
-                    onChange={(e) => setGuestEmail(e.target.value)}
-                    disabled={bookingBusy}
-                  />
-                </div>
-              </>
+              <p>Sign in to book. <Link href="/register?callbackUrl=%2Fschedule">Sign in</Link></p>
             ) : null}
 
             {!isIncludedMember ? (
@@ -903,7 +865,7 @@ export default function SchedulePage() {
                 type="button"
                 className="ia-btn ia-btn-primary"
                 onClick={confirmBooking}
-                disabled={bookingBusy}
+                disabled={bookingBusy || !isAuthed}
               >
                 {bookingBusy
                   ? "Processing…"

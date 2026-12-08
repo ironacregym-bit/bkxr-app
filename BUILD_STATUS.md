@@ -110,9 +110,13 @@
 - [x] Separate Iron Acre community membership requests, allowlisted staff review,
   private shared coach inbox, and opt-in monthly leaderboard/rewards added.
   The Rewards layout is public; personal scores and the leaderboard require
-  sign-in but not community approval. Coach chat still requires approval.
+  sign-in but not community approval. Coach chat is available to signed-in
+  users without approval; only trusted staff may access another user's chat.
   The new features have focused tests but have not been verified against live
   Firestore or a real push subscription.
+- [x] Home displays the signed-in member's rewards streak and monthly workout
+  days. Progress offers custom dates and saved movement selections; charts
+  use recorded values within the chosen range.
 - [x] The new `IRON_ACRE_ADMIN_EMAILS` server allowlist controls session
   administrator roles and food imports; verified Google email claims are
   required and provider access tokens are not exposed in sessions. Legacy
@@ -125,6 +129,20 @@
 - [x] Selected personal-data APIs validate requests and bind reads to the
   session; nutrition diary paths are validated and class checkout redirects
   use the configured origin.
+- [x] Gym API middleware requires a valid NextAuth JWT by default, with
+  allowlisted administrator checks and explicit public or independently
+  authenticated exceptions. Booking checkout requires its signed-in owner.
+- [x] Workout detail and listing paths enforce persisted tenant membership
+  and private-workout ownership or assignment. New workouts, rounds and items
+  are tenant-tagged; unverified legacy records are excluded on those paths.
+- [x] Staff workout assignment validates member and workout tenant identities
+  transactionally; home recurring assignments exclude untagged records. AI
+  recent-workout context is limited to global, tenant-tagged workouts.
+- [x] Daily habits show saving, success and retryable error feedback, with
+  clearer labels for unfinished habits.
+- [x] EnAIble MCP foundation for one organisation, via local stdio or remote
+  HTTP: member reads and separately approved membership proposals, with
+  short-lived connection tokens.
 
 ## Outstanding
 
@@ -134,9 +152,19 @@
 - [ ] Complete the gym API-by-API audit and tenant migration; email-scoped
   legacy records do not provide tenant isolation. Establish external, webhook
   and cron consumers before removing any apparently unused endpoints.
-- [ ] Design and verify guest booking capabilities and checkout ownership;
-  knowing a pending booking ID currently permits checkout creation.
-- [ ] Configure `IRON_ACRE_ADMIN_EMAILS`, `CRON_KEY` and `NEXTAUTH_URL` before
+- [ ] Verify the EnAIble MCP connection and approvals with a deployed app and
+  real VS Code/Copilot host; add token/proposal retention cleanup and separately
+  authorised adapters before exposing other apps or Firestore collections.
+- [ ] Verify and migrate legacy workout records and nested records from an
+  authoritative source. Untagged workouts are deliberately hidden from the
+  updated paths; other legacy paths may still expose untagged data.
+- [ ] Implement flexible training blocks with start/end dates, linked workouts
+  and activities, coach-recommended movements, member/coach assignment and
+  block-specific progress. Existing program assignments and workout-block
+  records are not yet this end-to-end feature.
+- [ ] Design and verify a secure guest booking capability; guest booking is
+  currently disabled and signing in is required.
+- [ ] Configure `IRON_ACRE_ADMIN_EMAILS`, `CRON_KEY`, `NEXTAUTH_SECRET` and `NEXTAUTH_URL` before
   release; verify administrators, notifications and push. Inventory existing
   Firestore indexes, merge and deploy required new indexes, then test the
   community flow against the deployed services.

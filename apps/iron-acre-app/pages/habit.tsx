@@ -27,7 +27,11 @@ export const getServerSideProps: GetServerSideProps = async (
   return { props: {} };
 };
 
-const fetcher = (u: string) => fetch(u).then((r) => r.json());
+const fetcher = async (url: string) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Failed to load habits");
+  return response.json();
+};
 
 function formatYMD(d: Date) {
   const n = new Date(d);
@@ -159,21 +163,13 @@ export default function HabitsPage() {
     (completedCount / HABITS.length) * 100
   );
 
-  const [savedAt, setSavedAt] =
-    useState<number | null>(null);
-
-  useEffect(() => {
-    if (!savedAt) return;
-
-    const t = setTimeout(
-      () => setSavedAt(null),
-      2500
-    );
-
-    return () => clearTimeout(t);
-  }, [savedAt]);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   function onToggle(key: string) {
+    setSaved(false);
+    setSaveError(null);
     setForm((prev) => ({
       ...prev,
       [key]: !prev[key],
@@ -185,18 +181,12 @@ export default function HabitsPage() {
   ) {
     e.preventDefault();
 
-    if (!dirty) return;
+    if (!dirty || saving || isLoading || error) return;
 
+    setSaving(true);
+    setSaved(false);
+    setSaveError(null);
     try {
-      const optimistic = {
-        entry: {
-          ...(data?.entry || {}),
-          ...form,
-        },
-      };
-
-      mutate(optimistic, false);
-
       const res = await fetch(
         `/api/habits/logs?date=${encodeURIComponent(
           date
@@ -212,32 +202,23 @@ export default function HabitsPage() {
       );
 
       if (!res.ok) {
-        const j = await res
-          .json()
-          .catch(() => ({}));
-
-        alert(
-          j?.error ||
-            "Failed to save habits"
-        );
-
-        mutate();
+        setSaveError("Couldn't save your habits. Please try again.");
         return;
       }
 
       const json = await res.json();
+      if (!json?.entry) {
+        setSaveError("Couldn't confirm your habits were saved. Please try again.");
+        return;
+      }
 
-      mutate(json, false);
-
-      setSavedAt(Date.now());
+      await mutate(json, false);
+      setSaved(true);
     } catch (err) {
-      console.error(err);
-
-      alert(
-        "Network error saving habits"
-      );
-
-      mutate();
+      console.error("[habits] save failed", err);
+      setSaveError("Couldn't save your habits. Check your connection and try again.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -263,16 +244,6 @@ export default function HabitsPage() {
       >
         <PageIntro eyebrow="Your routine" title="Daily habits" description={`Complete the actions that support your training, recovery and nutrition. ${date}`}
           actions={<button type="button" className={introActionClass} onClick={() => router.back()}>Back</button>} />
-
-        {savedAt && (
-          <div className="mb-3">
-            <div className="ia-inline-note-success">
-              <i className="fas fa-check-circle me-2" />
-              Daily habits saved
-              successfully.
-            </div>
-          </div>
-        )}
 
         <section className="ia-tile ia-tile-pad mb-3">
           <div className="ia-stats-row">
@@ -321,8 +292,11 @@ export default function HabitsPage() {
               </div>
             ) : (
               HABITS.map((h) => (
-                <div
+                <button
                   key={h.key}
+                  type="button"
+                  aria-pressed={!!form[h.key]}
+                  disabled={saving}
                   className={`ia-task-card ${
                     form[h.key]
                       ? "ia-task-card--highlight"
@@ -333,6 +307,8 @@ export default function HabitsPage() {
                   }
                   style={{
                     cursor: "pointer",
+                    width: "100%",
+                    textAlign: "left",
                   }}
                 >
                   <div className="ia-task-card__main">
@@ -341,8 +317,7 @@ export default function HabitsPage() {
                     </div>
 
                     <div className="ia-task-card__subtitle">
-                      Tap to mark
-                      complete
+                      {form[h.key] ? "Tap to mark as not done" : "Tap to mark as done"}
                     </div>
                   </div>
 
@@ -356,10 +331,10 @@ export default function HabitsPage() {
                     >
                       {form[h.key]
                         ? "Done"
-                        : "Open"}
+                        : "Not yet"}
                     </div>
                   </div>
-                </div>
+                </button>
               ))
             )}
           </section>
@@ -367,11 +342,13 @@ export default function HabitsPage() {
           <button
             type="submit"
             className="ia-btn-primary w-100"
-            disabled={!dirty}
+            disabled={!dirty || saving || isLoading || !!error}
           >
             <i className="fas fa-save me-2" />
-            Save Daily Habits
+            {saving ? "Saving habits..." : saved ? "Habits saved" : "Save habits"}
           </button>
+          {saved && <p className="ia-inline-note-success mt-3" role="status">Your daily habits have been saved.</p>}
+          {saveError && <p className="ia-inline-note-error mt-3" role="alert">{saveError}</p>}
         </form>
       </main>
 

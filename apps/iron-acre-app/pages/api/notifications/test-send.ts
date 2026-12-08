@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import { sendToUser } from "../../../lib/sendWebPush";
+import { isTrustedAdmin } from "../../../lib/trusted-admin";
 
 /**
  * Send a test push:
@@ -13,12 +14,18 @@ import { sendToUser } from "../../../lib/sendWebPush";
  */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const session = await getServerSession(req, res, authOptions);
+  const actor = session?.user?.email?.trim().toLowerCase();
+  if (!actor) return res.status(401).json({ error: "Authentication required" });
 
   const source = req.method === "GET" ? req.query : (req.body || {});
   const targetEmail =
     typeof source.email === "string" && source.email.trim()
-      ? source.email.trim()
-      : session?.user?.email || "";
+      ? source.email.trim().toLowerCase()
+      : actor;
+
+  if (targetEmail !== actor && !isTrustedAdmin(actor)) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
 
   if (!targetEmail) {
     res.setHeader("Allow", "GET, POST");

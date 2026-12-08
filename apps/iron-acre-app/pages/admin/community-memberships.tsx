@@ -42,7 +42,7 @@ export default function CommunityMembershipsPage() {
   return <>
     <Head><title>Membership requests · Iron Acre Gym</title></Head>
     <main className="container py-3">
-      <PageIntro eyebrow="Admin" title="Membership requests" description="Approve or remove community access." />
+      <PageIntro eyebrow="Admin" title="Membership requests" description="Review community membership requests. Chat and rewards do not require approval." />
       {status === "loading" && <p>Checking access…</p>}
       {status !== "loading" && !admin && <p>Administrator access required.</p>}
       {error && <p role="alert">Unable to load requests.</p>}

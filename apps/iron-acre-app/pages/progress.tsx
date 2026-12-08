@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import useSWR from "swr";
 import BottomNav from "../components/BottomNav";
 import PageIntro, { introActionClass } from "../components/iron-acre/PageIntro";
+import { selectStrengthPoints } from "../lib/progress-range";
 
 import {
   Chart as ChartJS,
@@ -32,7 +33,7 @@ const fetcher = (u: string) =>
   });
 
 type ScopeMode = "program" | "all";
-type TimeRange = "7d" | "30d" | "90d";
+type TimeRange = "7d" | "30d" | "90d" | "custom";
 
 type CurrentProgram = {
   assignment_id: string;
@@ -79,6 +80,7 @@ type CompletionSeriesRow = {
 
 type ProgressOverviewResponse = {
   currentProgram: CurrentProgram;
+  availableMovements: { key: string; title: string }[];
   checkins: Checkin[];
   completionSeries: CompletionSeriesRow[];
   strengthCards: StrengthCard[];
@@ -210,12 +212,12 @@ function MiniSpark({
     labels,
     datasets: [
       {
-        label: "1RM",
+        label: "Estimated / true 1RM (kg)",
         data: values,
         borderColor: accent,
         backgroundColor: "rgba(204,85,0,0.10)",
         tension: 0.35,
-        pointRadius: 0,
+        pointRadius: points.length === 1 ? 4 : 2,
         fill: true,
       } as ChartDataset<"line">,
     ],
@@ -227,7 +229,7 @@ function MiniSpark({
     animation: false,
     plugins: {
       legend: { display: false },
-      tooltip: { enabled: false },
+      tooltip: { enabled: true },
     },
     scales: {
       x: { display: false },
@@ -239,8 +241,8 @@ function MiniSpark({
   };
 
   return (
-    <div style={{ height: 54, marginTop: 12 }}>
-      <Line data={chartData} options={options} />
+    <div style={{ height: 70, marginTop: 12 }}>
+      <Line data={chartData} options={options} aria-label={`Strength progression over ${points.length} recorded dates`} role="img" />
     </div>
   );
 }
@@ -251,6 +253,11 @@ export default function ProgressPage() {
   const [mounted, setMounted] = useState(false);
   const [scope, setScope] = useState<ScopeMode>("program");
   const [range, setRange] = useState<TimeRange>("30d");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
+  const [selectedMovements, setSelectedMovements] = useState<string[]>([]);
+  const [savingMovements, setSavingMovements] = useState(false);
+  const [movementError, setMovementError] = useState("");
 
   useEffect(() => {
     setMounted(true);
@@ -265,13 +272,40 @@ export default function ProgressPage() {
     }
   }, [mounted, session, status]);
 
+  const accountEmail = session?.user?.email?.trim().toLowerCase();
   const progressKey =
-    mounted && status === "authenticated" ? "/api/progress/overview" : null;
+    mounted && status === "authenticated" && accountEmail ? ["/api/progress/overview", accountEmail] : null;
 
-  const { data, error, isValidating } = useSWR<ProgressOverviewResponse>(progressKey, fetcher, {
+  const { data, error, isValidating } = useSWR<ProgressOverviewResponse>(progressKey, ([url]: [string, string]) => fetcher(url), {
     revalidateOnFocus: false,
     dedupingInterval: 30_000,
   });
+  const { data: settings, error: settingsError, mutate: mutateSettings } = useSWR<{ movementKeys: string[] }>(
+    mounted && status === "authenticated" && accountEmail ? ["/api/progress/settings", accountEmail] : null,
+    ([url]: [string, string]) => fetcher(url),
+    { revalidateOnFocus: false }
+  );
+  useEffect(() => {
+    setSelectedMovements(settings?.movementKeys || []);
+  }, [settings, accountEmail]);
+
+  async function saveMovements() {
+    setSavingMovements(true);
+    setMovementError("");
+    try {
+      const response = await fetch("/api/progress/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ movementKeys: selectedMovements }),
+      });
+      if (!response.ok) throw new Error("Unable to save movements");
+      await mutateSettings({ movementKeys: selectedMovements }, false);
+    } catch (error) {
+      setMovementError(error instanceof Error ? error.message : "Unable to save movements");
+    } finally {
+      setSavingMovements(false);
+    }
+  }
 
   useEffect(() => {
     if (!data) return;
@@ -285,14 +319,12 @@ export default function ProgressPage() {
       return data.currentProgram.start_date;
     }
 
-    const firstCheckin = data?.checkins?.[0]?.date || null;
-    const firstCompletion = data?.completionSeries?.[0]?.date || null;
-
-    if (firstCheckin && firstCompletion) {
-      return firstCheckin < firstCompletion ? firstCheckin : firstCompletion;
-    }
-
-    return firstCheckin || firstCompletion || formatYMD(startOfDay(new Date()));
+    const dates = [
+      data?.checkins?.[0]?.date,
+      data?.completionSeries?.[0]?.date,
+      ...(data?.strengthCards || []).flatMap((card) => card.points.map((point) => point.date)),
+    ].filter((date): date is string => Boolean(date)).sort();
+    return dates[0] || formatYMD(startOfDay(new Date()));
   }, [data, scope]);
 
   const scopeEndYMD = useMemo(() => {
@@ -303,16 +335,21 @@ export default function ProgressPage() {
   }, [data, scope]);
 
   const selectedStartYMD = useMemo(() => {
+    if (range === "custom") {
+      if (scope === "all" && customStart) return customStart;
+      return customStart && customStart > scopeStartYMD ? customStart : scopeStartYMD;
+    }
     const today = startOfDay(new Date());
     const rangeStart = addDays(today, -(rangeDaysToNumber(range) - 1));
     const rangeStartYMD = formatYMD(rangeStart);
     return scopeStartYMD > rangeStartYMD ? scopeStartYMD : rangeStartYMD;
-  }, [scopeStartYMD, range]);
+  }, [scopeStartYMD, range, customStart, scope]);
 
   const selectedEndYMD = useMemo(() => {
     const todayYMD = formatYMD(endOfDay(new Date()));
-    return scopeEndYMD < todayYMD ? scopeEndYMD : todayYMD;
-  }, [scopeEndYMD]);
+    const end = scopeEndYMD < todayYMD ? scopeEndYMD : todayYMD;
+    return range === "custom" && customEnd && customEnd < end ? customEnd : end;
+  }, [scopeEndYMD, range, customEnd]);
 
   const scopeCheckins = useMemo(() => {
     const rows = data?.checkins || [];
@@ -323,9 +360,7 @@ export default function ProgressPage() {
     return scopeCheckins.filter((c) => c.date >= selectedStartYMD && c.date <= selectedEndYMD);
   }, [scopeCheckins, selectedStartYMD, selectedEndYMD]);
 
-  const checkinsForDisplay = useMemo(() => {
-    return visibleCheckins.length > 0 ? visibleCheckins : scopeCheckins;
-  }, [visibleCheckins, scopeCheckins]);
+  const checkinsForDisplay = visibleCheckins;
 
   const scopeCompletionSeries = useMemo(() => {
     const rows = data?.completionSeries || [];
@@ -336,14 +371,14 @@ export default function ProgressPage() {
     const filtered = scopeCompletionSeries.filter(
       (r) => r.date >= selectedStartYMD && r.date <= selectedEndYMD
     );
-    return filtered.length > 0 ? filtered : scopeCompletionSeries;
+    return filtered;
   }, [scopeCompletionSeries, selectedStartYMD, selectedEndYMD]);
 
   const weightBaseline = useMemo(() => {
     return (
-      scopeCheckins.find((c) => typeof c.weight_kg === "number" && c.weight_kg != null) || null
+      checkinsForDisplay.find((c) => typeof c.weight_kg === "number" && c.weight_kg != null) || null
     );
-  }, [scopeCheckins]);
+  }, [checkinsForDisplay]);
 
   const weightLatest = useMemo(() => {
     return (
@@ -393,7 +428,7 @@ export default function ProgressPage() {
           borderColor: "#cc5500",
           backgroundColor: "rgba(204,85,0,0.14)",
           tension: 0.35,
-          pointRadius: 0,
+          pointRadius: points.length === 1 ? 4 : 2,
           fill: true,
         } as ChartDataset<"line">,
       ],
@@ -438,31 +473,23 @@ export default function ProgressPage() {
   }, [checkinsForDisplay]);
 
   const visibleStrengthCards = useMemo<VisibleStrengthCard[]>(() => {
-    const cards = data?.strengthCards || [];
+    const cards = (data?.strengthCards || []).filter(
+      (card) => selectedMovements.length === 0 || selectedMovements.includes(card.key)
+    );
 
     return cards
       .map((card) => {
-        const allPoints = Array.isArray(card.points) ? [...card.points] : [];
-        allPoints.sort((a, b) => a.date.localeCompare(b.date));
-
-        const rangedPoints = allPoints.filter(
-          (p) => p.date >= selectedStartYMD && p.date <= selectedEndYMD
+        const points = selectStrengthPoints(
+          Array.isArray(card.points) ? card.points : [], selectedStartYMD, selectedEndYMD
         );
 
-        const points = rangedPoints.length > 0 ? rangedPoints : allPoints;
-
         const baseline =
-          points.length > 0 ? points[0].value : card.baseline ?? card.latest ?? null;
+          points.length > 0 ? points[0].value : null;
 
         const latestFromPoints =
           points.length > 0 ? points[points.length - 1].value : null;
 
-        const latestCandidates = [latestFromPoints, card.latest].filter(
-          (v): v is number => typeof v === "number" && Number.isFinite(v)
-        );
-
-        const latest =
-          latestCandidates.length > 0 ? Math.max(...latestCandidates) : null;
+        const latest = latestFromPoints;
 
         const deltaKg =
           baseline != null && latest != null
@@ -487,7 +514,7 @@ export default function ProgressPage() {
         };
       })
       .filter((card) => card.latest != null || card.points.length > 0);
-  }, [data, selectedStartYMD, selectedEndYMD]);
+  }, [data, selectedStartYMD, selectedEndYMD, selectedMovements]);
 
   const rangeLabel = useMemo(() => {
     return `${fmtShortDate(selectedStartYMD)} – ${fmtShortDate(selectedEndYMD)}`;
@@ -555,7 +582,7 @@ export default function ProgressPage() {
             </div>
 
             <div className="d-flex gap-2 flex-wrap">
-              {(["7d", "30d", "90d"] as TimeRange[]).map((r) => (
+              {(["7d", "30d", "90d"] as const).map((r) => (
                 <button
                   key={r}
                   type="button"
@@ -570,6 +597,18 @@ export default function ProgressPage() {
               ))}
             </div>
           </div>
+
+          <div className="mt-3 flex flex-wrap items-end gap-3">
+            <label className="grid gap-1 text-sm">From
+              <input type="date" value={customStart} onChange={(event) => { setCustomStart(event.target.value); setRange("custom"); }}
+                className="rounded-xl border border-white/20 bg-black/20 p-2 text-white" />
+            </label>
+            <label className="grid gap-1 text-sm">To
+              <input type="date" value={customEnd} onChange={(event) => { setCustomEnd(event.target.value); setRange("custom"); }}
+                className="rounded-xl border border-white/20 bg-black/20 p-2 text-white" />
+            </label>
+          </div>
+          {range === "custom" && selectedStartYMD > selectedEndYMD && <p role="alert" className="mt-2 text-sm text-orange-200">Choose a start date before the end date.</p>}
 
           <div className="text-dim small mt-2">
             {scope === "program" && data?.currentProgram
@@ -719,8 +758,30 @@ export default function ProgressPage() {
               </Link>
             </div>
 
+            <details className="mt-3 rounded-xl border border-white/10 p-3">
+              <summary className="cursor-pointer font-semibold">Choose movements to track</summary>
+              <p className="text-dim small mt-2">Select up to 20 movements. Leave all unselected to show every movement with recorded data.</p>
+              {settingsError && <p role="alert">Couldn&apos;t load your movement choices. <button type="button" onClick={() => void mutateSettings()}>Try again</button></p>}
+              {!settings && !settingsError && <p>Loading movement choices…</p>}
+              {settings && <div className="grid gap-2 sm:grid-cols-2">
+                {(data.availableMovements || []).map((movement) => <label key={movement.key} className="flex items-center gap-2">
+                  <input type="checkbox" checked={selectedMovements.includes(movement.key)}
+                    disabled={savingMovements || (!selectedMovements.includes(movement.key) && selectedMovements.length >= 20)}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setSelectedMovements((current) => checked
+                        ? [...current, movement.key] : current.filter((key) => key !== movement.key));
+                    }} />
+                  {movement.title}
+                </label>)}
+              </div>}
+              {settings && !data.availableMovements?.length && <p className="text-dim small">No trackable movements are configured yet.</p>}
+              {movementError && <p role="alert">{movementError}</p>}
+              {settings && <button type="button" className="ia-btn ia-btn-primary mt-3" disabled={savingMovements} onClick={() => void saveMovements()}>{savingMovements ? "Saving…" : "Save movements"}</button>}
+            </details>
+
             {!visibleStrengthCards.length ? (
-              <div className="text-dim small mt-3">No strength data available.</div>
+              <div className="text-dim small mt-3">No strength data for these movements in the selected dates.</div>
             ) : (
               <div className="row g-2 mt-2">
                 {visibleStrengthCards.map((card) => (

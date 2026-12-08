@@ -1,7 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
+import { requireTrustedAdmin } from "../../../lib/require-trusted-admin";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (!await requireTrustedAdmin(req, res)) return;
   const { id } = req.query as { id: string };
 
   try {

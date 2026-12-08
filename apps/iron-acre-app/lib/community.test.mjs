@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import ts from "typescript";
 import { calculateRewards, londonDay } from "./reward-score.ts";
 import { isTrustedAdmin } from "./trusted-admin.ts";
+import { selectStrengthPoints } from "./progress-range.ts";
 
 const realRequire = createRequire(import.meta.url);
 const hash = (email) => createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
@@ -106,6 +107,19 @@ test("reward days deduplicate workouts, respect UK midnight, and ignore future d
     [{ month: "2025-12", points: 1 }, { month: "2026-01", points: 0 }]);
 });
 
+test("movement graphs keep chronological results within the selected dates", () => {
+  const points = [
+    { date: "2026-03-04", value: 95 },
+    { date: "2026-01-01", value: 80 },
+    { date: "2026-02-01", value: 100 },
+  ];
+  assert.deepEqual(selectStrengthPoints(points, "2026-02-01", "2026-03-04"), [
+    { date: "2026-02-01", value: 100 },
+    { date: "2026-03-04", value: 95 },
+  ]);
+  assert.deepEqual(selectStrengthPoints(points, "2025-01-01", "2025-02-01"), []);
+});
+
 test("membership is requested by the member and decided only by a trusted administrator", async () => {
   const old = process.env.IRON_ACRE_ADMIN_EMAILS;
   process.env.IRON_ACRE_ADMIN_EMAILS = "coach@example.test";
@@ -147,34 +161,65 @@ test("onboarding does not grant membership or assign a gym", async () => {
   assert.equal(response.body.program_assignment, null);
 });
 
-test("chat isolates approved members and notifies the shared coaching inbox", async () => {
+test("chat is available without approval and isolates conversations", async () => {
   const old = process.env.IRON_ACRE_ADMIN_EMAILS;
   process.env.IRON_ACRE_ADMIN_EMAILS = "coach@example.test";
   try {
     const h = harness();
     const chat = await h.load("../pages/api/community/chat.ts");
+    const inbox = await h.load("../pages/api/admin/community-chat.ts");
     const id = hash("member@example.test");
-    h.docs.set(`community_memberships/${id}`, { tenantId: "iron-acre", email: "member@example.test", status: "approved" });
+    assert.equal((await h.send(chat, "GET")).code, 401);
     h.signIn("other@example.test");
     assert.equal((await h.send(chat, "GET", undefined, { memberId: id })).code, 403);
-    assert.equal((await h.send(chat, "POST", { text: "hello" })).code, 403);
+    assert.equal((await h.send(chat, "POST", { memberId: id, text: "hello" })).code, 403);
     h.signIn("member@example.test");
+    assert.deepEqual((await h.send(chat, "GET")).body.messages, []);
     assert.equal((await h.send(chat, "POST", { text: "hello coach" })).code, 201);
+    assert.equal(h.docs.get(`community_memberships/${id}`).tenantId, "iron-acre");
+    assert.equal(h.docs.get(`community_memberships/${id}`).status, undefined);
     assert.equal([...h.docs.keys()].filter((path) => path.startsWith("user_notifications/coach@example.test/items/")).length, 1);
+    const newMemberId = hash("new@example.test");
+    h.docs.set(`community_memberships/${newMemberId}`, { tenantId: "iron-acre", email: "new@example.test" });
     h.signIn("coach@example.test");
+    const members = (await h.send(inbox, "GET")).body.members;
+    assert.equal(members[0].id, id);
+    assert.ok(members.some((member) => member.id === newMemberId));
+    assert.equal((await h.send(chat, "POST", { memberId: newMemberId, text: "welcome" })).code, 201);
     const read = await h.send(chat, "GET", undefined, { memberId: id });
     assert.equal(read.body.messages[0].text, "hello coach");
     assert.equal("senderEmail" in read.body.messages[0], false);
     assert.equal((await h.send(chat, "POST", { memberId: id, text: "hello member" })).code, 201);
     assert.equal([...h.docs.keys()].filter((path) => path.startsWith("user_notifications/member@example.test/items/")).length, 1);
     h.docs.get(`community_memberships/${id}`).status = "rejected";
-    assert.equal((await h.send(chat, "GET", undefined, { memberId: id })).code, 403);
-    h.docs.get(`community_memberships/${id}`).status = "approved";
+    assert.equal((await h.send(chat, "GET", undefined, { memberId: id })).code, 200);
     h.docs.get(`community_memberships/${id}`).tenantId = "another-tenant";
     assert.equal((await h.send(chat, "GET", undefined, { memberId: id })).code, 403);
+    assert.equal((await h.send(chat, "POST", { memberId: id, text: "test" })).code, 403);
   } finally {
     if (old === undefined) delete process.env.IRON_ACRE_ADMIN_EMAILS; else process.env.IRON_ACRE_ADMIN_EMAILS = old;
   }
+});
+
+test("movement preferences are session-bound, tenant-scoped and validated", async () => {
+  const h = harness();
+  const settings = await h.load("../pages/api/progress/settings.ts");
+  assert.equal((await h.send(settings, "GET")).code, 401);
+  h.signIn("member@example.test");
+  assert.deepEqual((await h.send(settings, "GET")).body.movementKeys, []);
+  assert.equal((await h.send(settings, "POST", { movementKeys: ["../other"] })).code, 400);
+  assert.equal((await h.send(settings, "POST", { movementKeys: ["squat", "squat"] })).code, 400);
+  assert.equal((await h.send(settings, "POST", { movementKeys: ["squat"] })).code, 200);
+  const path = `community_memberships/${hash("member@example.test")}/progress_preferences/settings`;
+  assert.deepEqual(h.docs.get(path).movementKeys, ["squat"]);
+  assert.equal(h.docs.get(path).tenantId, "iron-acre");
+  h.signIn("other@example.test");
+  assert.deepEqual((await h.send(settings, "GET")).body.movementKeys, []);
+  h.signIn("member@example.test");
+  assert.deepEqual((await h.send(settings, "GET")).body.movementKeys, ["squat"]);
+  h.docs.get(`community_memberships/${hash("member@example.test")}`).tenantId = "other";
+  assert.equal((await h.send(settings, "GET")).code, 403);
+  assert.equal((await h.send(settings, "POST", { movementKeys: [] })).code, 403);
 });
 
 test("rewards are available to signed-in users independently of community approval", async () => {

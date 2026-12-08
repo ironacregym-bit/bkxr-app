@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../../lib/firestoreClient";
 import { Timestamp } from "@google-cloud/firestore";
 import { requireTrustedAdmin } from "../../../../lib/require-trusted-admin";
+import { requireTenantContext } from "../../../../lib/tenant-context";
 import { z } from "zod";
 
 /* ---------- Types (aligned with create route + strength support) ---------- */
@@ -162,6 +163,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   if (!await requireTrustedAdmin(req, res)) return;
+  const actor = await requireTenantContext(req, res);
+  if (!actor) return;
   const parsed = z.object({
     workout_id: z.string().trim().min(1).max(200).regex(/^[A-Za-z0-9_-]+$/),
     visibility: z.enum(["global", "private"]),
@@ -220,14 +223,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Require existence for edit
     const snap = await workoutRef.get();
-    if (!snap.exists) {
+    if (!snap.exists || snap.data()?.tenantId !== actor.tenantId) {
       return res.status(404).json({ error: "Workout not found" });
     }
+    if (!snap.updateTime) throw new Error("Workout has no update time");
 
     const now = Timestamp.now();
 
     // Update top-level doc (merge; keep created_at, workout_type, etc.)
-    await workoutRef.set(
+    await workoutRef.update(
       {
         workout_name: p.workout_name,
         focus: p.focus ?? null,
@@ -244,15 +248,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         assigned_to: assignedToList,
       },
-      { merge: true }
+      { lastUpdateTime: snap.updateTime }
     );
 
     // Rebuild rounds subcollection
     // 1) Gather existing round + item refs
-    const roundsSnap = await workoutRef.collection("rounds").get();
+    const roundsSnap = await workoutRef.collection("rounds").where("tenantId", "==", actor.tenantId).get();
     const deleteRefs: FirebaseFirestore.DocumentReference[] = [];
     for (const rd of roundsSnap.docs) {
-      const itemsSnap = await rd.ref.collection("items").get();
+      const itemsSnap = await rd.ref.collection("items").where("tenantId", "==", actor.tenantId).get();
       itemsSnap.docs.forEach((it) => deleteRefs.push(it.ref));
       deleteRefs.push(rd.ref);
     }
@@ -272,6 +276,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       sets.push({
         ref: roundRef,
         data: {
+          tenantId: actor.tenantId,
           name: r.name,
           order: r.order,
           category: "Gym",
@@ -300,6 +305,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           sets.push({
             ref: itemRef,
             data: {
+              tenantId: actor.tenantId,
               type: "Single",
               order: s.order,
               exercise_id: s.exercise_id,
@@ -335,6 +341,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           sets.push({
             ref: itemRef,
             data: {
+              tenantId: actor.tenantId,
               type: "Superset",
               order: ss.order,
               name: ss.name ?? null,

@@ -124,9 +124,47 @@ and bind the requested user to the session; trusted administrators can also
 read member check-in series. Nutrition diary date and entry IDs are validated
 before use in Firestore paths. These legacy collections are still keyed or
 filtered by email, not tenant-scoped, and need an explicit migration. Booking
-checkout return URLs use the server-configured `NEXTAUTH_URL`, but guest
-checkout still lacks a verified booking capability or ownership check.
+checkout return URLs use the server-configured `NEXTAUTH_URL`; checkout now
+requires the signed-in booking owner. Guest booking is disabled pending a
+secure guest capability design; the public timetable remains visible.
 Do not treat these changes as a complete API security audit.
+
+Workout detail, workout listing and weekly workout reads now resolve the
+signed-in identity through a persisted Iron Acre membership and require a
+matching `tenantId`. Private workouts are visible only to their owner,
+explicit assignees or trusted staff. New workouts and their rounds and items
+carry the tenant ID; editing checks the existing workout tenant. Untagged or
+foreign workouts are not shown by these paths, including to staff. Existing
+records are not automatically relabelled: their provenance and ownership
+must be verified before an explicit migration. Recurring workout assignments
+created by staff require a verified member identity and tenant-owned workout;
+private workout access and the assignment are written in one transaction.
+The home recurring-assignment query excludes untagged records. The AI recent
+workouts tool reads only global, tenant-tagged workouts and excludes ownership
+metadata. Other legacy paths and
+collections, including completion and progress reads, are not yet isolated
+and may still expose untagged records; do not treat this as full isolation.
+The new workout queries need the indexes in `firestore.indexes.json` merged
+with the live index configuration before deployment.
+
+The shared `packages/mcp` tools provide a scoped EnAIble membership adapter
+through a local stdio server and an EnAIble Streamable HTTP endpoint. A signed-in organisation owner
+or administrator issues a 15-minute connection token; the API rechecks
+membership for each call. Membership changes are proposals requiring separate
+browser approval and reuse the existing invitation and membership services.
+It does not expose general Firestore, Iron Acre workout data or bulk deletion.
+Remote MCP access, browser approval and live Firestore have not been verified
+against a deployed EnAIble instance. Expired MCP records currently have no
+automated retention cleanup.
+
+Gym API middleware requires a valid NextAuth JWT session by default and checks
+the current server admin allowlist for administrator paths and shared catalogue
+writes. The public timetable, NextAuth endpoints, signature-verified Stripe
+webhook and explicitly enumerated secret-checked jobs and notification emitter
+are exceptions. These exceptions retain their own handler checks. Configure
+the same `NEXTAUTH_SECRET` for NextAuth and middleware in every environment.
+The middleware does not replace per-record ownership or tenant checks; several
+legacy routes still need those checks and data migrations.
 
 For administrator bootstrap, set `IRON_ACRE_ADMIN_EMAILS` to a comma-separated
 list of trusted sign-in email addresses in the server deployment environment.
@@ -144,9 +182,13 @@ Community approval does **not** establish or change legacy gym billing, class
 entitlements, gym assignments or programme assignments; those need a separate
 audited membership migration.
 
-Approved members can exchange messages with the shared coaching inbox.
-Membership is rechecked server-side, including inside the send transaction;
-messages carry the tenant ID and never expose sender email to the recipient.
+Signed-in users can exchange messages with the shared coaching inbox without
+staff approval. Conversations are keyed to the authenticated user; an
+identity record is created on the first message, and the tenant and identity
+are checked server-side, including inside the send transaction. Only
+allowlisted staff can read, start or respond to conversations for identities
+already recorded in this tenant, including those without an existing message.
+Messages carry the tenant ID and never expose sender email to the recipient.
 Message creation and generic in-app notifications are atomic; push is
 best-effort and requires existing subscription configuration. The inbox polls
 every 15 seconds. There is no message retention policy or delivery retry queue.
@@ -157,14 +199,23 @@ distinct London-calendar workout days in tenant-tagged records, with current
 and best streaks and a six-month history. Legacy untagged history is deliberately
 excluded until audited. The leaderboard publishes only an opted-in display name
 and monthly aggregate to signed-in users under a random identifier, not private
-workout records. Leaving deletes the published entry; coach-chat approval and
-rejection do not change leaderboard participation. A rewards-only preference
-record can exist without a community membership request and is not shown in
-the staff membership queue.
+workout records. Leaving deletes the published entry; membership approval and
+rejection do not change leaderboard participation. A preference or chat
+identity record can exist without a community membership request and is not
+shown in the staff membership queue.
 Scores are self-reported, not anti-cheat verified; leaderboard snapshots refresh
 when the member opens Rewards or explicitly refreshes, so rankings can be stale.
 Scoring currently reads the member's matching completion history each time and
 has not been load-tested.
+
+The home dashboard links to rewards with the user's current streak and monthly
+workout-day count. Progress supports custom date ranges and saved selections
+from the tracked strength catalogue. Strength charts show recorded daily
+results in the selected range, not just personal records; empty ranges stay
+empty. The existing progress overview still reads legacy email-scoped check-in,
+completion and strength records and is not fully tenant-migrated. Training
+blocks with flexible dates, activities, coach recommendations and member or
+coach assignment have not yet been implemented.
 
 Deployments must provision the indexes described in `firestore.indexes.json`
 before using chat or rewards. Inventory and merge any existing live indexes

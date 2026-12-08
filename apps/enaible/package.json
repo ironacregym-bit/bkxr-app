@@ -5,19 +5,23 @@
     "node": ">=24"
   },
   "scripts": {
-    "predev": "node scripts/prepare-pdf-worker.cjs",
+    "predev": "node scripts/prepare-pdf-worker.cjs && npm run build -w @pt/mcp",
     "dev": "next dev -p 3003",
-    "prebuild": "node scripts/prepare-pdf-worker.cjs",
+    "prebuild": "node scripts/prepare-pdf-worker.cjs && npm run build -w @pt/mcp",
     "build": "next build",
     "start": "next start -p 3003",
     "typecheck": "tsc --noEmit",
+    "pretest": "npm run build -w @pt/mcp",
     "test": "vitest run",
     "eve:dev": "eve dev --host 127.0.0.1 --no-default-extensions",
     "eve:info": "eve info",
     "eve:build": "eve build"
   },
   "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.5.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@pt/mcp": "*",
     "@pt/email-engine": "*",
     "@pt/firebase": "*",
     "ai": "7.0.172",

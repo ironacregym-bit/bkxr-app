@@ -4,6 +4,8 @@ import firestore from "../../../lib/firestoreClient";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import { hasRole } from "../../../lib/rbac";
+import { requireTenantContext } from "../../../lib/tenant-context";
+import { canReadWorkout } from "../../../lib/workout-access";
 
 type SimpleWorkoutRef = {
   id: string;
@@ -238,6 +240,8 @@ export default async function handler(
     if (!hasRole(session, ["user", "gym", "admin"])) {
       return res.status(403).json({ error: "Forbidden" });
     }
+    const actor = await requireTenantContext(req, res);
+    if (!actor) return;
 
     const userEmailRaw: string | undefined = (session.user as any)?.email;
     if (!userEmailRaw) {
@@ -495,25 +499,14 @@ export default async function handler(
     };
 
     let assignments: AssignmentDoc[] = [];
-    try {
-      const q = firestore
-        .collection(ASSIGNMENTS_COLLECTION)
-        .where("user_email", "==", userEmail)
-        .where("status", "==", "active")
-        .where("start_date", "<=", endOfAlignedWeek(weekDate));
-
-      const snap = await q.get();
-      assignments = snap.docs.map((d: any) => ({ assignment_id: d.id, ...(d.data() || {}) }));
-    } catch {
-      const alt = await firestore
-        .collection(ASSIGNMENTS_COLLECTION)
-        .where("user_email", "==", userEmail)
-        .get();
-
-      assignments = alt.docs
-        .map((d: any) => ({ assignment_id: d.id, ...(d.data() || {}) }))
-        .filter((a) => String(a?.status || "").toLowerCase() === "active");
-    }
+    const assignmentSnap = await firestore
+      .collection(ASSIGNMENTS_COLLECTION)
+      .where("tenantId", "==", actor.tenantId)
+      .where("user_email", "==", userEmail)
+      .where("status", "==", "active")
+      .where("start_date", "<=", endOfAlignedWeek(weekDate))
+      .get();
+    assignments = assignmentSnap.docs.map((d: any) => ({ assignment_id: d.id, ...(d.data() || {}) }));
 
     const overlappingRecurring = assignments.filter((a) => {
       const s = toDate(a.start_date) || new Date(0);
@@ -536,6 +529,7 @@ export default async function handler(
       docSnaps.forEach((snap) => {
         if (!snap.exists) return;
         const w = snap.data() as any;
+        if (!canReadWorkout(w, actor)) return;
         const name =
           typeof w?.workout_name === "string"
             ? w.workout_name
@@ -552,7 +546,7 @@ export default async function handler(
       const e = toDate(a.end_date) || new Date(8640000000000000);
       const wid = String(a.workout_id || "").trim();
       const wname = recurringNameByWorkoutId.get(wid);
-      if (!wid || !recDayName) continue;
+      if (!wid || !recDayName || !recurringNameByWorkoutId.has(wid)) continue;
 
       weekDays.forEach((d) => {
         if (!inRange(d, s, e)) return;
@@ -578,6 +572,7 @@ export default async function handler(
       snaps.forEach((snap) => {
         if (!snap.exists) return;
         const w = snap.data() as any;
+        if (!canReadWorkout(w, actor)) return;
         const name =
           typeof w?.workout_name === "string"
             ? w.workout_name
@@ -593,6 +588,7 @@ export default async function handler(
     const perDayProgram = new Map<string, Map<string, string>>();
 
     for (const p of placements) {
+      if (!workoutNameById.has(p.workoutId)) continue;
       const byId = perDay.get(p.ymd) || new Map<string, number>();
       const byProgram = perDayProgram.get(p.ymd) || new Map<string, string>();
 

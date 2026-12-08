@@ -6,7 +6,7 @@ import PageIntro from "../components/iron-acre/PageIntro";
 
 const menuItems = [
   { href: "/profile", label: "Profile", description: "Your details and settings", icon: "fa-user" },
-  { href: "/membership", label: "Membership", description: "Request or check community access", icon: "fa-id-card" },
+  { href: "/membership", label: "Membership", description: "Check community membership requests", icon: "fa-id-card" },
   { href: "/coach-chat", label: "Coach chat", description: "Message your coaching team", icon: "fa-comment" },
   { href: "/rewards", label: "Rewards", description: "Your streak and leaderboard", icon: "fa-fire" },
   { href: "/checkin", label: "Check-ins", description: "Record and review your check-ins", icon: "fa-clipboard-check" },

@@ -21,6 +21,7 @@ async function load(path, mocks = {}) {
   const module = { exports: {} };
   const fakeRequire = (name) => {
     if (name in mocks) return mocks[name];
+    if (name.endsWith("/tenant-context")) return { requireTenantContext: async () => ({ email: "admin@example.test", tenantId: "iron-acre", admin: true }) };
     if (name.endsWith("firestoreClient")) return { __esModule: true, default: firestore };
     if (name.endsWith("/lib/notify")) return {};
     if (name.includes("packages/workflow-engine/src/")) return {};
@@ -424,8 +425,9 @@ test("notification triggers require an administrator and reject invalid scenario
 
 test("booking checkout uses the configured origin instead of forwarded headers", async () => {
   let checkoutRequest;
-  const booking = { status: "pending_payment", payment_method: "stripe", amount_gbp: 9 };
+  const booking = { status: "pending_payment", payment_method: "stripe", amount_gbp: 9, user_email: "member@example.test" };
   const { default: handler } = await load("../pages/api/bookings/stripe/checkout.ts", {
+    "../../../../lib/require-api-user": { requireApiUser: async () => "member@example.test" },
     "../../../../lib/firestoreClient": { __esModule: true, default: {
       collection: () => ({ doc: () => ({ get: async () => ({ exists: true, data: () => booking }), set: async () => {} }) }),
     } },

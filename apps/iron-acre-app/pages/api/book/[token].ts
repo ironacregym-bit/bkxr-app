@@ -3,13 +3,19 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
+import { z } from "zod";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const { token } = req.query as { token?: string };
-  if (!token) return res.status(400).json({ error: "Missing token" });
-
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
   const session = await getServerSession(req, res, authOptions);
-  const { name, email } = req.body || {};
+  const email = session?.user?.email?.trim().toLowerCase();
+  if (!email) return res.status(401).json({ error: "Authentication required" });
+  const parsed = z.object({ token: z.string().min(1).max(200).regex(/^[A-Za-z0-9_-]+$/) }).strict().safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid token" });
+  const { token } = parsed.data;
 
   try {
     const tokenRef = firestore.collection("bookingTokens").doc(token);
@@ -37,13 +43,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         .get();
       if (max > 0 && confirmedSnap.size >= max) throw new Error("Session is full");
 
-      const bookingId = `${sessionId}_${session ? "user" : "guest"}_${token}`;
+      const bookingId = `${sessionId}_user_${token}`;
       tx.set(bookingsCol.doc(bookingId), {
         booking_id: bookingId,
         session_id: sessionId,
-        user_id: session ? session.user?.email : null,
-        guest_name: session ? null : name || null,
-        guest_email: session ? null : email || null,
+        user_id: email,
+        user_email: email,
         status: "confirmed",
         source: "whatsapp",
         created_at: new Date(),

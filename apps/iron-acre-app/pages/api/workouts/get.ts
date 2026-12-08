@@ -1,5 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { adminDb as db } from "../../../lib/firebaseAdmin";
+import { requireTenantContext } from "../../../lib/tenant-context";
+import { canReadWorkout, visibleWorkoutData } from "../../../lib/workout-access";
+import { z } from "zod";
 
 /**
  * Workout fetch (public/internal)
@@ -18,10 +21,15 @@ function safeNumber(x: any, fallback = 0) {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const workout_id = (req.query.workout_id as string) || (req.query.id as string) || "";
-  if (!workout_id.trim()) {
-    return res.status(400).json({ error: "workout_id is required" });
-  }
+  if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  const actor = await requireTenantContext(req, res);
+  if (!actor) return;
+  const id = z.string().regex(/^[A-Za-z0-9_-]{1,200}$/);
+  const parsed = z.object({ workout_id: id.optional(), id: id.optional() }).strict()
+    .refine((value) => Boolean(value.workout_id || value.id)).safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid workout ID" });
+  const workout_id = parsed.data.workout_id || parsed.data.id!;
+  res.setHeader("Cache-Control", "no-store");
 
   try {
     const workoutRef = db.collection("workouts").doc(workout_id.trim());
@@ -29,13 +37,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!doc.exists) return res.status(404).json({ error: "Workout not found" });
 
     const base = (doc.data() || {}) as any;
+    if (!canReadWorkout(base, actor)) return res.status(404).json({ error: "Workout not found" });
 
     // Collect rounds (ordered if possible, else fallback)
     let roundsSnap;
     try {
-      roundsSnap = await workoutRef.collection("rounds").orderBy("order", "asc").get();
+      roundsSnap = await workoutRef.collection("rounds").where("tenantId", "==", actor.tenantId).orderBy("order", "asc").get();
     } catch {
-      roundsSnap = await workoutRef.collection("rounds").get();
+      roundsSnap = await workoutRef.collection("rounds").where("tenantId", "==", actor.tenantId).get();
     }
 
     const rounds = await Promise.all(
@@ -49,10 +58,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             .collection("rounds")
             .doc(rDoc.id)
             .collection("items")
+            .where("tenantId", "==", actor.tenantId)
             .orderBy("order", "asc")
             .get();
         } catch {
-          itemsSnap = await workoutRef.collection("rounds").doc(rDoc.id).collection("items").get();
+          itemsSnap = await workoutRef.collection("rounds").doc(rDoc.id).collection("items").where("tenantId", "==", actor.tenantId).get();
         }
 
         const items = itemsSnap.docs
@@ -112,7 +122,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     return res.status(200).json({
       workout_id: doc.id,
-      ...base,
+      ...visibleWorkoutData(base, actor),
       rounds,
     });
   } catch (err: any) {

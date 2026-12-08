@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import { toMillis } from "../lib/time";
@@ -91,11 +92,9 @@ function classLabel(session: SessionItem) {
   return String(session.class_name || session.class_id || "Class").trim();
 }
 
-function normaliseEmail(value: string) {
-  return String(value || "").trim().toLowerCase();
-}
-
 export default function BookingPage() {
+  const { data: session } = useSession();
+  const isAuthed = Boolean(session?.user?.email);
   const { data: gymsResp, error: gymsError } = useSWR("/api/gyms/list", fetcher, {
     revalidateOnFocus: false,
     dedupingInterval: 60_000,
@@ -257,9 +256,6 @@ export default function BookingPage() {
   const [showBookModal, setShowBookModal] = useState(false);
   const [activeSession, setActiveSession] = useState<SessionItem | null>(null);
 
-  const [guestName, setGuestName] = useState("");
-  const [guestEmail, setGuestEmail] = useState("");
-  const [guestPhone, setGuestPhone] = useState("");
   const [payOnDay, setPayOnDay] = useState(false);
   const [bookMsg, setBookMsg] = useState<string | null>(null);
   const [bookErr, setBookErr] = useState<string | null>(null);
@@ -270,9 +266,6 @@ export default function BookingPage() {
     setShowBookModal(true);
     setBookMsg(null);
     setBookErr(null);
-    setGuestName("");
-    setGuestEmail("");
-    setGuestPhone("");
     setPayOnDay(false);
   }
 
@@ -286,14 +279,7 @@ export default function BookingPage() {
     setActionErr(null);
 
     try {
-      const name = guestName.trim();
-      const email = normaliseEmail(guestEmail);
-      const phone = guestPhone.trim();
-
-      if (!name) throw new Error("Please enter your name.");
-      if (!email) throw new Error("Please enter your email.");
-      if (!email.includes("@")) throw new Error("Please enter a valid email address.");
-      if (!phone) throw new Error("Please enter your phone number.");
+      if (!isAuthed) throw new Error("Sign in to book a session.");
 
       const method: PaymentMethod = payOnDay ? "pay_on_day" : "stripe";
 
@@ -305,9 +291,6 @@ export default function BookingPage() {
         body: JSON.stringify({
           session_id: activeSession.id,
           payment_method: method,
-          guest_name: name,
-          guest_email: email,
-          guest_phone: phone,
         }),
       });
 
@@ -355,7 +338,7 @@ export default function BookingPage() {
   return (
     <>
       <main className="container py-2 iron-acre-home ia-home-main" style={{ color: "#fff" }}>
-        <PageIntro eyebrow="Public booking" title="Book your session" description="Choose a class below and reserve your place. No membership required."
+        <PageIntro eyebrow="Public timetable" title="Book your session" description="Choose a class below. Sign in to reserve your place; no membership is required."
           actions={<Link href="/" className={introActionClass}>Home</Link>} />
 
         <section className="ia-tile ia-tile-pad mb-3">
@@ -595,40 +578,9 @@ export default function BookingPage() {
               {activeSession.coach_name ? ` • Coach: ${activeSession.coach_name}` : ""}
             </div>
 
-            <div className="mb-2">
-              <label className="text-dim small mb-1 d-block">Name</label>
-              <input
-                className="form-control"
-                value={guestName}
-                onChange={(e) => setGuestName(e.target.value)}
-                disabled={bookingBusy}
-                autoComplete="name"
-              />
-            </div>
-
-            <div className="mb-2">
-              <label className="text-dim small mb-1 d-block">Email</label>
-              <input
-                className="form-control"
-                type="email"
-                value={guestEmail}
-                onChange={(e) => setGuestEmail(e.target.value)}
-                disabled={bookingBusy}
-                autoComplete="email"
-              />
-            </div>
-
-            <div className="mb-2">
-              <label className="text-dim small mb-1 d-block">Phone Number</label>
-              <input
-                className="form-control"
-                type="tel"
-                value={guestPhone}
-                onChange={(e) => setGuestPhone(e.target.value)}
-                disabled={bookingBusy}
-                autoComplete="tel"
-              />
-            </div>
+            {!isAuthed ? (
+              <p>Sign in to book. <Link href="/register?callbackUrl=%2Fbooking">Sign in</Link></p>
+            ) : null}
 
             <div className="form-check mt-2">
               <input
@@ -637,7 +589,7 @@ export default function BookingPage() {
                 id="payOnDay"
                 checked={payOnDay}
                 onChange={(e) => setPayOnDay(e.target.checked)}
-                disabled={bookingBusy}
+                disabled={bookingBusy || !isAuthed}
               />
 
               <label className="form-check-label" htmlFor="payOnDay">
@@ -663,7 +615,7 @@ export default function BookingPage() {
                 type="button"
                 className="ia-btn ia-btn-primary"
                 onClick={confirmBooking}
-                disabled={bookingBusy}
+                disabled={bookingBusy || !isAuthed}
               >
                 {bookingBusy
                   ? "Processing…"

@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 async function loadComponent(path, mocks = {}) {
   const source = await readFile(new URL(path, import.meta.url), "utf8");
   const code = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   }).outputText;
   const module = { exports: {} };
   const mockRequire = (name) => {
@@ -92,11 +92,109 @@ const RewardsPage = (await loadComponent("../pages/rewards.tsx", {
   "../components/BottomNav": { __esModule: true, default: () => null },
   "../components/iron-acre/PageIntro": { __esModule: true, default: PageIntro },
 })).default;
+let streakResponse;
+const RewardsStreakCard = (await loadComponent("../components/iron-acre/RewardsStreakCard.tsx", {
+  "swr": { __esModule: true, default: () => streakResponse },
+})).default;
 const base = {
   title: "Strength day", workout: null, workoutId: "", done: false,
   dateKey: "2026-12-04", weekDays: [], weekStartYMD: "2026-11-30",
   weekEndYMD: "2026-12-06", hasWorkoutToday: false,
 };
+
+test("daily habits show saving, preserve edits on failure, and confirm successful saves", async () => {
+  const slots = [];
+  let index = 0;
+  let effects = [];
+  let data = { entry: null };
+  let requestedFetcher;
+  let resolveRequest;
+  const originalFetch = globalThis.fetch;
+  const hooks = {
+    useState(initial) {
+      const i = index++;
+      if (!(i in slots)) slots[i] = initial;
+      return [slots[i], (value) => { slots[i] = typeof value === "function" ? value(slots[i]) : value; }];
+    },
+    useMemo(fn, deps) {
+      const i = index++;
+      if (!slots[i] || deps.some((value, n) => value !== slots[i].deps[n])) slots[i] = { deps, value: fn() };
+      return slots[i].value;
+    },
+    useEffect(fn, deps) {
+      const i = index++;
+      if (!slots[i] || deps.some((value, n) => value !== slots[i][n])) {
+        slots[i] = deps;
+        effects.push(fn);
+      }
+    },
+  };
+  const HabitPage = (await loadComponent("../pages/habit.tsx", {
+    react: hooks,
+    "next/head": { __esModule: true, default: ({ children }) => children },
+    "next/router": { useRouter: () => ({ back() {} }) },
+    "next-auth/react": { useSession: () => ({}), getSession: () => null },
+    swr: { __esModule: true, default: (_key, fetcher) => {
+      requestedFetcher = fetcher;
+      return { data, isLoading: false, error: null, mutate: async (value) => { data = value; } };
+    } },
+    "../components/BottomNav": { __esModule: true, default: () => null },
+    "../components/iron-acre/PageIntro": { __esModule: true, default: () => null },
+  })).default;
+  function render() {
+    index = 0;
+    effects = [];
+    const tree = HabitPage();
+    effects.forEach((effect) => effect());
+    return tree;
+  }
+  function find(node, predicate) {
+    if (!node || typeof node !== "object") return undefined;
+    if (predicate(node)) return node;
+    for (const child of React.Children.toArray(node.props?.children)) {
+      const result = find(child, predicate);
+      if (result) return result;
+    }
+  }
+  const button = (tree, type) => find(tree, (node) => node.type === "button" && node.props.type === type);
+  const text = (node) => React.Children.toArray(node.props.children).filter((part) => typeof part === "string").join("");
+  try {
+    globalThis.fetch = async () => ({ ok: false });
+    render();
+    await assert.rejects(requestedFetcher("/api/habits/logs"));
+    let tree = render();
+    assert.equal(button(tree, "submit").props.disabled, true);
+    const habit = find(tree, (node) => node.type === "button" && node.props["aria-pressed"] === false);
+    assert.ok(find(habit, (node) => node.props?.children === "Not yet"));
+    habit.props.onClick();
+    tree = render();
+    assert.equal(button(tree, "submit").props.disabled, false);
+
+    globalThis.fetch = () => new Promise((resolve) => { resolveRequest = resolve; });
+    const form = find(tree, (node) => node.type === "form");
+    const firstSave = form.props.onSubmit({ preventDefault() {} });
+    tree = render();
+    assert.equal(text(button(tree, "submit")), "Saving habits...");
+    assert.equal(button(tree, "submit").props.disabled, true);
+    resolveRequest({ ok: false });
+    await firstSave;
+    tree = render();
+    assert.ok(find(tree, (node) => node.props?.role === "alert"));
+    assert.equal(button(tree, "submit").props.disabled, false);
+    assert.ok(find(tree, (node) => node.type === "button" && node.props["aria-pressed"] === true));
+
+    const retry = find(tree, (node) => node.type === "form").props.onSubmit({ preventDefault() {} });
+    resolveRequest({ ok: true, json: async () => ({ entry: { step_count: true } }) });
+    await retry;
+    tree = render();
+    tree = render();
+    assert.equal(text(button(tree, "submit")), "Habits saved");
+    assert.ok(find(tree, (node) => node.props?.role === "status" && node.props.children === "Your daily habits have been saved."));
+    assert.equal(button(tree, "submit").props.disabled, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 
 test("rewards layout is visible signed out while personal data stays sign-in protected", () => {
   rewardsSession = { status: "unauthenticated", data: null };
@@ -114,6 +212,19 @@ test("rewards layout is visible signed out while personal data stays sign-in pro
   assert.deepEqual(rewardsKey, ["/api/community/rewards", "member@example.test"]);
   assert.match(signedIn, /Join leaderboard/);
   assert.doesNotMatch(signedIn, /Check membership/);
+});
+
+test("home streak shows real reward values and reports loading failures", () => {
+  streakResponse = { data: { score: { streak: 3, monthlyPoints: 7 } }, mutate: () => {} };
+  const html = renderToStaticMarkup(React.createElement(RewardsStreakCard, { email: "member@example.test" }));
+  assert.match(html, /3 day streak/);
+  assert.match(html, /7 workout days this month/);
+  assert.match(html, /href="\/rewards"/);
+  streakResponse = { error: new Error("failed"), mutate: () => {} };
+  const failed = renderToStaticMarkup(React.createElement(RewardsStreakCard, { email: "member@example.test" }));
+  assert.match(failed, /Rewards unavailable/);
+  assert.match(failed, /Retry rewards/);
+  assert.doesNotMatch(failed, /0 day streak/);
 });
 
 test("rest days offer a real workout destination rather than a disabled link", () => {

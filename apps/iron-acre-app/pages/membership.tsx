@@ -38,7 +38,8 @@ export default function MembershipPage() {
   return <>
     <Head><title>Membership · Iron Acre Gym</title></Head>
     <main className="container py-3">
-      <PageIntro eyebrow="Your community" title="Membership" description="Access to community features is approved by the Iron Acre team." />
+      <PageIntro eyebrow="Your community" title="Membership" description="Check the status of your community membership request. Coach chat and rewards are available to signed-in users." />
+      <p className="text-dim text-sm">This request does not change gym billing, class access or programme assignments.</p>
       <section className="ia-tile ia-tile-pad">
         {status === "unauthenticated" && <p>Please sign in to request access.</p>}
         {status === "loading" && <p>Checking sign-in…</p>}

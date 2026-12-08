@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**"],
+      "outputs": [".next/**", "dist/**"],
       "env": [
         "APP_BASE_URL",
         "CRON_KEY",

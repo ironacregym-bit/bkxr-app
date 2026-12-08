@@ -2,9 +2,8 @@
 
 import type { NextApiRequest, NextApiResponse } from "next";
 import { adminDb as db } from "../../../../lib/firebaseAdmin";
-import firestore from "../../../../lib/firestoreClient";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../auth/[...nextauth]";
+import { requireTenantContext } from "../../../../lib/tenant-context";
+import { z } from "zod";
 /**
  * Admin workout fetch (Admin SDK)
  * - Loads workout doc + rounds + items
@@ -41,9 +40,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
       return res.status(405).json({ error: "Method not allowed" });
     }
 
-    const idParam = Array.isArray(req.query.id) ? req.query.id[0] : req.query.id;
-    const workout_id = String(idParam || "").trim();
-    if (!workout_id) return res.status(400).json({ error: "id is required" });
+    const actor = await requireTenantContext(req, res);
+    if (!actor) return;
+    if (!actor.admin) return res.status(403).json({ error: "Administrator access required" });
+    const parsed = z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/) }).strict().safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid workout ID" });
+    const workout_id = parsed.data.id;
+    res.setHeader("Cache-Control", "no-store");
 
     // 1) Load workout doc
     let doc;
@@ -56,15 +59,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
     if (!doc.exists) return res.status(404).json({ error: "Workout not found" });
 
     const base = doc.data() || {};
+    if (base.tenantId !== actor.tenantId) return res.status(404).json({ error: "Workout not found" });
 
     // 2) Load rounds (ordered if possible)
     let roundsSnap;
     try {
-      roundsSnap = await db.collection("workouts").doc(workout_id).collection("rounds").orderBy("order", "asc").get();
+      roundsSnap = await db.collection("workouts").doc(workout_id).collection("rounds").where("tenantId", "==", actor.tenantId).orderBy("order", "asc").get();
     } catch (e) {
       console.warn("[workouts/admin/[id]] orderBy(order) on rounds failed; retrying without orderBy");
       try {
-        roundsSnap = await db.collection("workouts").doc(workout_id).collection("rounds").get();
+        roundsSnap = await db.collection("workouts").doc(workout_id).collection("rounds").where("tenantId", "==", actor.tenantId).get();
       } catch (ee) {
         return fail(res, "get(rounds)", ee);
       }
@@ -85,6 +89,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
             .collection("rounds")
             .doc(rDoc.id)
             .collection("items")
+            .where("tenantId", "==", actor.tenantId)
             .orderBy("order", "asc")
             .get();
         } catch {
@@ -94,6 +99,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
             .collection("rounds")
             .doc(rDoc.id)
             .collection("items")
+            .where("tenantId", "==", actor.tenantId)
             .get();
         }
       } catch (e) {

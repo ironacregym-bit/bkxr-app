@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../lib/firestoreClient";
 import { Timestamp } from "@google-cloud/firestore";
 import { requireTrustedAdmin } from "../../../lib/require-trusted-admin";
+import { requireTenantContext } from "../../../lib/tenant-context";
 import { z } from "zod";
 
 type StrengthSpec = {
@@ -144,6 +145,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   if (!await requireTrustedAdmin(req, res)) return;
+  const actor = await requireTenantContext(req, res);
+  if (!actor) return;
   const parsed = z.object({
     visibility: z.enum(["global", "private"]),
     workout_name: z.string().trim().min(1).max(200),
@@ -205,6 +208,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     batch.set(
       workoutRef,
       {
+        tenantId: actor.tenantId,
         workout_id: workoutRef.id,
         workout_name: p.workout_name,
         focus: p.focus ?? null,
@@ -235,6 +239,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     for (const r of rounds) {
       const roundRef = workoutRef.collection("rounds").doc();
       batch.set(roundRef, {
+        tenantId: actor.tenantId,
         name: r.name,
         order: r.order,
         category: "Gym",
@@ -261,6 +266,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           }
 
           batch.set(itemRef, {
+            tenantId: actor.tenantId,
             type: "Single",
             order: s.order,
             exercise_id: s.exercise_id,
@@ -294,6 +300,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           });
 
           batch.set(itemRef, {
+            tenantId: actor.tenantId,
             type: "Superset",
             order: ss.order,
             name: ss.name ?? null,

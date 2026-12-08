@@ -11,10 +11,3 @@ export function memberId(email: string): string {
 export function memberRef(email: string) {
   return firestore.collection("community_memberships").doc(memberId(email));
 }
-
-export async function isApprovedMember(email: string): Promise<boolean> {
-  const snap = await memberRef(email).get();
-  const member = snap.data();
-  return snap.exists && member?.tenantId === COMMUNITY_TENANT_ID &&
-    member?.email === email.trim().toLowerCase() && member?.status === "approved";
-}

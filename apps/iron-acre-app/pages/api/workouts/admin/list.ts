@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import firestore from "../../../../lib/firestoreClient";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../auth/[...nextauth]";
+import { requireTenantContext } from "../../../../lib/tenant-context";
+import { z } from "zod";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "GET") {
@@ -9,16 +9,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const session = await getServerSession(req, res, authOptions).catch(() => null);
-  const role = (session?.user as any)?.role;
-
-  if (!session || !["admin", "gym"].includes(role)) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
+  const actor = await requireTenantContext(req, res);
+  if (!actor) return;
+  if (!actor.admin) return res.status(403).json({ error: "Administrator access required" });
+  if (!z.object({}).strict().safeParse(req.query).success) return res.status(400).json({ error: "Invalid request" });
 
   try {
     const snap = await firestore
       .collection("workouts")
+      .where("tenantId", "==", actor.tenantId)
       .where("workout_type", "==", "gym_custom")
       .orderBy("created_at", "desc")
       .get();

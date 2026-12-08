@@ -106,6 +106,13 @@ describe("organisation membership", () => {
     await changeMembership(context, { action: "remove", userId: "user-b" });
     expect(records.has(`${base}/members/user-b`)).toBe(false);
   });
+  it("checks the approved member snapshot inside the membership transaction", async () => {
+    records.set(`${base}/members/user-b`, { tenantId: "tenant-a", userId: "user-b", email: "member@example.test", role: "administrator" });
+    await expect(changeMembership(context, { action: "remove", userId: "user-b" }, {
+      email: "member@example.test", role: "operator",
+    })).rejects.toMatchObject({ statusCode: 409 });
+    expect(records.has(`${base}/members/user-b`)).toBe(true);
+  });
   it("does not revoke an invitation index belonging to another tenant", async () => {
     await createInvitation(context, { email: "member@example.com", role: "operator" });
     const inviteKey = [...records.keys()].find((key) => key.startsWith(`${base}/enaible_member_invitations/`))!;

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useSession, signIn } from "next-auth/react";
 import { useRouter } from "next/router";
+import Link from "next/link";
 import { toMillis } from "../../lib/time";
 
 type SessionInfo = {
@@ -12,13 +13,11 @@ type SessionInfo = {
 };
 
 export default function BookTokenPage() {
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const router = useRouter();
 
   const [status, setStatus] = useState<string>("");
   const [sessionInfo, setSessionInfo] = useState<SessionInfo | null>(null);
-  const [name, setName] = useState<string>("");
-  const [email, setEmail] = useState<string>("");
 
   // Helper to safely read token from the router
   const getToken = (): string | undefined => {
@@ -33,11 +32,11 @@ export default function BookTokenPage() {
     if (!router.isReady) return;
     const token = getToken();
     if (session && token) {
-      confirmBooking(false, token); // Auto-confirm for logged-in users
+      confirmBooking(token); // Auto-confirm for logged-in users
     }
   }, [session, router.isReady, router.query.token]);
 
-  const confirmBooking = async (guest = false, token?: string) => {
+  const confirmBooking = async (token?: string) => {
     const tok = token ?? getToken();
     if (!tok) return;
     setStatus("Processing...");
@@ -45,7 +44,7 @@ export default function BookTokenPage() {
       const res = await fetch(`/api/book/${tok}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: guest ? JSON.stringify({ name, email }) : "{}",
+        body: "{}",
       });
       const data = await res.json();
       if (data.ok) {
@@ -106,38 +105,10 @@ export default function BookTokenPage() {
         </div>
       )}
 
-      {!session && !status.includes("confirmed") && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            confirmBooking(true);
-          }}
-        >
-          <div className="mb-3">
-            <label className="form-label">Name</label>
-            <input
-              className="form-control"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              placeholder="Your name"
-            />
-          </div>
-          <div className="mb-3">
-            <label className="form-label">Email</label>
-            <input
-              type="email"
-              className="form-control"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              placeholder="you@example.com"
-            />
-          </div>
-          <button className="btn btn-primary w-100" type="submit">
-            Book Session
-          </button>
-        </form>
+      {sessionStatus === "unauthenticated" && !status.includes("confirmed") && (
+        <p>Sign in to book this session.{" "}
+          <Link href={`/register?callbackUrl=${encodeURIComponent(router.asPath)}`}>Sign in</Link>
+        </p>
       )}
 
       {status.includes("confirmed") && (

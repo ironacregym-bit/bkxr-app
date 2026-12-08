@@ -1,5 +1,4 @@
 import Head from "next/head";
-import Link from "next/link";
 import { useSession } from "next-auth/react";
 import BottomNav from "../components/BottomNav";
 import PageIntro from "../components/iron-acre/PageIntro";
@@ -13,7 +12,7 @@ export default function CoachChat() {
       <PageIntro eyebrow="Your coaching team" title="Coach chat" description="A private conversation with the Iron Acre coaching team." />
       {status === "loading" && <p>Checking sign-in…</p>}
       {status === "unauthenticated" && <p>Please sign in to message your coach.</p>}
-      {status === "authenticated" && <><p className="text-dim">Chat is available after <Link href="/membership">staff approve your membership</Link>.</p><CoachConversation /></>}
+      {status === "authenticated" && <CoachConversation />}
     </main>
     <BottomNav />
   </>;
