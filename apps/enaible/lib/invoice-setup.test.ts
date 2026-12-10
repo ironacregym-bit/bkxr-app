@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 const mocks = vi.hoisted(() => ({ context: vi.fn(), transaction: vi.fn(), read: vi.fn() }));
@@ -51,8 +51,20 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.context.mockResolvedValue(context);
 });
+afterEach(() => vi.unstubAllEnvs());
 
 describe("invoice subscription and setup", () => {
+  it("only advertises the invoice pilot to its configured organisation", async () => {
+    vi.stubEnv("ENAIBLE_FREE_TEST_TENANT_ID", "tenant-a");
+    mocks.read.mockResolvedValue({ exists: false });
+    const available = response();
+    await handler({ method: "GET", query: {} } as NextApiRequest, available);
+    expect(available.json).toHaveBeenCalledWith(expect.objectContaining({ pilotAvailable: true }));
+    mocks.context.mockResolvedValue({ ...context, tenantId: "tenant-b" });
+    const unavailable = response();
+    await handler({ method: "GET", query: {} } as NextApiRequest, unavailable);
+    expect(unavailable.json).toHaveBeenCalledWith(expect.objectContaining({ pilotAvailable: false }));
+  });
   it("creates an idempotent free subscription for the authenticated tenant", async () => {
     const tx = transaction();
     await updateInvoiceSetup(context, { action: "subscribe" });

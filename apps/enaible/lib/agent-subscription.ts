@@ -4,6 +4,7 @@ import { z } from "zod";
 import { adminDb, ApiError } from "./server-auth";
 import { ENAIBLE_TENANTS_COLLECTION, isActiveTenant } from "./collections";
 import { agentIdSchema, agents, type AgentId } from "./agent-catalogue";
+import { hasAgentGrant } from "./agent-grants";
 
 const subscriptionRecordSchema = z.object({
   tenantId: z.string().min(1),
@@ -99,9 +100,13 @@ async function stateForRecord(record: SubscriptionRecord): Promise<SubscriptionS
 
 export async function getAgentSubscription(tenantId: string, agentId: AgentId): Promise<SubscriptionState> {
   if (freeTenant(tenantId)) return { status: "free_test", canWrite: true, replaceable: false };
+  const granted = await hasAgentGrant(tenantId, agentId);
   const snapshot = await subscriptionRef(tenantId, agentId).get();
-  if (!snapshot.exists) return { status: "not_subscribed", canWrite: false, replaceable: true };
-  return stateForRecord(parseRecord(snapshot.data(), tenantId, agentId));
+  if (!snapshot.exists) return granted
+    ? { status: "granted", canWrite: true, replaceable: false }
+    : { status: "not_subscribed", canWrite: false, replaceable: true };
+  const state = await stateForRecord(parseRecord(snapshot.data(), tenantId, agentId));
+  return granted && !state.canWrite ? { ...state, status: "granted", canWrite: true, replaceable: false } : state;
 }
 
 export async function requireAgentSubscription(tenantId: string, agentId: AgentId) {
@@ -111,6 +116,7 @@ export async function requireAgentSubscription(tenantId: string, agentId: AgentI
 
 export async function startAgentCheckout(tenantId: string, agentId: AgentId, uid: string) {
   if (freeTenant(tenantId)) throw new ApiError(409, "This organisation has free test access");
+  if (await hasAgentGrant(tenantId, agentId)) throw new ApiError(409, "This organisation already has administrator-granted access");
   const stripe = stripeClient();
   await portalConfiguration(stripe);
   const priceId = process.env.ENAIBLE_WORKOUT_STRIPE_PRICE_ID;

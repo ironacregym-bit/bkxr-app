@@ -5,6 +5,7 @@ import { adminDb, ApiError, requireRole, requireTenantContext, sendApiError } fr
 import { ENAIBLE_TENANTS_COLLECTION } from "@/lib/collections";
 import { executionRef, runtimeEventsRef } from "@/lib/agent-logging";
 import { INVOICE_AGENT_ID, requireInvoicePilot } from "@/lib/invoice-store";
+import { getInvoiceSetup } from "@/lib/invoice-setup";
 import { invoiceExtractionRequestSchema } from "@/lib/invoice-extraction-schemas";
 import { extractInvoiceSuggestions } from "@/lib/invoice-extraction-model";
 
@@ -24,6 +25,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const context = await requireTenantContext(req, res);
     requireRole(context, ["owner", "administrator"]);
     requireInvoicePilot(context.tenantId);
+    if (!(await getInvoiceSetup(context.tenantId)).subscribed) throw new ApiError(403, "An invoice agent subscription is required.");
     if (!z.object({}).strict().safeParse(req.query).success) return res.status(400).json({ error: "Invalid request." });
     if (!req.headers["content-type"]?.toLowerCase().startsWith("application/json")) return res.status(415).json({ error: "Content-Type must be application/json." });
     const parsed = invoiceExtractionRequestSchema.safeParse(req.body);

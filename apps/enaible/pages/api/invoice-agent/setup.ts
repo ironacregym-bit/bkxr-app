@@ -15,7 +15,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     requireRole(context, ["owner", "administrator"]);
     if (!z.object({}).strict().safeParse(req.query).success) return res.status(400).json({ error: "Invalid request." });
     if (req.method === "GET") {
-      return res.status(200).json({ ...await getInvoiceSetup(context.tenantId), canSubscribe: context.role === "owner", organisationName: context.tenantName });
+      return res.status(200).json({
+        ...await getInvoiceSetup(context.tenantId),
+        canSubscribe: context.role === "owner",
+        pilotAvailable: Boolean(process.env.ENAIBLE_FREE_TEST_TENANT_ID && process.env.ENAIBLE_FREE_TEST_TENANT_ID === context.tenantId),
+        organisationName: context.tenantName,
+      });
     }
     if (req.method !== "POST") {
       res.setHeader("Allow", "GET, POST");

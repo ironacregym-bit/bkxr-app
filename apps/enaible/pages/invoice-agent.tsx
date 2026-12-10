@@ -36,6 +36,7 @@ export default function InvoiceAgentPage() {
   const [canWrite, setCanWrite] = useState(false);
   const [aiAvailable, setAiAvailable] = useState(false);
   const [setup, setSetup] = useState<InvoiceSetup | null>(null);
+  const [subscribed, setSubscribed] = useState<boolean | null>(null);
   const [aiResult, setAiResult] = useState<{ suggestions: InvoiceSuggestions; omitted: InvoiceSuggestionField[] } | null>(null);
   const [form, setForm] = useState<Form>(emptyForm);
   const [editing, setEditing] = useState<string | null>(null);
@@ -54,10 +55,12 @@ export default function InvoiceAgentPage() {
     const active = await fetch("/api/organizations/active");
     if (active.status === 401) { await router.replace("/login"); return; }
     if (!active.ok) { const result = await active.json(); throw new Error(result.error || "Select an organisation."); }
-    const data = await request();
     const setupResponse = await fetch("/api/invoice-agent/setup");
     const setupResult = await setupResponse.json();
     if (!setupResponse.ok) throw new Error(setupResult.error || "Could not load invoice setup.");
+    setSubscribed(setupResult.subscribed);
+    if (!setupResult.subscribed) return;
+    const data = await request();
     setSetup(setupResult.setup);
     if (!setupInitialized.current) {
       setupInitialized.current = true;
@@ -163,6 +166,13 @@ export default function InvoiceAgentPage() {
     link.href = url; link.download = "approved-invoices.csv"; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  if (!subscribed) return <main className="mx-auto max-w-3xl space-y-4 p-6">
+    <Link href="/marketplace" className="text-sm text-primary">Back to marketplace</Link>
+    <h1 className="text-3xl font-semibold">Invoice processing</h1>
+    {error ? <p role="alert" className="text-sm text-red-500">{error}</p>
+      : <p className="text-sm text-muted-foreground">{subscribed === null ? "Checking access..." : "Your organisation needs access to use this agent."}</p>}
+  </main>;
 
   const now = new Date();
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());

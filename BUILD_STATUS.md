@@ -41,8 +41,8 @@
   configuration. Existing MCP endpoints remain unchanged; no MCP bridge,
   customer data or consequential tools are connected. Live sandbox execution
   and deployment controls remain unverified.
-- [x] Organisation creation now leads to an agent-choice onboarding screen;
-  owners/admins see actual invoice subscription and pilot invoice counts on
+- [x] Organisation creation leads to a simplified onboarding screen;
+  owners/admins can see subscribed pilot invoice counts on
   the dashboard.
 - [x] Organisation rename and non-destructive archive settings. Tenant data
   uses `enaible_tenants`; a manual offline migration is provided but has not

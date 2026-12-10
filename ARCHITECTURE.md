@@ -21,6 +21,13 @@ and GCP Firestore project as SiteBuilder, but has its own NextAuth session and
 tenant model; it does not use Firebase Authentication.
 
 `packages/workflowmax` is a server-only WorkflowMax v2 OAuth and read client.
+EnAIble's customer dashboard surfaces tasks and access-enabled agents, with a
+marketplace for the workout agent and a guided WorkflowMax connection screen.
+Platform administrator grants are restricted to server-configured EnAIble user
+IDs who also hold manager membership in the active tenant; grant records and
+audit events carry the tenant ID. Grants supplement rather than cancel Stripe
+subscriptions. Agent run status is based on bounded stored records, not a live
+scheduler. The invoice agent remains a separate subscribed pilot.
 EnAIble owners and administrators can connect one WorkflowMax account per
 organisation using session-bound, one-time OAuth state. Provider tokens are
 stored in Google Secret Manager, with tenant-bound references in Firestore.

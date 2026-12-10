@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-const mocks = vi.hoisted(() => ({ context: vi.fn(), role: vi.fn(), transaction: vi.fn(), pilot: vi.fn(), list: vi.fn() }));
+const mocks = vi.hoisted(() => ({ context: vi.fn(), role: vi.fn(), transaction: vi.fn(), pilot: vi.fn(), list: vi.fn(), setup: vi.fn() }));
+vi.mock("@/lib/invoice-setup", () => ({ getInvoiceSetup: mocks.setup }));
 vi.mock("@/lib/server-auth", () => ({
   adminDb: {
     runTransaction: mocks.transaction,
@@ -35,9 +36,16 @@ function response() {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.context.mockResolvedValue({ tenantId: "tenant-a", uid: "user-a", role: "owner" });
+  mocks.setup.mockResolvedValue({ subscribed: true });
 });
 
 describe("invoice API security", () => {
+  it("denies writes without an invoice subscription", async () => {
+    mocks.setup.mockResolvedValueOnce({ subscribed: false });
+    const res = response(); await handler(req("POST", { invoice }), res);
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
   it("denies unauthenticated callers and roles other than owner/admin", async () => {
     mocks.context.mockRejectedValueOnce({ statusCode: 401 });
     const unauthenticated = response();

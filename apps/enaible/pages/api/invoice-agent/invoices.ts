@@ -3,6 +3,7 @@ import { z } from "zod";
 import { adminDb, ApiError, requireRole, requireTenantContext, sendApiError } from "@/lib/server-auth";
 import { invoiceApprovalSchema, invoiceCreateSchema, invoiceDeleteSchema, invoiceInputSchema, invoiceUpdateSchema } from "@/lib/invoice-schemas";
 import { invoiceRefs, INVOICE_AGENT_ID, listInvoices, referenceKey, requireInvoicePilot } from "@/lib/invoice-store";
+import { getInvoiceSetup } from "@/lib/invoice-setup";
 import { ENAIBLE_TENANTS_COLLECTION } from "@/lib/collections";
 
 const noQuery = z.object({}).strict();
@@ -15,10 +16,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!noQuery.safeParse(req.query).success) return res.status(400).json({ error: "Invalid request." });
     const { invoices, references, events } = invoiceRefs(context.tenantId);
     if (req.method === "GET") {
+      const { subscribed } = await getInvoiceSetup(context.tenantId);
+      const canWrite = subscribed && Boolean(process.env.ENAIBLE_FREE_TEST_TENANT_ID && process.env.ENAIBLE_FREE_TEST_TENANT_ID === context.tenantId);
       return res.status(200).json({
         invoices: await listInvoices(context.tenantId),
-        canWrite: Boolean(process.env.ENAIBLE_FREE_TEST_TENANT_ID && process.env.ENAIBLE_FREE_TEST_TENANT_ID === context.tenantId),
-        aiAvailable: Boolean(process.env.ENAIBLE_FREE_TEST_TENANT_ID === context.tenantId && process.env.ENAIBLE_INVOICE_GEMINI_ENABLED === "true" && process.env.GEMINI_API_KEY),
+        canWrite,
+        aiAvailable: Boolean(canWrite && process.env.ENAIBLE_INVOICE_GEMINI_ENABLED === "true" && process.env.GEMINI_API_KEY),
       });
     }
     if (!["POST", "PATCH", "PUT", "DELETE"].includes(req.method || "")) {
@@ -26,7 +29,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(405).json({ error: "Method not allowed" });
     }
     if (!req.headers["content-type"]?.toLowerCase().startsWith("application/json")) return res.status(415).json({ error: "Content-Type must be application/json" });
-    if (req.method !== "DELETE") requireInvoicePilot(context.tenantId);
+    if (req.method !== "DELETE") {
+      requireInvoicePilot(context.tenantId);
+      if (!(await getInvoiceSetup(context.tenantId)).subscribed) throw new ApiError(403, "An invoice agent subscription is required.");
+    }
     const now = new Date().toISOString();
     const audit = (action: string, invoiceId: string) => ({
       tenantId: context.tenantId, agentId: INVOICE_AGENT_ID, invoiceId, action, actorId: context.uid, createdAt: now,

@@ -125,6 +125,32 @@ HTTPS endpoint, a least-privilege service identity for Firestore, secure secret
 management, SMTP connectivity, and a compatible MCP client. Do not copy
 service-account keys or MCP bearer keys into source code.
 
+## Workspace and agent access
+
+The dashboard links to tasks, next steps, reported agent activity, organisation
+settings and the marketplace. The marketplace offers the workout builder and
+shows the invoice pilot to its configured organisation only. A paid Stripe
+subscription, the configured free test tenant, or a
+platform administrator grant enables its runs and writes. The invoice agent is
+still a separate free-subscription pilot, limited to the configured pilot tenant;
+it is not generally available. Invoice runs and writes require
+that subscription. Existing invoice records remain readable and deletable.
+
+To enable the platform-admin grant screen, set server-side
+`ENAIBLE_PLATFORM_ADMIN_UIDS` to a comma-separated list of exact EnAIble user
+IDs. A signed-in user can find their own ID at `/api/auth/me` (`user.uid`).
+These are EnAIble user IDs, not emails or organisation IDs. An allowlisted
+user must also have an active owner, administrator or platform-admin membership
+in the selected organisation. Select that organisation, then use **Manage
+access** on the dashboard. Each change is recorded in that tenant's grant
+audit collection. Revoking a grant does not cancel a paid subscription or the
+separately configured free-test access. This is not a cross-tenant admin
+console: administrators must be members of each organisation they manage.
+
+Run status is based on up to 100 stored execution records, not a live scheduler;
+an interrupted execution may remain marked running. General workflow and
+automation management are not implemented.
+
 ## WorkflowMax connection (read-only)
 
 The WorkflowMax by BlueRock v2 integration is implemented but has **not** been
@@ -573,7 +599,8 @@ jobs, invoice batches and reports, and the marketing agent are not implemented.
   model or agent builder, exercise editing, equipment inventory/quantity
   checks, workout editing, Iron Acre history import or automated safety assessment.
   Logs have no retention policy, token/cost tracking or timeout reconciliation.
-  Dashboard summary cards are placeholders. Other workflows remain unimplemented.
+  Dashboard activity is based on bounded stored execution records, not live
+  health monitoring. Other workflows remain unimplemented.
 - Archiving prevents subsequent access but does not cancel an email or model
   or knowledge retrieval request already in flight; stop clients and let requests finish first if
   immediate cessation is required.

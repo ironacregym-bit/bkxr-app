@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-const mocks = vi.hoisted(() => ({ context: vi.fn(), role: vi.fn(), pilot: vi.fn(), transaction: vi.fn(), extract: vi.fn(), batch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ context: vi.fn(), role: vi.fn(), pilot: vi.fn(), transaction: vi.fn(), extract: vi.fn(), batch: vi.fn(), setup: vi.fn() }));
+vi.mock("@/lib/invoice-setup", () => ({ getInvoiceSetup: mocks.setup }));
 vi.mock("@/lib/server-auth", () => ({
   adminDb: {
     runTransaction: mocks.transaction,
@@ -34,12 +35,19 @@ beforeEach(() => {
   vi.stubEnv("GEMINI_API_KEY", "synthetic-test-key");
   vi.stubEnv("ENAIBLE_INVOICE_GEMINI_ENABLED", "true");
   mocks.context.mockResolvedValue({ tenantId: "tenant-a", uid: "user-a", role: "owner" });
+  mocks.setup.mockResolvedValue({ subscribed: true });
   mocks.extract.mockResolvedValue({ suggestions: {}, omitted: [] });
   mocks.batch.mockReturnValue({ update: vi.fn(), create: vi.fn(), commit: vi.fn().mockResolvedValue(undefined) });
 });
 afterEach(() => { vi.unstubAllEnvs(); });
 
 describe("invoice extraction API", () => {
+  it("does not run without an invoice subscription", async () => {
+    mocks.setup.mockResolvedValueOnce({ subscribed: false });
+    const denied = response(); await handler(req(), denied);
+    expect(denied.status).toHaveBeenCalledWith(403);
+    expect(mocks.extract).not.toHaveBeenCalled();
+  });
   it("rejects unauthenticated, unauthorised and non-pilot callers", async () => {
     mocks.context.mockRejectedValueOnce({ statusCode: 401 });
     const unauthenticated = response(); await handler(req(), unauthenticated);

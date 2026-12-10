@@ -10,8 +10,10 @@ const mocks = vi.hoisted(() => ({
   portalConfig: vi.fn(),
   tenantStatus: "active",
   memberRole: "owner",
+  granted: false,
   paths: [] as string[],
 }));
+vi.mock("./agent-grants", () => ({ hasAgentGrant: async () => mocks.granted }));
 vi.mock("stripe", () => ({
   default: class {
     checkout = { sessions: { create: mocks.checkoutCreate, retrieve: mocks.checkoutRetrieve } };
@@ -59,6 +61,7 @@ beforeEach(() => {
   mocks.paths = [];
   mocks.tenantStatus = "active";
   mocks.memberRole = "owner";
+  mocks.granted = false;
   vi.stubEnv("ENAIBLE_FREE_TEST_TENANT_ID", "");
   vi.stubEnv("ENAIBLE_STRIPE_SECRET_KEY", "sk_test_dummy");
   vi.stubEnv("ENAIBLE_WORKOUT_STRIPE_PRICE_ID", "price_test");
@@ -75,6 +78,14 @@ describe("organisation agent subscriptions", () => {
     expect(await getAgentSubscription("iron-acre-id", "workout-builder")).toMatchObject({ status: "free_test", canWrite: true });
     await expect(requireAgentSubscription("another-id", "workout-builder")).rejects.toMatchObject({ statusCode: 403 });
     expect(mocks.paths).toEqual(["enaible_tenants", "another-id", "enaible_agent_subscriptions", "workout-builder"]);
+  });
+
+  it("allows an administrator grant without a paid subscription", async () => {
+    mocks.granted = true;
+    expect(await getAgentSubscription("tenant-a", "workout-builder")).toMatchObject({ status: "granted", canWrite: true });
+    await expect(requireAgentSubscription("tenant-a", "workout-builder")).resolves.toBeUndefined();
+    mocks.granted = false;
+    await expect(requireAgentSubscription("tenant-a", "workout-builder")).rejects.toMatchObject({ statusCode: 403 });
   });
 
   it("reuses a checkout rather than creating duplicate subscriptions", async () => {
@@ -121,10 +132,13 @@ describe("organisation agent subscriptions", () => {
     const stripeSubscription = { customer: "cus_test", metadata, items: { data: [{ price: { id: "price_test" }, quantity: 1 }] } };
     mocks.subscriptionRetrieve.mockResolvedValue({ ...stripeSubscription, status: "active" });
     expect(await getAgentSubscription("tenant-a", "workout-builder")).toMatchObject({ status: "active", canWrite: true });
+    mocks.granted = true;
+    expect(await getAgentSubscription("tenant-a", "workout-builder")).toMatchObject({ status: "active", canWrite: true, customerId: "cus_test" });
     mocks.portalConfig.mockResolvedValue({ active: true, features: { subscription_update: { enabled: false }, subscription_cancel: { enabled: true }, payment_method_update: { enabled: true } } });
     mocks.portalCreate.mockResolvedValue({ url: "https://billing.stripe.com/test" });
     expect(await createBillingPortal("tenant-a", "workout-builder")).toBe("https://billing.stripe.com/test");
     expect(mocks.portalCreate).toHaveBeenCalledWith({ customer: "cus_test", configuration: "bpc_test", return_url: "https://enaible.example/workout-agent" });
+    mocks.granted = false;
     mocks.portalConfig.mockResolvedValue({ active: true, features: { subscription_update: { enabled: true }, subscription_cancel: { enabled: true }, payment_method_update: { enabled: true } } });
     await expect(createBillingPortal("tenant-a", "workout-builder")).rejects.toMatchObject({ statusCode: 503 });
     mocks.subscriptionRetrieve.mockResolvedValue({ ...stripeSubscription, status: "past_due" });
