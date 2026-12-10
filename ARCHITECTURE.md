@@ -20,6 +20,17 @@ Tailwind and existing shadcn-style primitives. EnAIble uses the same framework
 and GCP Firestore project as SiteBuilder, but has its own NextAuth session and
 tenant model; it does not use Firebase Authentication.
 
+`packages/workflowmax` is a server-only WorkflowMax v2 OAuth and read client.
+EnAIble owners and administrators can connect one WorkflowMax account per
+organisation using session-bound, one-time OAuth state. Provider tokens are
+stored in Google Secret Manager, with tenant-bound references in Firestore.
+Reads recheck persisted membership; rotating refresh tokens are serialized and
+uncertain outcomes require reconnection. Remote MCP access requires a separate
+WorkflowMax-read opt-in when creating the organisation MCP token. This path has
+not been verified against a live provider or Secret Manager. Token cleanup,
+scoped unattended automation identities and separately approved mutations
+remain unimplemented.
+
 GitHub Actions CI checks SiteBuilder and the Iron Acre public website on pull
 requests to `main` and pushes to `main`. Vercel Git integration is the
 intended deployment path for those two apps; each needs its own Vercel project

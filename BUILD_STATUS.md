@@ -151,6 +151,10 @@
 
 ## Outstanding
 
+- [ ] Complete the WorkflowMax integration: live provider and Secret Manager
+  verification, secret retention cleanup, scoped unattended automation access
+  and human-approved supported writes. Owner/admin OAuth connection, token
+  rotation and opt-in read-only MCP are implemented but not live-verified.
 - [ ] Urgently audit and remediate live gym authorization, existing role and
   membership records, and affected data. Other legacy membership and role paths
   have not been secured by the endpoint changes above.

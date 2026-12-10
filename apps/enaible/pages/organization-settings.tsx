@@ -71,6 +71,7 @@ export default function OrganizationSettings() {
         <CardContent className="flex flex-wrap gap-4">
           <Link href="/organization-members" className="text-sm font-medium text-primary">Manage members</Link>
           <Link href="/mcp-connect" className="text-sm font-medium text-primary">Connect Copilot</Link>
+          <Link href="/workflowmax" className="text-sm font-medium text-primary">Connect WorkflowMax</Link>
         </CardContent>
       </Card>}
       {organization.role === "owner" && <Card><CardHeader><CardTitle>Archive organisation</CardTitle><CardDescription>Blocks organisation access and email API keys; data is retained. Recovery is not yet available in the app. Subscription records must be resolved first.</CardDescription></CardHeader>

@@ -78,7 +78,11 @@ describe("MCP connection and approval", () => {
   it("hashes tokens, expires them, and checks current membership on every call", async () => {
     const { token } = await createMcpConnection(context);
     expect([...fake.docs.keys()].some((key) => key.includes(token))).toBe(false);
-    expect((await requireMcpContext(`Bearer ${token}`)).tenantId).toBe("tenant-a");
+    const resolved = await requireMcpContext(`Bearer ${token}`);
+    expect(resolved.tenantId).toBe("tenant-a");
+    expect(resolved.workflowMaxRead).toBe(false);
+    const scoped = await createMcpConnection(context, { workflowMaxRead: true });
+    expect((await requireMcpContext(`Bearer ${scoped.token}`)).workflowMaxRead).toBe(true);
     fake.docs.set(`${tenantPath}/members/manager`, { tenantId: "tenant-b", userId: "manager", role: "owner" });
     await expect(requireMcpContext(`Bearer ${token}`)).rejects.toMatchObject({ statusCode: 403 });
     fake.docs.set(`${tenantPath}/members/manager`, { tenantId: "tenant-a", userId: "manager", role: "owner" });

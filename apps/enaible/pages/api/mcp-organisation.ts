@@ -7,6 +7,7 @@ import { registerSchemaTools } from "@pt/mcp/schema";
 import { requireMcpContext } from "@/lib/mcp-auth";
 import { listMemberships } from "@/lib/membership";
 import { createProposal, proposalRequestSchema } from "@/lib/mcp-proposals";
+import { registerWorkflowMaxTools } from "@/lib/workflowmax-mcp";
 import { ApiError, sendApiError } from "@/lib/server-auth";
 
 export const config = { api: { bodyParser: false } };
@@ -45,6 +46,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const server = new McpServer({ name: "enaible-organisation", version: "1.0.0" });
       registerMemberTools(server, service);
       registerSchemaTools(server);
+      if (context.workflowMaxRead) registerWorkflowMaxTools(server, context);
       return server;
     }, { maxRequestBodySize: 64 * 1024 });
     try {

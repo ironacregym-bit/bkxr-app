@@ -125,6 +125,75 @@ HTTPS endpoint, a least-privilege service identity for Firestore, secure secret
 management, SMTP connectivity, and a compatible MCP client. Do not copy
 service-account keys or MCP bearer keys into source code.
 
+## WorkflowMax connection (read-only)
+
+The WorkflowMax by BlueRock v2 integration is implemented but has **not** been
+verified with a real WorkflowMax account, Google Secret Manager or a deployed
+MCP client. Test with non-sensitive data before use. It currently allows one
+WorkflowMax organisation per EnAIble organisation. Owners and administrators
+can read clients, jobs, leads, quotes, invoices and timesheets, plus individual
+contacts. It cannot write, approve provider changes, or run unattended
+automations. There is no general contact-list endpoint in this implementation.
+
+### Setup
+
+1. Deploy these changes to your EnAIble Vercel project. The dependencies are in
+   the workspace manifests; EnAIble's build automatically builds the shared
+   packages. These changes must be pushed before Git-based deployment can see
+   them. Use a single HTTPS EnAIble origin and configure `ENAIBLE_URL` to
+   exactly that origin, without a trailing slash.
+2. In [WorkflowMax's developer portal](https://developer.workflowmax.com),
+   register an application. Set its exact redirect URI to
+   `https://YOUR-ENAIBLE-DOMAIN/api/workflowmax/callback`. Save its client ID and
+   client secret privately. The person connecting must have WorkflowMax's
+   **Authorize 3rd Party Full Access** privilege. See the
+   [provider's OAuth guide](https://support.workflowmax.com/hc/en-us/articles/28754786654233-API-authentication).
+3. In Google Cloud, select a **dedicated project** for these secrets, enable
+   the Secret Manager API and billing, and give the service account used by
+   EnAIble a custom IAM role at that project with
+   `secretmanager.secrets.create`, `secretmanager.versions.add` and
+   `secretmanager.versions.access`. Project-level access applies to every
+   secret in that project, which is why a dedicated project is recommended.
+   The integration creates one secret per EnAIble tenant. EnAIble uses its
+   existing `GOOGLE_CLIENT_EMAIL` and `GOOGLE_PRIVATE_KEY` service-account
+   configuration (or application-default credentials if neither is set);
+   do not create or upload a new key if the existing identity can be used.
+4. In the EnAIble Vercel project's server-side environment variables, set
+   `WORKFLOWMAX_CLIENT_ID`, `WORKFLOWMAX_CLIENT_SECRET`, and
+   `WORKFLOWMAX_SECRET_PROJECT_ID` to the values above. Keep the existing
+   Google/Firestore and EnAIble session settings. Redeploy after changing
+   variables. Never prefix credentials with `NEXT_PUBLIC_` or paste them in chat.
+5. In WorkflowMax, find the organisation's account ID (a UUID). The provider
+   says this appears in the URL when signed in; see
+   [About your account](https://support.workflowmax.com/hc/en-us/articles/24773489248665-About-your-account).
+   Do not paste an access token into a third-party decoder.
+6. Sign in to EnAIble as an owner or administrator and select the organisation.
+   Open **Organisation settings → Connect WorkflowMax**, enter the WorkflowMax
+   account ID, then click **Connect WorkflowMax**. Sign in to WorkflowMax and
+   grant consent. EnAIble verifies the account via WorkflowMax before saving
+   the connection. Reconnecting replaces the prior connection immediately.
+7. For Copilot reads, open **Organisation settings → Connect Copilot**, check
+   **Also allow this token to read the connected WorkflowMax organisation**,
+   and create a 15-minute connection token. Start the remote organisation MCP
+   server using `.vscode/mcp.json` as described in `packages/mcp/README.md`.
+   Ask Copilot to list a small page of clients and verify that it calls
+   `workflowmax_list`. Existing MCP tokens do not gain this permission.
+
+The server stores access and rotating refresh tokens in tenant-bound Secret
+Manager versions, not Firestore or browser storage. Each request checks current
+EnAIble organisation membership. Refreshes are serialized; if a refresh or
+save has an uncertain outcome, the connection requires a manual reconnect,
+not an automatic retry. WorkflowMax refresh tokens expire after 60 days;
+reconnect if necessary.
+
+**Disconnect only stops new EnAIble reads**; it does not revoke the provider
+grant, cancel in-flight calls, or remove old Secret Manager versions. Revoke
+the application in WorkflowMax and have a cloud administrator remove retained
+versions after verifying they are no longer in use. Expired and superseded
+versions have no automated cleanup and can accumulate; establish retention
+and incident procedures before production use. Provider responses are untrusted
+and may contain sensitive personal or financial data.
+
 ## Organisation knowledge
 
 Select an organisation on the dashboard and open **Documents** to paste text

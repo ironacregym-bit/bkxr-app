@@ -19,3 +19,4 @@ coverage/
 npm-debug.log*
 apps/enaible/public/pdf.worker.min.mjs
 packages/mcp/dist/
+packages/workflowmax/dist/

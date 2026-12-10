@@ -6,7 +6,7 @@ import { ENAIBLE_TENANTS_COLLECTION, isActiveTenant } from "./collections";
 const connections = () => adminDb.collection("enaible_mcp_connections");
 const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
 
-export async function createMcpConnection(context: TenantContext) {
+export async function createMcpConnection(context: TenantContext, options: { workflowMaxRead: boolean } = { workflowMaxRead: false }) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = Date.now() + 15 * 60 * 1000;
   const tenant = adminDb.collection(ENAIBLE_TENANTS_COLLECTION).doc(context.tenantId);
@@ -16,12 +16,12 @@ export async function createMcpConnection(context: TenantContext) {
         !isActiveTenant(organisation.get("status")) || !member.exists ||
         member.get("tenantId") !== context.tenantId || member.get("userId") !== context.uid ||
         !["owner", "administrator"].includes(member.get("role"))) throw new ApiError(403, "Organisation access is no longer available.");
-    tx.create(connections().doc(tokenHash(token)), { tenantId: context.tenantId, userId: context.uid, expiresAt });
+    tx.create(connections().doc(tokenHash(token)), { tenantId: context.tenantId, userId: context.uid, expiresAt, workflowMaxRead: options.workflowMaxRead });
   });
   return { token, expiresAt };
 }
 
-export async function requireMcpContext(authorization: string | undefined): Promise<TenantContext> {
+export async function requireMcpContext(authorization: string | undefined): Promise<TenantContext & { workflowMaxRead: boolean }> {
   const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(authorization || "");
   if (!match) throw new ApiError(401, "MCP connection required.");
   const connection = await connections().doc(tokenHash(match[1])).get();
@@ -39,6 +39,6 @@ export async function requireMcpContext(authorization: string | undefined): Prom
   }
   return {
     uid: data.userId, tenantId: data.tenantId, tenantName: String(organisation.get("name") || "Organisation"),
-    role: member.get("role"), email: null, name: null,
+    role: member.get("role"), email: null, name: null, workflowMaxRead: data.workflowMaxRead === true,
   };
 }

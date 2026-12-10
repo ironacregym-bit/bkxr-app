@@ -3,7 +3,9 @@
 The EnAIble deployment exposes a remote Streamable HTTP MCP endpoint at
 `/api/mcp-organisation`. The shared package also retains a local stdio server.
 Both expose **one EnAIble organisation's members**, not arbitrary Firestore
-access. The remote endpoint uses EnAIble's existing server-side Firebase Admin
+access. The remote endpoint can additionally expose read-only WorkflowMax tools
+when the manager opts in while issuing the connection token. The local stdio
+server does not expose WorkflowMax. The remote endpoint uses EnAIble's existing server-side Firebase Admin
 setup; the local server calls the same authorised services through EnAIble APIs.
 Other applications can add separate adapters later; they do not inherit access.
 
@@ -56,7 +58,10 @@ records are not automatically deleted; a retention cleanup is still needed.
    open **Organisation settings → Connect Copilot**. Create a connection token.
 4. Open this repository in VS Code. In `.vscode/mcp.json`, start
    `enaible-organisation`; enter the full endpoint URL and paste the token
-   into the password prompt. Do not paste it into chat or commit it to files.
+   into the password prompt. For WorkflowMax reads, first connect WorkflowMax
+   under organisation settings and check the WorkflowMax read-access option
+   when creating the MCP token. This permits reading potentially sensitive
+   business and financial data. Do not paste the token into chat or commit it to files.
    The deployed origin must be HTTPS.
 5. In Agent Mode, ask Copilot to list members. Confirm it actually calls
    `list_members`. For changes, open the returned approval link in the
@@ -91,6 +96,13 @@ documented connection token and EnAIble URL in the process environment.
 - “Propose changing this member to operator.” Review before applying.
 - “Propose removing this member.” The tool requires `confirm: true`; approval
   in the browser is still required.
+- “List the first page of clients in my connected WorkflowMax account.”
+- “Get this WorkflowMax job by its ID.”
+
+`workflowmax_list` and `workflowmax_get` are available only on the remote
+organisation endpoint when the MCP token explicitly grants WorkflowMax reads.
+They have not been verified against a live WorkflowMax account. They cannot
+write, and an organisation owner or administrator must remain authorised.
 
 The tool returns a pending proposal and an approval URL, not a claim that the
 change succeeded. `executing` means the outcome requires checking in EnAIble;
