@@ -151,6 +151,34 @@ Run status is based on up to 100 stored execution records, not a live scheduler;
 an interrupted execution may remain marked running. General workflow and
 automation management are not implemented.
 
+### Dashboard analytics
+
+The performance overview reads `enaible_agent_executions` under the active
+tenant, filtered by tenant, agent and start time. It includes the workout
+builder only while the organisation has access and the invoice agent only for
+authorised managers of the subscribed pilot. It reports runs started during
+the selected 7, 30 or 90 UTC calendar days, including today; outcomes are
+their currently recorded status. Success rate excludes running executions.
+The query fails rather than displaying partial totals if an agent has more
+than 5,000 runs in the period. Execution records without a valid indexed
+`startedAt` are not included. Crashed runs may remain marked running.
+
+Owners and administrators can configure one organisation-wide estimate:
+minutes saved per successful run and hourly labour cost. These settings are
+stored in `enaible_dashboard_settings/savings` with `tenantId`; current
+assumptions are applied retrospectively to all eligible successful runs.
+Hours and money saved are estimates, not measured savings. A successful run
+means a result was produced, not that it was approved. The money figure is
+gross estimated labour value and does not subtract subscription, provider or
+other costs. Only owners and administrators receive the hourly cost and
+money figure; other authorised roles see hours and their permitted run data.
+
+The query needs the `enaible_agent_executions` composite index in
+`firestore.indexes.json`. Merge this definition with the indexes already
+deployed to the target Firestore project and provision it before relying on
+the dashboard; do not overwrite unrelated production indexes. The index and
+dashboard have not yet been verified against a live Firestore project.
+
 ## WorkflowMax connection (read-only)
 
 The WorkflowMax by BlueRock v2 integration is implemented but has **not** been

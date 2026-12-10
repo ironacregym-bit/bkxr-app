@@ -1,6 +1,15 @@
 {
   "indexes": [
     {
+      "collectionGroup": "enaible_agent_executions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "tenantId", "order": "ASCENDING" },
+        { "fieldPath": "agentId", "order": "ASCENDING" },
+        { "fieldPath": "startedAt", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "community_messages",
       "queryScope": "COLLECTION",
       "fields": [

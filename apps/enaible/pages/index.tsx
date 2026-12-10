@@ -6,6 +6,7 @@ import { Bot, CheckCircle2, CirclePause, LayoutDashboard, ListChecks, LogOut, Se
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import DashboardAnalytics from "@/components/dashboard-analytics";
 import type { OrganizationMembership } from "@/lib/schemas";
 
 type User = { uid: string; email: string | null; name: string | null };
@@ -167,6 +168,7 @@ export default function DashboardPage() {
             {organizations.length === 0 ? <p className="text-sm text-muted-foreground">No organisations yet.</p> : organizations.map((organization) => <button key={organization.tenantId} type="button" disabled={saving} onClick={() => void selectOrganization(organization.tenantId)} className="block w-full rounded-md border border-border p-3 text-left text-sm hover:bg-muted">{organization.name}</button>)}
           </CardContent></Card>
         </div> : <>
+          <DashboardAnalytics key={activeOrganization.tenantId} tenantId={activeOrganization.tenantId} canView={["platform_admin", "owner", "administrator", "operator", "approver"].includes(activeOrganization.role)} />
           <div className="grid gap-5 md:grid-cols-2">
             <Card id="tasks"><CardHeader><CardTitle>Tasks & approvals</CardTitle><CardDescription>Things that need a person’s review.</CardDescription></CardHeader><CardContent className="space-y-3">
               {workout && <Link href="/workout-agent" className="block rounded-md border border-border p-3 text-sm hover:bg-muted">Workout drafts to review: <strong>{workout.drafts}</strong></Link>}

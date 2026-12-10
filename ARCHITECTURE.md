@@ -28,6 +28,12 @@ IDs who also hold manager membership in the active tenant; grant records and
 audit events carry the tenant ID. Grants supplement rather than cancel Stripe
 subscriptions. Agent run status is based on bounded stored records, not a live
 scheduler. The invoice agent remains a separate subscribed pilot.
+Dashboard analytics query tenant- and agent-filtered execution records over a
+bounded UTC date range. Current tenant-owned savings assumptions produce gross
+labour estimates for successful runs; they are not actual savings and are
+applied retrospectively. Financial assumptions and monetary totals are
+restricted to organisation owners and administrators. Queries require the
+execution composite index in `firestore.indexes.json`.
 EnAIble owners and administrators can connect one WorkflowMax account per
 organisation using session-bound, one-time OAuth state. Provider tokens are
 stored in Google Secret Manager, with tenant-bound references in Firestore.

@@ -44,6 +44,9 @@
 - [x] Organisation creation leads to a simplified onboarding screen;
   owners/admins can see subscribed pilot invoice counts on
   the dashboard.
+- [x] Firestore-backed, entitlement-filtered dashboard run charts and
+  organisation-configured gross savings estimates. The new execution index
+  must be provisioned and live Firestore behaviour remains unverified.
 - [x] Organisation rename and non-destructive archive settings. Tenant data
   uses `enaible_tenants`; a manual offline migration is provided but has not
   been run or verified against the live database.
