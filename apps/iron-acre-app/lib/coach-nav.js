@@ -4,6 +4,7 @@
 export const THEMED_ROUTES = [
   "/admin",
   "/admin/members",
+  "/admin/members/[email]",
   "/admin/library",
   "/admin/coach-inbox",
   "/admin/community-memberships",

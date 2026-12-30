@@ -128,8 +128,13 @@ effect elsewhere without overriding the new tokens.
 `GET /api/admin/clients` requires an admin tenant context, lists only users
 with a membership in that tenant (scanning at most 500 users) and returns
 recorded session and programme counts. It does not compute adherence. Legacy
-completions without `tenantId` are still counted for tenant members. Client
-detail pages still use the previous layout.
+completions without `tenantId` are still counted for tenant members.
+
+The client detail page (`/admin/members/[email]`, components in
+`components/coach/client`) is themed and offers programme and workout
+assignment, check-in creation, progress charts and paged activity tabs. Its
+read APIs are administrator-only but still query by email rather than tenant.
+The workout and programme builders still use the previous layout.
 
 ## Iron Acre member experience
 
