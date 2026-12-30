@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import { Activity, Dumbbell, Ellipsis, House, Utensils } from "lucide-react";
+import { useInCoachShell } from "./coach/coach-shell-context";
 
 const NAV_ITEMS = [
   { href: "/", icon: House, label: "Home" },
@@ -19,6 +20,8 @@ export default function BottomNav() {
   const pathname = usePathname() || "";
 
   const moreHref = role === "admin" || role === "gym" ? "/more?admin=true" : "/more";
+  const inCoachShell = useInCoachShell();
+  if (inCoachShell) return null;
 
   return (
     <>

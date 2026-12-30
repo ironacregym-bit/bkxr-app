@@ -1,9 +1,10 @@
 // pages/_document.tsx
-import { Html, Head, Main, NextScript } from "next/document";
+import { Html, Head, Main, NextScript, type DocumentProps } from "next/document";
+import { isThemedRoute } from "../lib/coach-nav";
 
-export default function Document() {
+export default function Document({ __NEXT_DATA__ }: DocumentProps) {
   return (
-    <Html lang="en">
+    <Html lang="en" data-ui={isThemedRoute(__NEXT_DATA__.page) ? "coach" : undefined} suppressHydrationWarning>
       <Head>
         {/* PWA manifest */}
         <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />

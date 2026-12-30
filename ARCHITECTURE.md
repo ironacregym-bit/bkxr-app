@@ -114,6 +114,23 @@ omitted rather than substituting zero or interpreting kJ as kcal. A warm
 instance or intermediary may show cached results for up to an hour after an
 import. This is separate from the existing barcode catalogue.
 
+## Iron Acre coach workspace (Stage 1)
+
+Admin routes (except `/admin/viewer`) use a shared shell in `components/coach`
+with a sidebar, mobile drawer and shadcn primitives. All tools, Clients,
+Library, Inbox and Community support light and dark themes: they follow the
+device by default and offer a switch. Other pages remain dark-only.
+
+Themed pages are marked with `data-ui="coach"`. `postcss-legacy-scope.js`
+excludes them from the legacy global stylesheets, so those styles stay in
+effect elsewhere without overriding the new tokens.
+
+`GET /api/admin/clients` requires an admin tenant context, lists only users
+with a membership in that tenant (scanning at most 500 users) and returns
+recorded session and programme counts. It does not compute adherence. Legacy
+completions without `tenantId` are still counted for tenant members. Client
+detail pages still use the previous layout.
+
 ## Iron Acre member experience
 
 The member home prioritises the current workout and food diary while retaining

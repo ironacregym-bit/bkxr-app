@@ -1,9 +1,11 @@
-import Head from "next/head";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import useSWR from "swr";
-import BottomNav from "../../components/BottomNav";
-import PageIntro from "../../components/iron-acre/PageIntro";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import DataState from "../../components/coach/DataState";
+import MemberAvatar from "../../components/coach/MemberAvatar";
+import PageHeader from "../../components/coach/PageHeader";
 
 type Member = { id: string; email: string; status: string; requestedAt?: string };
 const fetcher = async (url: string) => {
@@ -13,9 +15,9 @@ const fetcher = async (url: string) => {
 };
 
 export default function CommunityMembershipsPage() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const admin = session?.user?.role === "admin";
-  const { data, error, mutate } = useSWR(status === "authenticated" && admin ? "/api/admin/community-memberships" : null, fetcher);
+  const { data, error, mutate } = useSWR(admin ? "/api/admin/community-memberships" : null, fetcher);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
 
@@ -39,27 +41,31 @@ export default function CommunityMembershipsPage() {
 
   const members = [...(data?.members ?? [])].sort((a, b) =>
     (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1) || a.email.localeCompare(b.email));
-  return <>
-    <Head><title>Membership requests · Iron Acre Gym</title></Head>
-    <main className="container py-3">
-      <PageIntro eyebrow="Admin" title="Membership requests" description="Review community membership requests. Chat and rewards do not require approval." />
-      {status === "loading" && <p>Checking access…</p>}
-      {status !== "loading" && !admin && <p>Administrator access required.</p>}
-      {error && <p role="alert">Unable to load requests.</p>}
-      {admin && !data && !error && <p>Loading requests…</p>}
-      {data && members.length === 0 && <p>No membership requests yet.</p>}
-      {message && <p role="alert">{message}</p>}
-      <div className="grid gap-3">
-        {members.map((member) => <section key={member.id} className="ia-tile ia-tile-pad">
-          <p className="font-semibold">{member.email}</p>
-          <p className="text-dim">Status: {member.status}</p>
-          <div className="flex flex-wrap gap-2">
-            {member.status !== "approved" && <button className="ia-btn ia-btn-primary" disabled={!!busy} onClick={() => decide(member.id, "approved")}>Approve</button>}
-            {member.status !== "rejected" && <button className="ia-btn" disabled={!!busy} onClick={() => decide(member.id, "rejected")}>{member.status === "approved" ? "Remove access" : "Decline"}</button>}
-          </div>
-        </section>)}
-      </div>
+
+  return (
+    <main className="max-w-4xl p-4 sm:p-6">
+      <PageHeader title="Community" description="Review membership requests. Chat and rewards do not need approval." />
+      {error && <DataState error={error.message} onRetry={() => void mutate()} />}
+      {!data && !error && <DataState loading />}
+      {data && !members.length && <DataState empty="No membership requests yet." />}
+      {message && <p role="alert" className="mb-3 text-sm text-destructive">{message}</p>}
+      {!!members.length && (
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+          {members.map((member) => (
+            <li key={member.id} className="flex flex-wrap items-center gap-3 p-3">
+              <MemberAvatar name={member.email} />
+              <span className="min-w-0 flex-1 truncate font-semibold">{member.email}</span>
+              <Badge variant="outline" className="capitalize">{member.status}</Badge>
+              {member.status !== "approved" && <Button size="sm" disabled={!!busy} onClick={() => decide(member.id, "approved")}>Approve</Button>}
+              {member.status !== "rejected" && (
+                <Button size="sm" variant="outline" disabled={!!busy} onClick={() => decide(member.id, "rejected")}>
+                  {member.status === "approved" ? "Remove access" : "Decline"}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
-    <BottomNav />
-  </>;
+  );
 }

@@ -12,6 +12,9 @@ import { PushNotificationsProvider } from "../components/PushNotificationsProvid
 import PushSubscribeButton from "../components/PushSubscribeButton";
 import AddToHomeScreen from "../components/AddToHomeScreen";
 import BillingTrialBanner from "../components/BillingTrialBanner";
+import { ThemeProvider } from "next-themes";
+import CoachLayout from "../components/coach/CoachLayout";
+import { isCoachRoute, isThemedRoute } from "../lib/coach-nav";
 
 function AppSetup() {
   const { status } = useSession();
@@ -22,7 +25,14 @@ function AppSetup() {
   </>;
 }
 
-export default function App({ Component, pageProps }: AppProps) {
+export default function App({ Component, pageProps, router }: AppProps) {
+  const themed = isThemedRoute(router.pathname);
+
+  useEffect(() => {
+    if (themed) document.documentElement.setAttribute("data-ui", "coach");
+    else document.documentElement.removeAttribute("data-ui");
+  }, [themed]);
+
   useEffect(() => {
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker
@@ -33,13 +43,18 @@ export default function App({ Component, pageProps }: AppProps) {
 
   return (
     <SessionProvider session={(pageProps as any).session}>
-      <PushNotificationsProvider>
-      <div>
-        <AppSetup />
-        <BillingTrialBanner />
-        <Component {...pageProps} />
-      </div>
-      </PushNotificationsProvider>
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange
+        forcedTheme={themed ? undefined : "dark"}>
+        <PushNotificationsProvider>
+          <div>
+            <AppSetup />
+            <BillingTrialBanner />
+            {isCoachRoute(router.pathname)
+              ? <CoachLayout><Component {...pageProps} /></CoachLayout>
+              : <Component {...pageProps} />}
+          </div>
+        </PushNotificationsProvider>
+      </ThemeProvider>
     </SessionProvider>
   );
 }

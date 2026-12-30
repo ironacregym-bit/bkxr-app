@@ -148,11 +148,18 @@
   recent-workout context is limited to global, tenant-tagged workouts.
 - [x] Daily habits show saving, success and retryable error feedback, with
   clearer labels for unfinished habits.
+- [x] Coach workspace Stage 1: sidebar shell, device-following light/dark theme,
+  and rebuilt Clients, Library, Inbox, Community and All tools screens. Built
+  and unit-tested; not visually verified or tested against live Firestore.
 - [x] EnAIble MCP foundation for one organisation, via local stdio or remote
   HTTP: member reads and separately approved membership proposals, with
   short-lived connection tokens.
 
 ## Outstanding
+
+- [ ] Coach workspace later stages: client detail, programme/workout builder and
+  remaining admin screens, then the member app (still legacy and dark-only).
+  Adherence, client creation and on-demand content are not implemented.
 
 - [ ] Complete the WorkflowMax integration: live provider and Secret Manager
   verification, secret retention cleanup, scoped unattended automation access
