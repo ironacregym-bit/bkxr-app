@@ -6,7 +6,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "./auth/[...nextauth]";
 import { profileUpdateFields, profileUpdateSchema } from "../../lib/profile-update";
 import { z } from "zod";
-import { isTrustedAdmin } from "../../lib/trusted-admin";
+import { isAdminUser } from "../../lib/trusted-admin";
 
 const querySchema = z.object({ email: z.string().email().optional() }).strict();
 
@@ -175,7 +175,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             protein_target: null, carb_target: null, fat_target: null,
             goal_primary: null, goal_intensity: null,
             equipment: null, preferences: null, gym_id: null,
-            location: "", role: isTrustedAdmin(email) ? "admin" : "user", created_at: "", last_login_at: "",
+            location: "", role: isAdminUser(session?.user) ? "admin" : "user", created_at: "", last_login_at: "",
             subscription_status: null, membership_status: null,
             trial_start: "", trial_end: "", grace_until: "",
             is_premium: false, stripe_customer_id: null, stripe_subscription_id: null,
@@ -183,7 +183,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         );
       }
       const data = snap.data() || {};
-      return res.status(200).json(buildProfileResponse(email, { ...data, role: isTrustedAdmin(email) ? "admin" : "user" }));
+      return res.status(200).json(buildProfileResponse(email, { ...data, role: isAdminUser(session?.user) ? "admin" : "user" }));
     }
 
     if (req.method === "PATCH") {
@@ -191,7 +191,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (!parsed.success) return res.status(400).json({ error: "Invalid profile fields" });
       await docRef.set(profileUpdateFields(parsed.data), { merge: true });
       const updated = await docRef.get();
-      return res.status(200).json(buildProfileResponse(email, { ...updated.data(), role: isTrustedAdmin(email) ? "admin" : "user" }));
+      return res.status(200).json(buildProfileResponse(email, { ...updated.data(), role: isAdminUser(session?.user) ? "admin" : "user" }));
     }
 
   } catch (err: any) {

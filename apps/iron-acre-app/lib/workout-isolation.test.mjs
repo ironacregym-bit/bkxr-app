@@ -37,7 +37,7 @@ test("tenant context creates only verified identities and rejects conflicting me
     "../pages/api/auth/[...nextauth]": { authOptions: {} },
     "./firestoreClient": { __esModule: true, default: db },
     "./community-membership": { COMMUNITY_TENANT_ID: "iron-acre", memberRef: () => ({}) },
-    "./trusted-admin": { isTrustedAdmin: () => false },
+    "./trusted-admin": { isTrustedAdmin: () => false, isAdminUser: () => false },
   });
   let res = response();
   assert.equal(await requireTenantContext({}, res), false);

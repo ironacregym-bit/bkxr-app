@@ -1,4 +1,4 @@
-import { isTrustedAdmin } from "./trusted-admin";
+import { isAdminUser } from "./trusted-admin";
 
 // Each exception has its own authentication mechanism in its handler.
 const externallyAuthenticated = new Set([
@@ -43,8 +43,9 @@ export function apiAccessPolicy(pathname: string, method: string): "external" | 
   return "member";
 }
 
-export function canAccessApi(policy: "member" | "admin", email: unknown): 200 | 401 | 403 {
+// The token role can be stale; admin handlers re-check it against the live session.
+export function canAccessApi(policy: "member" | "admin", email: unknown, role?: unknown): 200 | 401 | 403 {
   if (typeof email !== "string" || !email.trim()) return 401;
-  if (policy === "admin" && !isTrustedAdmin(email)) return 403;
+  if (policy === "admin" && !isAdminUser({ email, role })) return 403;
   return 200;
 }

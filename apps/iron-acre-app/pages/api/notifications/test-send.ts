@@ -4,7 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import { sendToUser } from "../../../lib/sendWebPush";
-import { isTrustedAdmin } from "../../../lib/trusted-admin";
+import { isAdminUser } from "../../../lib/trusted-admin";
 
 /**
  * Send a test push:
@@ -23,7 +23,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       ? source.email.trim().toLowerCase()
       : actor;
 
-  if (targetEmail !== actor && !isTrustedAdmin(actor)) {
+  if (targetEmail !== actor && !isAdminUser(session?.user)) {
     return res.status(403).json({ error: "Forbidden" });
   }
 

@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient";
 import { catalogImportSchema, foodSearchTerms } from "../../../lib/food-catalog";
-import { isTrustedAdmin } from "../../../lib/trusted-admin";
+import { isAdminUser } from "../../../lib/trusted-admin";
 
 export const config = { api: { bodyParser: { sizeLimit: "512kb" } } };
 
@@ -18,7 +18,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!session?.user?.email) return res.status(401).json({ error: "Authentication required" });
 
   try {
-    if (!isTrustedAdmin(session.user.email)) {
+    if (!isAdminUser(session.user)) {
       return res.status(403).json({ error: "Administrator access required" });
     }
 

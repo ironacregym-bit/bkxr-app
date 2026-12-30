@@ -4,7 +4,7 @@ import { z } from "zod";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient";
 import { COMMUNITY_TENANT_ID, memberId } from "../../../lib/community-membership";
-import { isTrustedAdmin } from "../../../lib/trusted-admin";
+import { isAdminUser } from "../../../lib/trusted-admin";
 
 const idSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const querySchema = z.object({ memberId: idSchema.optional() }).strict();
@@ -21,7 +21,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (req.method === "POST" && req.headers["content-type"]?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return res.status(415).json({ error: "JSON required" });
   }
-  const admin = isTrustedAdmin(email);
+  const admin = isAdminUser(session?.user);
   const parsed = req.method === "GET" ? querySchema.safeParse(req.query) : messageSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid chat request" });
   const requestedId = parsed.data.memberId;

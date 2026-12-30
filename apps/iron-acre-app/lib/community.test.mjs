@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { calculateRewards, londonDay } from "./reward-score.ts";
-import { isTrustedAdmin } from "./trusted-admin.ts";
+import { isTrustedAdmin, isAdminUser } from "./trusted-admin.ts";
 import { selectStrengthPoints } from "./progress-range.ts";
 
 const realRequire = createRequire(import.meta.url);
@@ -65,7 +65,7 @@ function harness() {
       if (name.endsWith("/lib/firestoreClient")) return { __esModule: true, default: db };
       if (name.endsWith("/lib/community-membership")) return membership;
       if (name.endsWith("/lib/reward-score")) return { calculateRewards, londonDay };
-      if (name.endsWith("/lib/trusted-admin")) return { isTrustedAdmin };
+      if (name.endsWith("/lib/trusted-admin")) return { isTrustedAdmin, isAdminUser };
       if (name.endsWith("/lib/notifications/push")) return { sendPushIfOptedIn: async () => ({ sent: 0 }) };
       if (name.endsWith("/lib/require-trusted-admin")) return { requireTrustedAdmin: async (_req, res) => {
         if (!actor) { res.status(401).json({ error: "Unauthorized" }); return false; }

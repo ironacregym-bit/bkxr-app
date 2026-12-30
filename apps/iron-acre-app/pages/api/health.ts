@@ -1,8 +1,10 @@
 // pages/api/health.ts
 import type { NextApiRequest, NextApiResponse } from "next";
 import { readRange } from "../../lib/sheets";
+import { requireTrustedAdmin } from "../../lib/require-trusted-admin";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (!(await requireTrustedAdmin(req, res))) return;
   try {
     const settings = await readRange("Settings!A:B");
     return res.status(200).json({

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import ts from "typescript";
 import { encode } from "next-auth/jwt";
 import { NextRequest } from "next/server.js";
-import { isTrustedAdmin } from "./trusted-admin.ts";
+import { isTrustedAdmin, isAdminUser } from "./trusted-admin.ts";
 
 const realRequire = createRequire(import.meta.url);
 async function load(path, mocks = {}) {
@@ -19,7 +19,7 @@ async function load(path, mocks = {}) {
   return module.exports;
 }
 
-const policy = await load("./api-access-policy.ts", { "./trusted-admin": { isTrustedAdmin } });
+const policy = await load("./api-access-policy.ts", { "./trusted-admin": { isTrustedAdmin, isAdminUser } });
 const { middleware, config } = await load("../middleware.ts", {
   "./lib/api-access-policy": policy,
 });
@@ -31,10 +31,10 @@ test("API middleware validates signed sessions and checks live administrator acc
   process.env.IRON_ACRE_ADMIN_EMAILS = "admin@example.test";
   try {
     assert.deepEqual(config.matcher, ["/api/:path*"]);
-    async function request(path, method = "GET", email, secret = process.env.NEXTAUTH_SECRET) {
+    async function request(path, method = "GET", email, secret = process.env.NEXTAUTH_SECRET, role = "user") {
       const headers = {};
       if (email) {
-        const jwt = await encode({ token: { email, role: "admin" }, secret, maxAge: 3600 });
+        const jwt = await encode({ token: { email, role }, secret, maxAge: 3600 });
         headers.cookie = `next-auth.session-token=${jwt}`;
       }
       return middleware(new NextRequest(`http://localhost:3000${path}`, { method, headers }));
@@ -45,6 +45,7 @@ test("API middleware validates signed sessions and checks live administrator acc
     assert.equal((await request("/api/workouts/abc", "GET", "member@example.test")).status, 200);
     assert.equal((await request("/api/admin/members/list", "GET", "member@example.test")).status, 403);
     assert.equal((await request("/api/admin/members/list", "GET", "admin@example.test")).status, 200);
+    assert.equal((await request("/api/admin/members/list", "GET", "coach@example.test", process.env.NEXTAUTH_SECRET, "admin")).status, 200);
     assert.equal((await request("/api/supplements", "GET", "member@example.test")).status, 200);
     assert.equal((await request("/api/supplements", "POST", "member@example.test")).status, 403);
     assert.equal((await request("/api/workout-blocks", "PUT", "member@example.test")).status, 403);
@@ -195,7 +196,7 @@ test("test push cannot target another user without administrator access", async 
   const { default: handler } = await load("../pages/api/notifications/test-send.ts", {
     "next-auth": { getServerSession: async () => session },
     "../auth/[...nextauth]": { authOptions: {} },
-    "../../../lib/trusted-admin": { isTrustedAdmin },
+    "../../../lib/trusted-admin": { isTrustedAdmin, isAdminUser },
     "../../../lib/sendWebPush": { sendToUser: async () => { calls++; return { ok: true }; } },
   });
   const req = { method: "POST", body: { email: "other@example.test" } };

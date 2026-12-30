@@ -7,7 +7,7 @@ export async function middleware(req: NextRequest) {
   if (policy === "external") return NextResponse.next();
 
   const token = await getToken({ req });
-  const status = canAccessApi(policy, token?.email);
+  const status = canAccessApi(policy, token?.email, token?.role);
   if (status !== 200) {
     return NextResponse.json(
       { error: status === 401 ? "Authentication required" : "Administrator access required" },

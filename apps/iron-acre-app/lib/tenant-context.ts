@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../pages/api/auth/[...nextauth]";
 import firestore from "./firestoreClient";
 import { COMMUNITY_TENANT_ID, memberRef } from "./community-membership";
-import { isTrustedAdmin } from "./trusted-admin";
+import { isAdminUser } from "./trusted-admin";
 
 export type TenantContext = { email: string; tenantId: string; admin: boolean };
 
@@ -33,7 +33,7 @@ export async function requireTenantContext(
       res.status(403).json({ error: "Membership identity mismatch" });
       return false;
     }
-    return { email, tenantId, admin: isTrustedAdmin(email) };
+    return { email, tenantId, admin: isAdminUser(session?.user) };
   } catch (error) {
     console.error("[tenant-context] failed to load membership", error);
     res.status(500).json({ error: "Unable to verify membership" });

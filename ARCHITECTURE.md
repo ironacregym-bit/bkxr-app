@@ -87,8 +87,8 @@ setup.
 ## Iron Acre food catalogue
 
 The gym app's `foods` collection is a deliberately shared, global catalogue,
-not a tenant-owned collection. Only a signed-in administrator listed in
-`IRON_ACRE_ADMIN_EMAILS` can import JSON into it. Imports
+not a tenant-owned collection. Only a signed-in administrator can import JSON
+into it. Imports
 are validated and limited to 500 foods in one atomic batch, with deterministic
 `catalog-` document IDs that do not overwrite existing barcode documents.
 Reimporting the same codes replaces those catalogue entries; it does not
@@ -199,23 +199,23 @@ against a deployed EnAIble instance. Expired MCP records currently have no
 automated retention cleanup.
 
 Gym API middleware requires a valid NextAuth JWT session by default and checks
-the current server admin allowlist for administrator paths and shared catalogue
-writes. The public timetable, NextAuth endpoints, signature-verified Stripe
+administrator access for administrator paths and shared catalogue writes (the
+middleware sees the token's role; API handlers re-read it from Firestore). The public timetable, NextAuth endpoints, signature-verified Stripe
 webhook and explicitly enumerated secret-checked jobs and notification emitter
 are exceptions. These exceptions retain their own handler checks. Configure
 the same `NEXTAUTH_SECRET` for NextAuth and middleware in every environment.
 The middleware does not replace per-record ownership or tenant checks; several
 legacy routes still need those checks and data migrations.
 
-For administrator bootstrap, set `IRON_ACRE_ADMIN_EMAILS` to a comma-separated
-list of trusted sign-in email addresses in the server deployment environment.
-The list is empty by default; an empty or missing value denies administrator
-access. Session roles no longer trust legacy `users.role` or `permissions`,
-and legacy `gym` roles do not grant staff access. Google sign-in requires a
-verified email claim; email-link sign-in remains available where configured.
-Provider access tokens are not returned in sessions. Configure and verify the
-allowlist before deploying or existing staff will lose administrative access.
-The allowlist is the bootstrap for staff access. The new community features use
+A signed-in user is an administrator when `users/{lowercase email}.role` is
+exactly `admin`, or their email is listed in the server's comma-separated
+`IRON_ACRE_ADMIN_EMAILS` (the bootstrap; empty by default). The role is read
+from Firestore on each server session lookup, and no API lets a user set it.
+`permissions` and legacy `gym` roles grant nothing. Because earlier insecure
+routes may have written roles, audit every existing `role: "admin"` record
+before deploying. Google sign-in requires a verified email claim; email-link
+sign-in remains available where configured. Provider access tokens are not
+returned in sessions. The new community features use
 the server-fixed `iron-acre` tenant and separate `community_memberships` records:
 signed-in users request access and allowlisted admins approve or revoke it.
 Existing `users` membership fields are not imported as proof of approval.

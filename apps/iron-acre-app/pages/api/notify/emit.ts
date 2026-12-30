@@ -7,7 +7,7 @@ import { renderTemplateStrings } from "../../../lib/notifications/render";
 import { writeUserNotification } from "../../../lib/notifications/store";
 import { sendPushIfOptedIn } from "../../../lib/notifications/push";
 import { sendEmailIfOptedIn } from "../../../lib/notifications/email";
-import { isTrustedAdmin } from "../../../lib/trusted-admin";
+import { isAdminUser } from "../../../lib/trusted-admin";
 import { z } from "zod";
 
 const requestSchema = z.object({
@@ -52,7 +52,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!session?.user?.email) {
       return res.status(401).json({ error: "Unauthorized" });
     }
-    if (!isTrustedAdmin(session.user.email)) return res.status(403).json({ error: "Forbidden" });
+    if (!isAdminUser(session.user)) return res.status(403).json({ error: "Forbidden" });
     actorEmail = session.user.email;
   }
   const parsed = requestSchema.safeParse(req.body);

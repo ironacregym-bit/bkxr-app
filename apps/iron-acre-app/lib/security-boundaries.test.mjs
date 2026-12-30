@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
-import { isTrustedAdmin } from "./trusted-admin.ts";
+import { isTrustedAdmin, isAdminUser } from "./trusted-admin.ts";
 import { agentWorkoutSchema } from "./agent-workout-schema.ts";
 import { completionQuerySchema, matchesSessionEmail } from "./completion-query.ts";
 import { personalQuerySchema } from "./personal-query.ts";
@@ -34,7 +34,7 @@ async function load(path, mocks = {}) {
 const { requireTrustedAdmin } = await load("./require-trusted-admin.ts", {
   "next-auth": { getServerSession: async () => session },
   "../pages/api/auth/[...nextauth]": { authOptions: {} },
-  "./trusted-admin": { isTrustedAdmin },
+  "./trusted-admin": { isTrustedAdmin, isAdminUser },
 });
 const guardMock = { "../../../lib/require-trusted-admin": { requireTrustedAdmin } };
 
@@ -49,7 +49,7 @@ function response() {
   };
 }
 
-test("Google identity must be verified, and legacy roles and provider tokens do not grant access", async () => {
+test("Google identity must be verified, admin comes from the allowlist or persisted role, and provider tokens are dropped", async () => {
   const { authOptions } = await load("../pages/api/auth/[...nextauth].ts", {
     "next-auth": { __esModule: true, default: () => () => {} },
     "next-auth/providers/google": { __esModule: true, default: () => ({}) },
@@ -57,10 +57,10 @@ test("Google identity must be verified, and legacy roles and provider tokens do 
     "@next-auth/firebase-adapter": { FirestoreAdapter: () => ({}) },
     "firebase-admin/app": { cert: () => ({}) },
     "../../../lib/firestoreClient": { __esModule: true, default: {
-      collection: () => ({ doc: () => ({ get: async () => ({ exists: true, data: () => ({ role: "admin", permissions: ["admin"] }) }) }) }),
+      collection: () => ({ doc: (id) => ({ get: async () => ({ exists: true, data: () => ({ role: id === "coach@example.test" ? "admin" : "gym", permissions: ["admin"] }) }) }) }),
     } },
     "../../../lib/referrals/generateCode": { generateUniqueReferralCode: async () => "code" },
-    "../../../lib/trusted-admin": { isTrustedAdmin },
+    "../../../lib/trusted-admin": { isTrustedAdmin, isAdminUser },
   });
   const old = process.env.IRON_ACRE_ADMIN_EMAILS;
   try {
@@ -73,6 +73,8 @@ test("Google identity must be verified, and legacy roles and provider tokens do 
     assert.deepEqual(token.permissions, ["iron-acre"]);
     const adminToken = await authOptions.callbacks.jwt({ token: { email: "admin@example.test" } });
     assert.equal(adminToken.role, "admin");
+    const coach = await authOptions.callbacks.jwt({ token: { email: "Coach@example.test" } });
+    assert.equal(coach.role, "admin");
     const output = await authOptions.callbacks.session({ session: { user: {} }, token: adminToken });
     assert.equal(output.accessToken, undefined);
   } finally {
@@ -91,7 +93,7 @@ test("agent endpoints deny anonymous and non-allowlisted users before accessing 
       let res = response();
       await handler({ method, query: {}, body: {} }, res);
       assert.equal(res.code, 401, file);
-      session = { user: { email: "member@example.test", role: "admin" } };
+      session = { user: { email: "member@example.test", role: "user" } };
       res = response();
       await handler({ method, query: {}, body: {} }, res);
       assert.equal(res.code, 403, file);
@@ -113,7 +115,7 @@ test("workout and exercise creation denies untrusted callers", async () => {
   const old = process.env.IRON_ACRE_ADMIN_EMAILS;
   try {
     process.env.IRON_ACRE_ADMIN_EMAILS = "admin@example.test";
-    session = { user: { email: "member@example.test", role: "admin" } };
+    session = { user: { email: "member@example.test", role: "user" } };
     for (const [file, guardPath] of [
       ["../pages/api/workouts/create.ts", "../../../lib/require-trusted-admin"],
       ["../pages/api/workouts/gym-create.ts", "../../../lib/require-trusted-admin"],
@@ -136,7 +138,7 @@ test("notification emission rejects anonymous and ordinary users, even for syste
   const { default: emit } = await load("../pages/api/notify/emit.ts", {
     "next-auth/next": { getServerSession: async () => session },
     "../auth/[...nextauth]": { authOptions: {} },
-    "../../../lib/trusted-admin": { isTrustedAdmin },
+    "../../../lib/trusted-admin": { isTrustedAdmin, isAdminUser },
     "../../../lib/notifications/render": {},
     "../../../lib/notifications/store": {},
     "../../../lib/notifications/push": {},
@@ -152,7 +154,7 @@ test("notification emission rejects anonymous and ordinary users, even for syste
     let res = response();
     await emit(request, res);
     assert.equal(res.code, 401);
-    session = { user: { email: "member@example.test", role: "admin" } };
+    session = { user: { email: "member@example.test", role: "user" } };
     res = response();
     await emit(request, res);
     assert.equal(res.code, 403);
@@ -179,7 +181,7 @@ test("notification emission accepts the exact configured internal key", async ()
   const mocks = {
     "next-auth/next": { getServerSession: async () => null },
     "../auth/[...nextauth]": { authOptions: {} },
-    "../../../lib/trusted-admin": { isTrustedAdmin },
+    "../../../lib/trusted-admin": { isTrustedAdmin, isAdminUser },
     "../../../lib/notifications/render": {},
     "../../../lib/notifications/store": {},
     "../../../lib/notifications/push": {},

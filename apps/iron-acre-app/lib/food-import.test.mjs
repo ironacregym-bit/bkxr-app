@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { catalogImportSchema, foodSearchTerms } from "./food-catalog.ts";
-import { isTrustedAdmin } from "./trusted-admin.ts";
+import { isTrustedAdmin, isAdminUser } from "./trusted-admin.ts";
 
 process.env.IRON_ACRE_ADMIN_EMAILS = "admin@example.test";
 
@@ -39,7 +39,7 @@ function setup(session, role) {
     if (name === "../auth/[...nextauth]") return { authOptions: {} };
     if (name === "../../../lib/firestoreClient") return { __esModule: true, default: firestore };
     if (name === "../../../lib/food-catalog") return { catalogImportSchema, foodSearchTerms };
-    if (name === "../../../lib/trusted-admin") return { isTrustedAdmin };
+    if (name === "../../../lib/trusted-admin") return { isTrustedAdmin, isAdminUser };
     return realRequire(name);
   };
   new Function("require", "module", "exports", compiled)(fakeRequire, module, module.exports);
@@ -58,7 +58,7 @@ function setup(session, role) {
 
 test("import requires authentication and an allowlisted administrator", async () => {
   assert.equal((await setup(null, "admin").send({ foods: [food] })).code, 401);
-  assert.equal((await setup({ user: { email: "member@example.test", role: "admin" } }, "gym").send({ foods: [food] })).code, 403);
+  assert.equal((await setup({ user: { email: "member@example.test", role: "user" } }, "gym").send({ foods: [food] })).code, 403);
   assert.equal((await setup({ user: { email: "member@example.test" } }, "admin").send({ foods: [food] })).code, 403);
 });
 

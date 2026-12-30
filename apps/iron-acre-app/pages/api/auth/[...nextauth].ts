@@ -7,7 +7,7 @@ import { FirestoreAdapter } from "@next-auth/firebase-adapter";
 import { cert } from "firebase-admin/app";
 import firestore from "../../../lib/firestoreClient";
 import { generateUniqueReferralCode } from "../../../lib/referrals/generateCode";
-import { isTrustedAdmin } from "../../../lib/trusted-admin";
+import { isAdminUser } from "../../../lib/trusted-admin";
 
 /* -------------------------------------------------------
    Helpers
@@ -114,12 +114,12 @@ export const authOptions: NextAuthOptions = {
       }
 
       if (token.email) {
-        const snap = await firestore.collection("users").doc(token.email).get();
+        const snap = await firestore.collection("users").doc(token.email.trim().toLowerCase()).get();
         const data = snap.exists ? snap.data() ?? {} : {};
-      
-        (token as any).role = isTrustedAdmin(token.email) ? "admin" : "user";
+
+        // Runs on every server session read, so role changes apply immediately.
+        (token as any).role = isAdminUser({ email: token.email, role: data.role }) ? "admin" : "user";
         (token as any).gym_id = (data.gym_id as string) || null;
-      
       }
 
       return token;

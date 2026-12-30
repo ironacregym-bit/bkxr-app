@@ -5,7 +5,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "../auth/[...nextauth]";
 import firestore from "../../../lib/firestoreClient";
 import { personalQuerySchema } from "../../../lib/personal-query";
-import { isTrustedAdmin } from "../../../lib/trusted-admin";
+import { isAdminUser } from "../../../lib/trusted-admin";
 
 type Row = {
   date: string;            // ISO
@@ -45,7 +45,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!parsed.success) return res.status(400).json({ error: "Invalid query" });
     const actor = session.user.email.trim().toLowerCase();
     const email = parsed.data.email?.toLowerCase() || actor;
-    if (email !== actor && !isTrustedAdmin(actor)) return res.status(403).json({ error: "Forbidden" });
+    if (email !== actor && !isAdminUser(session.user)) return res.status(403).json({ error: "Forbidden" });
     const limit = parsed.data.limit ?? 180;
     const { from, to } = parsed.data;
 

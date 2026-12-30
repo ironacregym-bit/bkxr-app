@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { profileUpdateFields, profileUpdateSchema } from "./profile-update.ts";
-import { isTrustedAdmin } from "./trusted-admin.ts";
+import { isTrustedAdmin, isAdminUser } from "./trusted-admin.ts";
 import { londonDay } from "./reward-score.ts";
 
 const realRequire = createRequire(import.meta.url);
@@ -52,7 +52,7 @@ function setup(name, session) {
     if (dependency.includes("auth/[...nextauth]")) return { authOptions: {} };
     if (dependency.endsWith("lib/firestoreClient")) return { __esModule: true, default: firestore };
     if (dependency.endsWith("lib/profile-update")) return { profileUpdateFields, profileUpdateSchema };
-    if (dependency.endsWith("lib/trusted-admin")) return { isTrustedAdmin };
+    if (dependency.endsWith("lib/trusted-admin")) return { isTrustedAdmin, isAdminUser };
     if (dependency.endsWith("lib/community-membership")) return { COMMUNITY_TENANT_ID: "iron-acre" };
     if (dependency.endsWith("lib/reward-score")) return { londonDay };
     return realRequire(dependency);

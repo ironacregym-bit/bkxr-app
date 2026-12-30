@@ -127,8 +127,9 @@
   use recorded values within the chosen range.
 - [x] The new `IRON_ACRE_ADMIN_EMAILS` server allowlist controls session
   administrator roles and food imports; verified Google email claims are
-  required and provider access tokens are not exposed in sessions. Legacy
-  staff role values no longer grant admin access.
+  required and provider access tokens are not exposed in sessions. A persisted
+  `users/{email}.role` of `admin` also grants administrator access; legacy
+  `gym` roles do not. Existing `admin` records need auditing.
 - [x] Legacy agent endpoints, workout generation/publication and the selected
   workout/exercise creation endpoints now require an allowlisted admin.
   Workout drafts are schema-validated and publication is transactional.
